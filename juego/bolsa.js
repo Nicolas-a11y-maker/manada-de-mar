@@ -25,18 +25,26 @@ function guardado(){const l=[['comida','Comida',E.nc,'Pescado y fruta. Quita el 
   const m=E.mapa+E.p2+E.p3+E.p4;if(m)l.push(['mapa','Mapa del Lobo',m+'/4',m<4?'Está roto. Te faltan '+(4-m)+(m<3?' pedazos.':' pedazo.'):'Está completo. Marca el camino al Refugio.'])
   if(E.nivel)l.push(['barco',E.nivel>1?'Goleta':'Barca con vela','',E.nivel>1?'Grande, rápida y con cañones. La hizo Fermín.':'Va más rápido, sobre todo con el viento a favor.'])
   if(E.quilla)l.push(['quilla','Quilla de hierro','','Rompe el hielo del norte.'])
-  if(E.hojas&&!E.libro)l.push(['hojas','Hojas del libro',contar(E.hojas,4)+'/4','Son del Libro de los Borrados. Llévaselas a Nerea.'])
+  if(E.hojas&&!E.libro)l.push(['hojas','Hojas del libro',contar(E.hojas,4)+'/4','Son del Libro de los Borrados. Llévaselas a Nerea.','Leer',()=>hojear('Hojas del libro',misHojas()),1])
+  const nn=contar(E.notas,NOTAS.length);if(nn)l.push(['hojas','Notas',nn+'/'+NOTAS.length,'Papeles que encontraste en las casas.','Leer',()=>hojear('Notas',misNotas()),1])
+  if(E.sopaT>0)l.push(['olla',RECETAS[E.sopa][0],mmss(E.sopaT),RECETAS[E.sopa][4]+'.'])
+  if(E.fardo)l.push(['soborno','Fardo de contrabando','','Escóndelo en el arcón de una casa, en otra isla. Que no te lo encuentre una patrulla.'])
+  if(E.corriente>0)l.push(['corriente','Corriente a favor',mmss(E.corriente),'Tu barco va más rápido.'])
+  if(E.soborno>0)l.push(['farol','Guardias pagados',mmss(E.soborno),'Tardan el doble en reconocerte.'])
+  if(E.seguro)l.push(['seguro','Seguro de Pepito','','La próxima caída o embargo no te cuesta nada.'])
+  if(E.campanaN)l.push(['campana','Campana de niebla','','Contesta a las campanas del sur. Eso dice Pepito.'])
+  if(E.cuerdas)l.push(['cuerda','Cuerdas gruesas','','Para el día que el mar se ponga de pie.'])
   if(E.libro)l.push(['libro','Libro de los Borrados','',E.libro===1?'Los nombres ya se leyeron en voz alta.':'Nerea lo escribe otra vez, con calma.'])
   return l}
-let elegida='comida'
+let elegida='Comida'
 function abrirBolsa(){if(modo!=='juego'||ocupado||E.cap<2)return;guardar();modo='pausa';parar();$('hud').hidden=true;verBolsa()}
-function verBolsa(){vuelve=seguir;const l=guardado(),q=l.find(o=>o[0]===elegida)||l[0],g=document.createElement('div');g.className='ranuras'
+function verBolsa(){vuelve=seguir;const l=guardado(),q=l.find(o=>o[1]===elegida)||l[0],g=document.createElement('div');g.className='ranuras'
   for(let i=0;i<max(12,Math.ceil(l.length/4)*4);i++){const o=l[i];if(!o){g.append(Object.assign(document.createElement('div'),{className:'ranura'}));continue}
-    const b=boton('',()=>{elegida=o[0];verBolsa()},'ranura');b.innerHTML=icono(o[0])+(o[2]===''?'':'<b>'+o[2]+'</b>');b.setAttribute('aria-label',o[1]+(o[2]===''?'':': '+o[2]));b.setAttribute('aria-pressed',o===q);g.append(b)}
+    const b=boton('',()=>{elegida=o[1];verBolsa()},'ranura');b.innerHTML=icono(o[0])+(o[2]===''?'':'<b>'+o[2]+'</b>');b.setAttribute('aria-label',o[1]+(o[2]===''?'':': '+o[2]));b.setAttribute('aria-pressed',o===q);g.append(b)}
   const d=document.createElement('div');d.className='ficha';const n=parrafo(q[1]);n.className='firma';d.append(n,parrafo(q[3]+(q[4]&&!q[6]?' '+q[7]:'')))
-  const u=[];if(q[4]){const b=boton(q[4],()=>{q[5]();verBolsa()},'go');b.disabled=!q[6];u.push(b)}
-  const c=document.createElement('div');c.className='dos bolsa';d.append(...u,boton('Cerrar',seguir));c.append(g,d);hoja('bolsa','Bolsa',c);g.querySelector('[aria-pressed=true]').focus({preventScroll:true})}
-$('bolsa').onclick=abrirBolsa
+  const u=[];if(q[4]){const b=boton(q[4],()=>{q[5]();if(pagina==='bolsa')verBolsa()},'go');b.disabled=!q[6];u.push(b)}
+  const c=document.createElement('div');c.className='dos bolsa';if(q[0]==='comida'&&E.rincon&2&&!E.pie)u.push(boton('Cocinar',verCocina));d.append(...u,boton('Cerrar',seguir));c.append(g,d);hoja('bolsa','Bolsa',c);g.querySelector('[aria-pressed=true]').focus({preventScroll:true})}
+alTocar('bolsa',abrirBolsa)
 addEventListener('keydown',e=>{if(e.key.toLowerCase()!=='i'||e.repeat||e.ctrlKey||e.metaKey)return;if(modo==='juego')abrirBolsa();else if(pagina==='bolsa')seguir()})
 
 // ---------- Acomodar la pantalla. Se guarda aparte para vertical y acostado: [x, y del centro, de 0 a 1, y tamaño]

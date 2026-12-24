@@ -51,7 +51,7 @@ function verAjustes(v){vuelve=v;const d=document.createElement('div');d.classNam
   if(App){const b=boton(textoBuscar,()=>{b.textContent=textoBuscar='Buscando…';App.buscar()});b.id='chk';d2.append(b)}n.push($('menu').hidden?boton('Acomodar botones',editarHud):boton('Ver la escena del comienzo',b=>ola2(b,()=>pelicula(COMIENZO,true))));n.push(boton('Volver',()=>vuelve(),'go'));hoja('ajustes','Ajustes',...n)}
 const alMenu=()=>{cerrar();menu.ajustes=0;cuerpo.remove('hundir');cuerpo.add('flota')}
 async function hundir(b,fn){if(ocupado)return;ocupado=true;sonido();salpicar(b);suena('tabla');await espera(220);cuerpo.add('hundir');oleaje(.4);menu.ajustes=1;await espera(450);fn();ocupado=false}
-$('play').onclick=e=>jugar(e.currentTarget);$('pause').onclick=pausa;$('ajustes').onclick=e=>hundir(e.currentTarget,()=>verAjustes(alMenu))
+$('play').onclick=e=>jugar(e.currentTarget);alTocar('pause',pausa);$('ajustes').onclick=e=>hundir(e.currentTarget,()=>verAjustes(alMenu))
 $('fresh').onclick=e=>{const b=e.currentTarget;if(!hay)return nuevaPartida(b);hundir(b,()=>{vuelve=alMenu;hoja('nueva','Nueva partida',parrafo('Vas por el día '+E.dia+'. Si empiezas otra vez, esa historia se borra.'),boton('Conservar mi partida',alMenu,'go'),boton('Borrar y empezar',()=>nuevaPartida(null)))})}
 $('cv').addEventListener('pointerdown',()=>{if(modo==='menu'&&menu.t<3.2){sonido();menu.t=3.2;avanzar()}});$('menu').addEventListener('pointerdown',()=>{if(modo==='menu'&&menu.t<3.2){sonido();menu.t=3.2;avanzar()}})
 addEventListener('keydown',e=>{if(e.key==='Escape'&&pagina&&!ocupado&&!e.defaultPrevented){e.preventDefault();e.stopImmediatePropagation();atras()}},true)

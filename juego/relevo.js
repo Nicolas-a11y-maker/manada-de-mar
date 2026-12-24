@@ -22,7 +22,7 @@ async function caer(){
   if(E.pie){E.pie=0;vel=0;muelleA=null}
   if(E.busca){const q=E.busca.k;E.perdidos[q]=1;E.busca=null;escribe(PERDIDA[q],k)}
   const h=manada().filter(q=>q!==k);if(!h.length)return finManada(k)
-  await telon('Caíste al mar',mar_?'Las fuerzas se acabaron. Una ola te arranca del barco, y las voces se alejan.':'El golpe te tira por la borda. Desde el agua ves cómo la Manada achica y tapa el agujero.',()=>{E.nc=floor(E.nc/2);E.na=floor(E.na/2)},2800)
+  await telon('Caíste al mar',mar_?'Las fuerzas se acabaron. Una ola te arranca del barco, y las voces se alejan.':'El golpe te tira por la borda. Desde el agua ves cómo la Manada achica y tapa el agujero.',()=>{if(cubre())return;E.nc=floor(E.nc/2);E.na=floor(E.na/2)},2800)
   const r=await di(NOM[h[0]],'¡Hay que volver a buscar! Alguien tiene que tomar el mando. ¿Quién se pone la capucha roja?',h.map(q=>NOM[q]+' · '+DON[q])),n=h[r];const [x,z]=lejos(E.bx,E.bz,30);E.jefe=n;E.busca={k,t:330,paso:0,x,z};armarBarca();escribe(PRIMERA[n],n)
   await di('Tú','Tenemos un día. Hay cosas flotando. Si las seguimos, llegamos.');sigue();aviso('Sigue los rastros en el agua. Si pasa el día, '+NOM[k]+' se pierde para siempre.',8000)}
 const textoBusca=()=>'Encuentra a '+NOM[E.busca.k]+' · quedan '+resto()+' h'

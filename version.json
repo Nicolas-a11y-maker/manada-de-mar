@@ -1,8 +1,8 @@
 {
-  "code": 18,
-  "name": "1.8",
+  "code": 19,
+  "name": "1.9",
   "appMinima": 11,
-  "zip": "versiones/juego-18.zip",
-  "sha256": "650cb4aa6a209abc759073d0254509e8f9e305a677cd0d5d34e28d405feaa168",
-  "notas": "Los barcos ya no se atraviesan: chocan, rebotan y se empujan. El barco mercante rodea las islas y lleva carga. Luces de noche más cálidas, sin manchas blancas."
+  "zip": "versiones/juego-19.zip",
+  "sha256": "bb374e7c7a120d63ae9b9ef3709a27dd1a6a0d6138e162fc2741fa8366274125",
+  "notas": "Ícono nuevo, botones que responden con dos dedos, notas y cocina en las casas, el puesto de Pepito, sucesos en el mar, señales de sigilo y retos distintos en el volcán, el norte y la Isla Callada."
 }

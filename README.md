@@ -29,6 +29,8 @@ Juego de supervivencia y piratas, en maqueta isométrica. Te culpan de matar al 
 | `herramientas/choques.js` | Calcula con qué se choca. Correr si cambia algo del mundo; con `revisa` lo comprueba |
 | `herramientas/publicar.sh` | Prepara una versión nueva |
 | `herramientas/prueba-actualizar.sh` | Comprueba la descarga de actualizaciones con cortes, bloqueos y copias viejas |
+| `herramientas/prueba-19.js` | Botones con dos dedos, casas, puesto, sucesos del mar, sigilo y retos de la 1.9 |
+| `herramientas/icono.js` | Dibuja el ícono con los personajes del juego |
 | `herramientas/prueba-girar.js` | Gira la pantalla en cada momento del juego |
 
 ## Sacar una versión
@@ -54,6 +56,7 @@ El APK necesita `aapt apksigner zipalign android-sdk-platform-23 dalvik-exchange
 - 1.5 · Un pueblo grande para empezar, islas más separadas, solo se carga lo que está cerca, luces de noche suaves, quien se une camina hasta el barco, manos y pasos con vida y cámara que nunca queda tapada.
 - 1.6 · Mar nuevo con olas y espuma, timón y vela, mapa que se destapa al explorar, casas rediseñadas a las que puedes entrar, tres iglesias, guardias con antorcha y voz, y gente que camina, trabaja, se sienta y come.
 - 1.7 · Ya puedes nadar, saltar y agacharte. La vela y los remos pasan al lado del otro pulgar. Guardias con lanza, antorcha derecha y más posturas. Vecinos que abren la puerta, salen, hablan y avisan si ven la capucha roja: seis alertas, y a la sexta te atrapan.
+- 1.9 · Ícono nuevo. Botones que responden con dos dedos. Notas, cocina, tejados y contrabando en las casas; el puesto de Pepito; sucesos y charla en el mar; señales de sigilo; volcán contrarreloj, ventiscas y hojas por ordenar.
 - 1.8 · Los barcos ya no se atraviesan: chocan, rebotan y se empujan. El mercante rodea las islas, con carga y más gente. Luces de noche cálidas, sin quemarse de blanco.
 - 1.3 · Islas completas con arena, pasto y palmeras, cielo vivo, manos en los remos, textos sin franjas negras, voz nueva, música equilibrada y Súper alto más ligero.
 - 1.2 · App nueva: la pantalla gira sola y las actualizaciones reintentan si algo falla. Esta se instala con el APK.

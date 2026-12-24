@@ -313,7 +313,9 @@ function toca(x,z,r){for(const [X,Z,n,m,b] of CHOQUES){const u=(x-X)*10,v=(z-Z)*
   for(let j=max(0,floor(v-R));j<=min(m-1,v+R);j++)for(let i=max(0,floor(u-R));i<=min(n-1,u+R);i++){const k=j*n+i;if(b[k>>3]>>(k&7)&1&&hypot(i+.5-u,j+.5-v)<R)return true}}return false}
 const CUERPO=.26
 let salaPisa=null // dentro de una casa manda la sala (casas.js)
+let tapaPaso=null // lo sólido que aparece a mitad de la historia
 function pisable(x,z){if(salaPisa&&x<-200)return salaPisa(x,z)
+  if(tapaPaso?.(x,z))return false
   if(toca(x,z,CUERPO)||LAVA.some(([a,b])=>hypot(x-a,z-b)<.83))return false
   if(muelle(x,z))return true
   if(z>309.4&&z<311&&x>69&&x<77.4)return true

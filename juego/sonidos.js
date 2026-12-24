@@ -2,14 +2,14 @@
 // Todo el sonido, hecho con código: ambiente, pasos, remos, voces, efectos y música.
 // suena(nombre,x,z,fuerza): con x,z se oye más lejos y hacia el lado donde ocurre; sin ellos, de frente.
 const Son=(()=>{
-let ac=null,vol,volM,volF,duck,eco,blanco_,grave,cuerda=[],desde=0
+let filS=null,ac=null,vol,volM,volF,duck,eco,blanco_,grave,cuerda=[],desde=0
 const az=Math.random,entre=(a,b)=>a+az()*(b-a),uno=l=>l[az()*l.length|0],hz=m=>440*2**((m-69)/12)
 const volumen=()=>{if(ac){volM.gain.value=(AJ.musica/7)**1.6*.4;volF.gain.value=(AJ.efectos/8)**1.6}}
 
 // ---------- Materia prima: ruido sin costura (el final se funde con el principio) y una cuerda pulsada
 function ruidoSin(seg,paso){const r=ac.sampleRate,n=seg*r|0,x=r*.5|0,bf=ac.createBuffer(1,n,r),d=bf.getChannelData(0),t=new Float32Array(n+x);let v=0;for(let i=0;i<n+x;i++){const w=az()*2-1;v=paso?v*.985+w*.015:w;t[i]=paso?v*7:w*.6}for(let i=0;i<n;i++)d[i]=i<x?t[i]*Math.sqrt(i/x)+t[n+i]*Math.sqrt(1-i/x):t[i];return bf}
 function pulsar(f,seg,br){const r=ac.sampleRate,n=seg*r|0,bf=ac.createBuffer(1,n,r),d=bf.getChannelData(0),P=round(r/f),l=new Float32Array(P);let u=0;for(let i=0;i<P;i++){u=u*(1-br)+(az()*2-1)*br;l[i]=u/Math.sqrt(br)}for(let i=0,j=0;i<n;i++){const k=(j+1)%P;d[i]=l[j]*min(1,(n-i)/r/.12)*.8;l[j]=(l[j]+l[k])*.4982;j=k}bf.f=r/P;return bf}
-function armar(ctx){ac=ctx;tv=prox=hastaH=0;nivelD=1;ult={};desde=performance.now();const lim=ac.createDynamicsCompressor();lim.threshold.value=-10;lim.knee.value=8;lim.ratio.value=8;lim.attack.value=.004;lim.release.value=.2;vol=ac.createGain();vol.gain.value=.72;tPul=0;vol.connect(lim);lim.connect(ac.destination);duck=ac.createGain();duck.connect(vol);[volM,volF]=[duck,vol].map(d=>{const g=ac.createGain();g.connect(d);return g});volumen()
+function armar(ctx){ac=ctx;tv=prox=hastaH=0;nivelD=1;ult={};desde=performance.now();const lim=ac.createDynamicsCompressor();lim.threshold.value=-10;lim.knee.value=8;lim.ratio.value=8;lim.attack.value=.004;lim.release.value=.2;vol=ac.createGain();vol.gain.value=.72;tPul=0;vol.connect(lim);lim.connect(ac.destination);duck=ac.createGain();duck.connect(filS=filtro(18e3,'lowpass',.4));filS.connect(vol);[volM,volF]=[duck,vol].map(d=>{const g=ac.createGain();g.connect(d);return g});volumen()
   blanco_=ruidoSin(5.3);grave=ruidoSin(11.7,1);cuerda=[[82.4,.55],[164.8,.5],[329.6,.6]].map(([f,b])=>pulsar(f,2.1,b))
   // Un poco de eco de cueva, para campanas y música
   const r=ac.sampleRate,n=r*1.9|0,b=ac.createBuffer(2,n,r);for(let c=0;c<2;c++){const d=b.getChannelData(c);let v=0;for(let i=0;i<n;i++){v=v*.45+(az()*2-1)*.55;d[i]=v*(1-i/n)**3.2}}eco=ac.createConvolver();eco.buffer=b;const ge=ac.createGain();ge.gain.value=.5;eco.connect(ge);ge.connect(vol);capas()}
@@ -212,7 +212,7 @@ function cuadro_(dt){musica();if(listo()){latir();apartar();ambiental(dt);if(mod
 function arrancar(){if(ac){if(ac.state!=='running'){desde=performance.now();ac.resume()}return}const A=window.AudioContext||window.webkitAudioContext;if(A)armar(new A)}
 // Un paso de alguien que no eres tú
 function pisa(x,z,k){if(!listo())return;const [v,p]=donde(x,z,16);if(v>.05)PASO[suelo(x,z)](v*k,p)}
-return{pisa,narrar,dura,callar:callarVoz,arrancar,armar,volumen,suena,hablar,cuadro:cuadro_,dormir,S,PASO,get tema(){return tema},forzar:(t)=>{if(!ac)return;tema=t;pa=comp=0;callar=0;prog=TEMAS_[t].p[0];capa=3;ultF='';prox=max(prox,ac.currentTime+.1)},TEMAS:TEMAS_,VOZ}
+return{sordo:s=>{if(ac&&filS)filS.frequency.setTargetAtTime(s?760:18e3,ac.currentTime,.25)},pisa,narrar,dura,callar:callarVoz,arrancar,armar,volumen,suena,hablar,cuadro:cuadro_,dormir,S,PASO,get tema(){return tema},forzar:(t)=>{if(!ac)return;tema=t;pa=comp=0;callar=0;prog=TEMAS_[t].p[0];capa=3;ultF='';prox=max(prox,ac.currentTime+.1)},TEMAS:TEMAS_,VOZ}
 })()
 const sonido=Son.arrancar,volumen=Son.volumen,suena=Son.suena,bien=()=>suena('logro')
 let nieblaV=0

@@ -6,7 +6,7 @@ function destapar(x,z,r){const v=E.vis.length===MA.w*MA.h?[...E.vis]:Array(MA.w*
 const visto=(x,z)=>E.vis[floor((z-MA.z)/MA.c)*MA.w+floor((x-MA.x)/MA.c)]==='1'
 // Quien ya venía jugando no empieza de cero: se destapa por donde la historia lo llevó
 const PASADO=[[0,-20,0],[2,20,20],[3,66,20],[4,51,78],[6,113,73],[9,150,90],[9,216,58],[13,325,218],[16,110,-74],[17,84,-97],[17,142,-94],[17,130,-124],[19,140,-217],[21,54,210],[21,38,206],[27,0,0],[32,216,228],[36,310,325]]
-function explorar(){if(E.dentro)return;if(!E.vis){for(const [c,x,z] of PASADO)if(E.cap>=c)destapar(x,z,30);if(E.cap>=9){for(const [ok,x,z] of[[E.p3,204,166],[E.p4,262,146]])if(ok)destapar(x,z,30)}}const p=pos();destapar(p.x,p.z,VE)}
+function explorar(){if(E.dentro)return;if(!E.vis){for(const [c,x,z] of PASADO)if(E.cap>=c)destapar(x,z,30);if(E.cap>=9){for(const [ok,x,z] of[[E.p3,204,166],[E.p4,262,146]])if(ok)destapar(x,z,30)}}const p=pos();destapar(p.x,p.z,E.rincon&8&&!E.pie?32:VE)}
 function porciento(){let n=0,t=0;for(let j=0;j<MA.h;j++)for(let i=0;i<MA.w;i++){const x=MA.x+(i+.5)*MA.c,z=MA.z+(j+.5)*MA.c;if(TIERRA.slice(0,-1).some(([a,b,r])=>a>-65&&hypot(a-x,b-z)<r+12)){t++;if(E.vis[j*MA.w+i]==='1')n++}}return round(n/t*100)}
 
 const carta=document.createElement('div');carta.id='carta';carta.hidden=true;carta.setAttribute('role','dialog');carta.setAttribute('aria-label','Mapa');carta.innerHTML='<canvas id="cartaC" aria-label="Mapa del mar que ya recorriste"></canvas><p id="cartaT"></p><div id="cartaB"><button id="cartaY">Dónde estoy</button><button id="cartaX">Cerrar</button></div>';document.body.append(carta)
@@ -51,4 +51,4 @@ function dibujarMapa(){if(carta.hidden)return;const c=$('cartaC'),r=min(2,device
   g.save();g.translate(W-58,66);for(let i=0;i<8;i++){g.rotate(PI/4);g.fillStyle=i%2?'#8e2b1c':'#3a2413';g.beginPath();g.moveTo(0,i%2?-34:-22);g.lineTo(6,-6);g.lineTo(0,0);g.lineTo(-6,-6);g.fill()}g.restore();sombra('N',W-58,26,18)}
 {const c=$('cartaC'),D_=new Map();let d0=0;c.addEventListener('pointerdown',e=>{try{c.setPointerCapture(e.pointerId)}catch{}D_.set(e.pointerId,[e.clientX,e.clientY]);d0=0});c.addEventListener('pointermove',e=>{const a=D_.get(e.pointerId);if(!a)return;const n=[e.clientX,e.clientY];if(D_.size===1){vm.x-=(n[0]-a[0])/vm.k;vm.z-=(n[1]-a[1])/vm.k}D_.set(e.pointerId,n);if(D_.size===2){const [p,q]=[...D_.values()],d=hypot(p[0]-q[0],p[1]-q[1]);if(d0)vm.k*=d/d0;d0=d}dibujarMapa()});for(const t of['pointerup','pointercancel'])c.addEventListener(t,e=>{D_.delete(e.pointerId);d0=0});c.addEventListener('wheel',e=>{vm.k*=Math.exp(-e.deltaY*.0015);dibujarMapa()},{passive:true})}
 $('cartaX').onclick=()=>{suena('boton');cerrarMapa()};$('cartaY').onclick=()=>{const p=E.dentro?{x:E.sale[0],z:E.sale[1]}:pos();vm.x=p.x;vm.z=p.z;vm.k=innerHeight/90;dibujarMapa()}
-addEventListener('resize',dibujarMapa);$('mapaB').onclick=()=>abrirMapa()
+addEventListener('resize',dibujarMapa);alTocar('mapaB',()=>abrirMapa())
