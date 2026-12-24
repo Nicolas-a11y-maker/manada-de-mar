@@ -48,6 +48,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #who{font:400 30px/1 Pirata,serif;color:var(--gold);margin:0 0 6px}
 #say{margin:0 0 14px;font-size:20px;min-height:54px}
 #opts{display:grid;gap:8px}#opts button{text-align:left;background:var(--mid)}
+/* La niebla del acto 7: se ve solo lo que está cerca */
+#niebla{--n:rgb(196,208,214);--m:rgba(196,208,214,.45);position:fixed;inset:0;overflow:hidden;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 22vmin,var(--m) 44vmin,var(--n) 76vmin)}
+#niebla i{position:absolute;inset:-30% -60%;opacity:.75;background:radial-gradient(ellipse 22% 9% at 30% 34%,var(--n),transparent),radial-gradient(ellipse 26% 8% at 68% 58%,var(--n),transparent),radial-gradient(ellipse 18% 7% at 44% 76%,var(--n),transparent),radial-gradient(ellipse 20% 8% at 78% 22%,var(--n),transparent);animation:bruma 26s ease-in-out infinite alternate}#niebla i+i{animation-duration:37s;animation-direction:alternate-reverse;top:-60%;bottom:0}
+@keyframes bruma{from{transform:translate(-14%,2%)}to{transform:translate(14%,-3%)}}
 #fade{position:fixed;inset:0;z-index:2;background:#0a1222;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;opacity:0;pointer-events:none;transition:opacity .7s}
 #fade.on{opacity:1;pointer-events:auto}
 #fade h2{font:400 clamp(40px,11vw,72px)/1 Pirata,serif;color:var(--gold);margin:0 0 12px}#fade p{max-width:34ch;margin:0;font-size:20px}
@@ -106,14 +110,15 @@ h1 i{display:inline-block;font-style:normal;color:#22304f;opacity:0;transform:tr
 #menu{padding-top:calc(var(--st) + 14px);padding-bottom:calc(var(--sb) + 22px)}h1{font-size:clamp(56px,21vh,92px);text-align:left;padding:0 0 0 34px;max-width:5.2em}
 #tablas{grid-auto-flow:column;grid-auto-columns:minmax(0,250px);justify-content:center;gap:16px}#tablas{justify-items:stretch}#tablas button{width:100%;font-size:25px;padding:8px 22px}
 .up{position:absolute;right:calc(var(--sr) + 24px);top:calc(var(--st) + 14px);max-width:270px}#ver{text-align:right;padding-right:calc(var(--sr) + 8px)}
-#rollo{width:min(100%,640px)}#hoja{padding:28px 24px 26px;max-height:calc(100vh - 44px)}#hoja h2{font-size:34px;margin-bottom:6px}#hoja .dos{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+#rollo{width:min(100%,640px)}#hoja{padding:28px 24px 26px;max-height:calc(100vh - 44px)}#hoja h2{font-size:34px;margin-bottom:6px}#hoja .dos{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}#chk{align-self:end}
 #box{padding-top:12px;max-height:64%}#who{font-size:25px;margin:0 0 2px}#say{font-size:18px;min-height:26px;margin-bottom:10px}#opts{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 #toast{bottom:calc(var(--sb) + 4px);max-width:min(440px,calc(100vw - 340px))}#fish{bottom:calc(var(--sb) + 6px)}
 #hoja .pagina{min-height:5.8em;font-size:18px}.cinco #goal{margin-top:30px}#bars{grid-template-columns:1fr 1fr;width:min(48vw,350px)}#goal{top:calc(var(--st) + 66px)}
 #inv{display:flex;top:var(--st);right:calc(var(--sr) + 68px)}#inv button,#wood,#oro{min-height:48px;font-size:15px;padding:6px 9px}}
-@media(prefers-reduced-motion:reduce){.low{animation:none;background:#8e2b1c}#fade{transition:none}.ola,.tabla,#hoja,.palo,h1 i,.up,#ver,#perg,h1{transition:none!important}.ola i,.ola b,.tabla>div,.luz h1 i{animation:none}}
+@media(prefers-reduced-motion:reduce){#niebla i{animation:none}.low{animation:none;background:#8e2b1c}#fade{transition:none}.ola,.tabla,#hoja,.palo,h1 i,.up,#ver,#perg,h1{transition:none!important}.ola i,.ola b,.tabla>div,.luz h1 i{animation:none}}
 </style></head><body>
 <canvas id="cv" aria-label="El mar y las islas, en maqueta"></canvas>
+<div id="niebla" hidden aria-hidden="true"><i></i><i></i></div>
 <div id="hud" hidden>
 <div id="bars"><div class="bar" id="bv"><span>Vida</span><div><i></i></div></div><div class="bar" id="bc"><span>Comida</span><div><i></i></div></div><div class="bar" id="ba"><span>Agua</span><div><i></i></div></div><div class="bar" id="bb"><span>Barco</span><div><i></i></div></div><div class="bar" id="bf" hidden><span>Calor</span><div><i></i></div></div></div>
 <button id="pause" aria-label="Pausa"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg></button>
@@ -133,5 +138,5 @@ h1 i{display:inline-block;font-style:normal;color:#22304f;opacity:0;transform:tr
 <div class="ola" id="o2"><b></b><i></i></div><div class="ola" id="o3"><b></b><i></i></div>
 <p id="ver"></p>
 <div id="perg" role="dialog" aria-modal="true" aria-label="Pergamino"><div id="rollo"><div class="palo"></div><div class="palo"></div><div id="hoja"></div></div></div>
-<script src="three.min.js"></script><script src="version.js"></script><script src="piezas.js"></script><script src="mundo.js"></script><script src="graficos.js"></script><script src="juego.js"></script><script src="actos.js"></script><script src="relevo.js"></script><script src="actos456.js"></script><script src="menu.js"></script>
+<script src="three.min.js"></script><script src="version.js"></script><script src="piezas.js"></script><script src="mundo.js"></script><script src="graficos.js"></script><script src="sonidos.js"></script><script src="juego.js"></script><script src="actos.js"></script><script src="relevo.js"></script><script src="actos456.js"></script><script src="actos78.js"></script><script src="menu.js"></script>
 </body></html>

@@ -2,10 +2,10 @@
 // Menú de entrada, pausa, ajustes y actualizaciones
 const cuerpo=document.body.classList,menu={t:0,ajustes:0,a:.9,pasos:0}
 {let n=0;$('titulo').innerHTML='Manada de mar'.split(' ').map(p=>'<span aria-hidden="true">'+[...p].map(l=>`<i style="--n:${n++}">${l}</i>`).join('')+'</span>').join(' ')}
-const acto=()=>E.cap<9?1:E.cap<11?2:E.cap<15?3:E.cap<20?4:E.cap<24?5:6
-function resumen(){$('tc').hidden=!hay;$('mt').textContent='Día '+E.dia+' · '+(E.cap>29?'Mar libre':'Acto '+acto())+(E.jefe==='yo'?'':' · Manda '+NOM[E.jefe])}
+const acto=()=>E.cap<9?1:E.cap<11?2:E.cap<15?3:E.cap<20?4:E.cap<24?5:E.cap<30?6:E.cap<35?7:8
+function resumen(){$('tc').hidden=!hay;$('mt').textContent='Día '+E.dia+' · '+(E.cap>49?'Mar libre':'Acto '+acto())+(E.jefe==='yo'?'':' · Manda '+NOM[E.jefe])}
 // La entrada: atardece, se enciende el faro, se ilumina el título y suben las tablas. Tocar la pantalla la adelanta.
-const PASOS=[[.7,()=>cuerpo.add('nombre')],[2.7,()=>{cuerpo.add('luz');[220,277,330,440].forEach((f,i)=>tono(f,1.6,.07,f,i*.09))}],[3.2,()=>{cuerpo.add('flota');oleaje(.5)}]]
+const PASOS=[[.7,()=>cuerpo.add('nombre')],[2.7,()=>{cuerpo.add('luz');suena('prende');suena('titulo')}],[3.2,()=>{cuerpo.add('flota');oleaje(.5)}]]
 function avanzar(){while(menu.pasos<PASOS.length&&menu.t>=PASOS[menu.pasos][0])PASOS[menu.pasos++][1]()}
 function abrirMenu(t){modo='menu';menu.t=t;menu.pasos=0;menu.a=.35;cuerpo.remove('nombre','luz','hundir');resumen();$('menu').hidden=false;$('ver').hidden=false;$('hud').hidden=true;$('box').hidden=true
   mira.set(ESCENA.x+4,.8,ESCENA.z+8);zoom=t?12:4.6;panel=0;cercanas(ESCENA.x,ESCENA.z);avanzar()}
@@ -19,11 +19,11 @@ function escenaMenu(dt){
   const k=1-Math.exp(-dt*(cerca?6:1.7)),zz=cerca?4.6:aj?7.5:ap?8.6:as<.8?16:11.5;mira.lerp(va,k);zoom+=(zz-zoom)*(1-Math.exp(-dt*1.5));panel+=((cerca||aj?0:ap?.12:as<.8?.05:.17)*zoom-panel)*k;menu.lado=(menu.lado||0)+((ap&&!cerca&&!aj?.26:0)-(menu.lado||0))*k;apuntar(as,menu.lado)
 }
 // ---------- Transición: la ola cubre todo, cambia la escena detrás y baja
-function oleaje(v=1){if(!ac)return;const n=ac.sampleRate*1.8,bf=ac.createBuffer(1,n,ac.sampleRate),d=bf.getChannelData(0);let q=0;for(let i=0;i<n;i++){q=q*.9+(Math.random()*2-1)*.1;d[i]=q*sin(i/n*PI)**1.5*2.4}const s=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter(),t=ac.currentTime;s.buffer=bf;f.type='lowpass';f.frequency.setValueAtTime(400,t);f.frequency.linearRampToValueAtTime(2600,t+.8);f.frequency.linearRampToValueAtTime(300,t+1.7);g.gain.value=v;s.connect(f);f.connect(g);g.connect(volF);s.start()}
+const oleaje=(v=1)=>suena('tapa',null,null,v)
 function salpicar(b){if(calm)return;const r=b.getBoundingClientRect();for(let i=0;i<16;i++){const g=document.createElement('span'),dx=(i/15-.5)*r.width*1.5;g.className='gota';g.style.left=r.left+r.width*(.1+.8*i/15)+'px';g.style.top=r.top+r.height*.6+'px';document.body.append(g);g.animate([{transform:'translate(0,0) scale(.4)'},{transform:`translate(${dx*.5}px,${-70-rnd(i)*80}px) scale(${.8+rnd(i+3)})`,offset:.45,easing:'cubic-bezier(.4,0,1,1)'},{transform:`translate(${dx}px,70px) scale(.3)`}],{duration:620+rnd(i+7)*260,easing:'cubic-bezier(0,.6,.6,1)'}).onfinish=()=>g.remove()}
   b.animate([{transform:'none'},{transform:'translateY(9px) scale(.95)'},{transform:'translateY(-7px) scale(1.04)'},{transform:'none'}],{duration:380,easing:'ease-out'})}
 let ocupado=false
-async function ola2(boton,cambio){if(ocupado)return;ocupado=true;sonido();parar();if(boton){salpicar(boton);tono(196,.18,.12,392);await espera(240)}oleaje();cuerpo.add('tapa');await espera(1230);cuerpo.remove('flota');cerrar();cambio();await espera(120);cuerpo.remove('tapa');await espera(650);ocupado=false}
+async function ola2(boton,cambio){if(ocupado)return;ocupado=true;sonido();parar();if(boton){salpicar(boton);suena('tabla');await espera(240)}oleaje();cuerpo.add('tapa');await espera(1230);cuerpo.remove('flota');cerrar();cambio();await espera(120);cuerpo.remove('tapa');await espera(650);ocupado=false}
 function entrarAlJuego(){menu.ajustes=0;cuerpo.remove('hundir');$('menu').hidden=$('ver').hidden=true;faroG.position.set(83.4,SUELO+6.2,50.4);armarBarca();HIELOS.forEach(h=>{h.roto=E.cap>18?1:0;h.y=h.roto?-2.4:0});prenderHogueras();VECINOS.forEach(v=>v.puesto=0);cola.length=0;caza.puerto=E.cap>=26?1:0;caza.modo=0;caza.perd=0;caza.i=0;caza.frio=6;[caza.x,caza.z]=E.cap===7?[66,38]:E.cap>=9?[184,72]:[112,20];if(E.cap===7)caza.modo=1;modo='telon';hay=true;const p=pos();vigilar(0);mira.set(p.x,.8,p.z);zoom=E.pie?7:9.5;panel=0;cercanas(p.x,p.z)}
 async function jugar(boton){await ola2(boton,entrarAlJuego);if(modo!=='telon')return;$('hud').hidden=false;modo='juego';hud();guardar()
   if(E.cap===0&&!E.intro){E.intro=1;await charla([['Guardia','¡El gobernador ha muerto! ¡Cierren el puerto! ¡Busquen la capucha roja!'],[YO,'La capucha roja es la mía. Y yo no he hecho nada.'],[YO,'Hay una barca en el muelle. Si esquivo las antorchas, llego.']]);sigue();aviso(matchMedia('(pointer:coarse)').matches?'Arrastra el dedo para moverte. No pises la luz de los guardias.':'Muévete con WASD. No pises la luz de los guardias.',7000)}else retomar()}
@@ -31,22 +31,22 @@ function nuevaPartida(b){finBatalla();E=nuevo();muelleA=null;alerta=vel=gris=car
 
 // ---------- El pergamino: pausa, ajustes y confirmaciones
 let pagina=null,vuelve=null
-const boton=(t,fn,c='')=>{const b=document.createElement('button');b.textContent=t;b.className=c;b.onclick=()=>{tono(330,.08,.06);fn(b)};return b}
-function hoja(p,titulo,...n){pagina=p;const h=document.createElement('h2');h.textContent=titulo;$('hoja').replaceChildren(h,...n);$('perg').setAttribute('aria-label',titulo);$('perg').classList.add('on');$('hoja').scrollTop=0;n.find(q=>q.tagName==='BUTTON')?.focus({preventScroll:true})}
+const boton=(t,fn,c='')=>{const b=document.createElement('button');b.textContent=t;b.className=c;b.onclick=()=>{suena('boton');fn(b)};return b}
+function hoja(p,titulo,...n){if(pagina!==p||p==='diario')suena('pagina');pagina=p;const h=document.createElement('h2');h.textContent=titulo;$('hoja').replaceChildren(h,...n);$('perg').setAttribute('aria-label',titulo);$('perg').classList.add('on');$('hoja').scrollTop=0;n.find(q=>q.tagName==='BUTTON')?.focus({preventScroll:true})}
 function cerrar(){pagina=null;$('perg').classList.remove('on')}
 const parrafo=t=>{const p=document.createElement('p');p.textContent=t;return p}
 function pausa(){if(modo!=='juego'||ocupado)return;guardar();modo='pausa';parar();$('hud').hidden=true;hoja('pausa','Pausa',parrafo('Día '+E.dia+' · Acto '+acto()+'. Tu partida se guarda sola.'),boton('Seguir',seguir,'go'),boton('Diario',()=>verDiario(()=>{modo='juego';pausa()})),boton('Ajustes',()=>verAjustes(()=>{modo='juego';pausa()})),boton('Menú principal',()=>ola2(null,()=>{finBatalla();caza.modo=0;alerta=0;abrirMenu(4)})))}
 function seguir(){cerrar();$('hud').hidden=false;modo='juego';hud()}
 const grabar=()=>{try{localStorage.setItem('manada-ajustes',JSON.stringify(AJ))}catch{}}
-function deslizar(t,k){const l=document.createElement('label'),i=document.createElement('input');l.append(t,i);Object.assign(i,{type:'range',min:0,max:10,value:AJ[k]});i.oninput=()=>{AJ[k]=+i.value;volumen();grabar()};i.onchange=()=>tono(440,.15,.12);return l}
+function deslizar(t,k){const l=document.createElement('label'),i=document.createElement('input');l.append(t,i);Object.assign(i,{type:'range',min:0,max:10,value:AJ[k]});i.oninput=()=>{AJ[k]=+i.value;volumen();grabar()};i.onchange=()=>suena('marca');return l}
 function elegir(t,k,ops,fn){const f=document.createElement('fieldset'),l=document.createElement('legend');l.textContent=t;f.append(l);ops.forEach((o,i)=>{const b=boton(o,()=>{AJ[k]=i;[...f.querySelectorAll('button')].forEach((q,j)=>q.setAttribute('aria-pressed',i===j));grabar();fn()});b.setAttribute('aria-pressed',AJ[k]===i);f.append(b)});return f}
 const girar=()=>App?.girar?.(AJ.giro),calidad=()=>{AJ.auto=0;grabar();ponerCalidad(AJ.calidad)}
 let textoBuscar='Buscar actualización'
 function verAjustes(v){vuelve=v;const d=document.createElement('div');d.className='dos';d.append(deslizar('Música','musica'),deslizar('Efectos','efectos'));const n=[d],d2=d.cloneNode();n.push(d2)
-  if(App?.girar)d2.append(elegir('Pantalla','giro',['Automática','Vertical','Horizontal'],girar));d2.append(elegir('Gráficos','calidad',NIVELES,calidad));if(App&&!App.girar)n.push(parrafo('Para jugar acostado, activa el giro automático de tu teléfono.'))
-  if(App){const b=boton(textoBuscar,()=>{b.textContent=textoBuscar='Buscando…';App.buscar()});b.id='chk';n.push(b)}n.push(boton('Volver',()=>vuelve(),'go'));hoja('ajustes','Ajustes',...n)}
+  if(App?.girar)d2.append(elegir('Pantalla','giro',['Automática','Vertical','Horizontal'],girar));d2.append(elegir('Dificultad','dif',['Tranquila','Normal','Difícil'],()=>{}),elegir('Gráficos','calidad',NIVELES,calidad));if(App&&!App.girar)n.push(parrafo('Para jugar acostado, activa el giro automático de tu teléfono.'))
+  if(App){const b=boton(textoBuscar,()=>{b.textContent=textoBuscar='Buscando…';App.buscar()});b.id='chk';d2.append(b)}n.push(boton('Volver',()=>vuelve(),'go'));hoja('ajustes','Ajustes',...n)}
 const alMenu=()=>{cerrar();menu.ajustes=0;cuerpo.remove('hundir');cuerpo.add('flota')}
-async function hundir(b,fn){if(ocupado)return;ocupado=true;sonido();salpicar(b);tono(196,.18,.12,294);await espera(220);cuerpo.add('hundir');oleaje(.4);menu.ajustes=1;await espera(450);fn();ocupado=false}
+async function hundir(b,fn){if(ocupado)return;ocupado=true;sonido();salpicar(b);suena('tabla');await espera(220);cuerpo.add('hundir');oleaje(.4);menu.ajustes=1;await espera(450);fn();ocupado=false}
 $('play').onclick=e=>jugar(e.currentTarget);$('pause').onclick=pausa;$('ajustes').onclick=e=>hundir(e.currentTarget,()=>verAjustes(alMenu))
 $('fresh').onclick=e=>{const b=e.currentTarget;if(!hay)return nuevaPartida(b);hundir(b,()=>{vuelve=alMenu;hoja('nueva','Nueva partida',parrafo('Vas por el día '+E.dia+', en el acto '+acto()+'. Si empiezas otra vez, esa historia se borra.'),boton('Conservar mi partida',alMenu,'go'),boton('Borrar y empezar',()=>nuevaPartida(null)))})}
 $('cv').addEventListener('pointerdown',()=>{if(modo==='menu'&&menu.t<3.2){sonido();menu.t=3.2;avanzar()}});$('menu').addEventListener('pointerdown',()=>{if(modo==='menu'&&menu.t<3.2){sonido();menu.t=3.2;avanzar()}})
@@ -60,6 +60,6 @@ window.manadaError=s=>{chk('Buscar actualización');$('ub').disabled=false;$('ub
 window.manadaAtras=()=>{if(ocupado)return true;if(pagina)return atras();if(modo==='juego'){pausa();return true}return modo!=='menu'}
 $('ub').onclick=()=>{guardar();$('ub').disabled=true;$('ub').textContent='Descargando…';App.instalar()}
 addEventListener('resize',()=>{parar();talla();dibujar()});addEventListener('pagehide',guardar)
-document.addEventListener('visibilitychange',()=>{if(document.hidden){guardar();if(modo==='juego')pausa();ac?.suspend()}else ac?.resume()})
+document.addEventListener('visibilitychange',()=>{if(document.hidden){guardar();if(modo==='juego')pausa();Son.dormir()}else sonido()})
 girar();armarBarca();ponerCalidad(AJ.calidad);abrirMenu(calm?4:0);if(App)sonido()
 requestAnimationFrame(n=>{ant=n;cuadro(n);App?.listo();if(App)App.buscar()})
