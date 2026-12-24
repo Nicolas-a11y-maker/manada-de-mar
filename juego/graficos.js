@@ -11,7 +11,7 @@ const charcoM=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T
 {const p=[],u=[],y=SUELO+.075;for(const [x,,z,X,w,h] of VENTANAS){const l=1.1+h*.85,a=w*.62,b=w*1.25,o=.06;const q=X?[[x+o,z+a],[x+o,z-a],[x+l,z-b],[x+l,z+b]]:[[x-a,z+o],[x+a,z+o],[x+b,z+l],[x-b,z+l]],t=[[0,0],[1,0],[1,1],[0,1]];for(const i of[0,2,1,0,3,2]){p.push(q[i][0],y,q[i][1]);u.push(...t[i])}}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));var charcos=new T.Mesh(g,charcoM);charcos.frustumCulled=false;charcoM.side=T.DoubleSide;scene.add(charcos)}
 // Halo de faroles y fogatas
-const haloM=new T.PointsMaterial({map:suaveT,color:'#ff9f45',transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,size:60})
+const luzT=lienzo(128,(g,n)=>{const d=g.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);for(let i=0;i<=12;i++){const k=i/12;d.addColorStop(k,`rgba(255,255,255,${((1-k)**2.6).toFixed(3)})`)}g.fillStyle=d;g.fillRect(0,0,n,n)}),haloM=new T.PointsMaterial({map:luzT,color:'#ff9f45',transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,size:60})
 {const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(FAROLES.filter(f=>f[3]!==0).flatMap(f=>f.slice(0,3)),3));var halos=new T.Points(g,haloM);halos.frustumCulled=false;scene.add(halos)}
 // Luces que se ven en el agua: faroles y ventanas cerca de la costa
 const REFLEJOS=[...FAROLES.map(([x,y,z])=>[x,y,z,1]),...VENTANAS.map(([x,y,z,X])=>[x+(X?.1:0),y,z+(X?0:.1),.6])].filter(([x,,z])=>agua(x,z)>-5)

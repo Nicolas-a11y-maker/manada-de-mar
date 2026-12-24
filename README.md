@@ -17,6 +17,8 @@ Juego de supervivencia y piratas, en maqueta isométrica. Te culpan de matar al 
 | `juego/escenas.js` | Escenas de cine: cámara baja, actores y planos. La del comienzo es el piloto |
 | `juego/menu.js` | Menú de entrada, pausa, ajustes y actualizaciones |
 | `juego/piezas.js` | Las piezas de la maqueta: personas, barcos, casas, palmeras |
+| `juego/figuras.js` | Los personajes: cada prenda se esculpe como una sola piel continua |
+| `juego/formas.js` | Esas figuras ya calculadas. Si cambias una forma: `node herramientas/hornear.js` |
 | `android/` | La app que muestra el juego y baja las versiones nuevas |
 | `juego/relevo.js` | La capucha heredada, el rescate y el diario |
 | `juego/actos456.js` | Actos 4, 5 y 6 |
@@ -44,3 +46,4 @@ El APK necesita `aapt apksigner zipalign android-sdk-platform-23 dalvik-exchange
 - 0.6 · Actos 7 y 8, y el final de la historia. Sonido nuevo para todo, música que cambia según el lugar y tres dificultades.
 - 0.4 · Menú de entrada animado, ajustes, pausa nueva, y se juega en vertical o en horizontal.
 - 0.9 · Escena de cine al comenzar, personajes que mueven la boca y parpadean, y la historia sin letreros de actos.
+- 1.0 · Todo rehecho sin formas de bolas y cajas: personajes modelados, casas con tejas, palmeras con hojas y luz del faro suave.

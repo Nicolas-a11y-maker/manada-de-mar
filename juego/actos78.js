@@ -1,7 +1,7 @@
 'use strict'
 // Actos 7 y 8, y el final. cap: 31 seguir las campanas en la niebla, 32 bajar a Isla Callada, 33 juntar las hojas del libro, 34 decidir, 36 avisar a las islas,
 // 37 el plan, 38 las cinco olas, 39 el amanecer, 50 mar libre
-nueva('nerea',{c:'#5f7488',k:3,s:.76,hc:'#e9edf2'},214.4,219.4);nueva('ines',{c:'#57a868',k:2,s:.7,hc:'#f0f0f0'},229.2,149.6)
+nueva('nerea',{c:'#5f7488',k:3,s:.76,hc:'#e9edf2',lg:1},214.4,219.4);nueva('ines',{c:'#57a868',k:2,s:.7,hc:'#f0f0f0',lg:1},229.2,149.6)
 const BRUMOSA={x:196,z:214,r:62},BOYAS=[[152,204],[174,224],[197,202]].map(([x,z],i)=>({x,z,i,o:mk(b=>{b.add(CY(.8,1,12),'#c44f36',0,.05,0,.85,.6,.85).add(CY(1,1,12),CR,0,.2,0,.86,.14,.86);for(let k=0;k<4;k++)b.add(CY(1,1,5),WK,cos(k*PI/2+.78)*.4,1.05,sin(k*PI/2+.78)*.4,.05,1.5,.05,sin(k*PI/2+.78)*-.22,0,cos(k*PI/2+.78)*.22);b.add(CY(.45,1,10),'#d9a03a',0,1.15,0,.24,.36,.24).box(WK,0,1.75,0,.5,.08,.5).lit('#ffd27a',0,1.98,0,.26,.32,.26)})}))
 // El Olvido: el barco gris que ronda la niebla con su luz
 const RONDA7=[[162,216],[176,208],[186,216],[188,204],[176,198],[164,204]],olvido={o:mk(b=>{ship(b,6.4,{w:2.2,h:1.4,masts:[.05,-.2],mh:5.2,sail:'#9fb1ba',stripe:'#7b8f9a',flag:'#9fb1ba',c:['#46525c','#66757f','#8b9aa3','#a9b5bb'],cabin:0});b.lit('#a8fff0',3,2.1,0,.34,.42,.34).box('#46525c',3,1.2,0,.08,.8,.08)}),x:176,z:198,a:0,i:4,L:6.4,w:1.2,R:4.8}

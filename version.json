@@ -1,7 +1,7 @@
 {
-  "code": 8,
-  "name": "0.9",
+  "code": 9,
+  "name": "1.0",
   "appMinima": 1,
-  "sha256": "89b1bda4b5e235c35f4958395e2301a8ac57c834f89c3c97353197c7f3b46c69",
-  "notas": "Nueva escena de cine al comenzar (también en Ajustes, desde el menú). Los personajes mueven la boca. Ya no hay letreros de actos."
+  "sha256": "67af356a22453b97c3c020d403d27461e92eb55a794ac3f897b19bdff5546990",
+  "notas": "Todo se ve menos geométrico: personajes modelados, casas con tejas, palmeras con hojas y luz del faro suave."
 }

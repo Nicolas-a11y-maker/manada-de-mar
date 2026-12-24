@@ -1,8 +1,8 @@
 'use strict'
 // Actos 4, 5 y 6. cap: 16 hablar con Bruna, 17 las tres hogueras, 18 romper el hielo, 19 escapar del hielo, 20 encontrar a Alma, 21 reunir a los vecinos,
 // 22 escapar del volcán, 24 buscar aliados, 25 entrar al puerto de noche, 26 batalla del puerto, 27 decidir, 30 mar libre
-nueva('bruna',BRUNA,112.6,-69.8);nueva('alma',{c:'#a32638',k:1,s:.76,hc:'#8d8f9f',pn:'#4b2a22'},56.9,213.4);nueva('valdes',{h:'tri',c:'#e8e0d0',k:1,s:.8,b:'#2b2230'},8.4,1.6)
-const VECINOS=[['Marga',24.4,221.4,{c:'#d9a066',s:.7,k:2}],['el viejo Pío',21.8,193,{c:'#7f8fb8',s:.7,hc:'#f0f0f0',b:'#f0f0f0'}],['Lila',52,195,{c:'#e4576e',s:.5,k:1,hc:'#4b2a22'}],['Bastián',31,216.6,{c:'#57a868',s:.76,k:0,h:'band',hc:'#ffc857'}],['Tina',44,217.6,{c:'#6fb3a8',s:.48,k:3}]].map(([n,x,z,o],i)=>{const g=muneco(o);g.visible=false;return{n,x,z,g,i}})
+nueva('bruna',BRUNA,112.6,-69.8);nueva('alma',{c:'#a32638',k:1,s:.76,hc:'#8d8f9f',pn:'#4b2a22',lg:1},56.9,213.4);nueva('valdes',{h:'tri',c:'#e8e0d0',k:1,s:.8,b:'#2b2230'},8.4,1.6)
+const VECINOS=[['Marga',24.4,221.4,{c:'#d9a066',s:.7,k:2,lg:1}],['el viejo Pío',21.8,193,{c:'#7f8fb8',s:.7,hc:'#f0f0f0',b:'#f0f0f0'}],['Lila',52,195,{c:'#e4576e',s:.5,k:1,hc:'#4b2a22',lg:1}],['Bastián',31,216.6,{c:'#57a868',s:.76,k:0,h:'band',hc:'#ffc857'}],['Tina',44,217.6,{c:'#6fb3a8',s:.48,k:3,lg:1}]].map(([n,x,z,o],i)=>{const g=muneco(o);g.visible=false;return{n,x,z,g,i}})
 const PLAZA=[[11.6,2.6,'#6fb3a8',.7],[5.4,2.4,'#e8c48a',.5],[3.2,1.8,'#c76b52',.74],[1.8,4.6,'#7f8fb8',.7],[12,-1.8,'#57a868',.52],[-2,4.2,'#d9a066',.72]].map(([x,z,c,s],i)=>{const g=muneco({c,s,k:i%4,h:i%3===0?'band':'',hc:['#4b2a22','#a0412d','#2b2230'][i%3]});g.position.set(x,SUELO,z);g.rotation.y=i;return g})
 const fuegoH=HOGUERAS.map(([x,z])=>{const g=mk(b=>b.add(CY(0,1,8),'#ff8a35',0,.45,0,.36,1.05,.36,0,0,0,1).add(CY(0,1,7),'#ffd76a',.05,.36,.05,.2,.7,.2,0,0,0,1));g.position.set(x,SUELO,z);return g})
 const insignia={o:mk(b=>{ship(b,8.4,{w:2.9,h:1.8,masts:[0,.3,-.2],mh:6.4,sail:'#f7efe0',stripe:'#c9a03a',flag:'#c9a03a',c:['#2b2230','#6a2f3a','#c9a03a','#c9a06a'],guns:4})}),x:0,z:0,a:0,hp:0,t:0,h:0,L:8.4,w:1.6};insignia.o.visible=false

@@ -10,8 +10,8 @@ const guardar=()=>{if(modo!=='menu')try{localStorage.setItem(KEY,JSON.stringify(
 
 // ---------- Personajes y barcos
 const mk=f=>{const b=new Build();f(b);return b.done(scene)},sombraM=new T.MeshBasicMaterial({color:'#e4572e',skinning:true,depthFunc:T.GreaterDepth,depthWrite:false})
-const ROPA={h:'hood',c:'#e4572e',s:.72},NILO={c:'#ffc857',k:1,s:.55,hc:'#a0412d'},BERTA={h:'chef',c:'#e8e0d0',k:3,s:.8,m:1},TOMAS={h:'band',c:'#7a4b9a',k:0,s:.76,hc:'#fdf0d5',b:'#f3f3f3'}
-const VERA={c:'#2f7f86',k:2,s:.68,hc:'#1c2238',h:'band'},SIMON={c:'#8a6a4b',k:1,s:.76,hc:'#dfe7f2',b:'#dfe7f2'},BRUNA={c:'#4c6a9c',k:1,s:.84,h:'piel',hc:'#c9d6ea'}
+const ROPA={h:'hood',c:'#e4572e',s:.72},NILO={c:'#ffc857',k:1,s:.55,hc:'#a0412d'},BERTA={h:'chef',c:'#e8e0d0',k:3,s:.8,m:1,lg:1},TOMAS={h:'band',c:'#7a4b9a',k:0,s:.76,hc:'#fdf0d5',b:'#f3f3f3'}
+const VERA={c:'#2f7f86',k:2,s:.68,hc:'#1c2238',h:'band',lg:1},SIMON={c:'#8a6a4b',k:1,s:.76,hc:'#dfe7f2',b:'#dfe7f2'},BRUNA={c:'#4c6a9c',k:1,s:.84,h:'piel',hc:'#c9d6ea'}
 // La Manada. Quien lleva la capucha roja es quien manda; los demás van a bordo
 const GENTE={yo:ROPA,nilo:NILO,berta:BERTA,vera:VERA,simon:SIMON,bruna:BRUNA},NOM={yo:'Lobezno',nilo:'Nilo',berta:'Berta',vera:'Vera',simon:'Simón',bruna:'Bruna'}
 if(!GENTE[E.jefe])E.jefe='yo';if(E.busca&&!GENTE[E.busca.k])E.busca=null

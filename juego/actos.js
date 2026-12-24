@@ -7,7 +7,7 @@ const confianza=()=>Object.values(leal()).reduce((a,b)=>a+b,0)+(E.fiebre===2?1:0
 
 // ---------- Personajes
 const nueva=(k,o,x,z)=>{gente[k]=muneco(o);gente[k].position.set(x,SUELO,z)}
-nueva('remedios',{c:'#e8a13a',k:2,s:.78,h:'band',hc:'#e4572e'},163.4,45);nueva('fermin',{c:'#3f5f8a',k:3,s:.8,h:'band',hc:'#fdf0d5'},167.4,50.2);nueva('cosme',{c:'#7a4b9a',k:1,s:.86,h:'tri'},152.9,43.3);nueva('vera',VERA,157,39);nueva('simon',SIMON,133.2,119);nueva('padre',PADRE,229.2,149.6)
+nueva('remedios',{c:'#e8a13a',k:2,s:.78,h:'band',hc:'#e4572e',lg:1},163.4,45);nueva('fermin',{c:'#3f5f8a',k:3,s:.8,h:'band',hc:'#fdf0d5'},167.4,50.2);nueva('cosme',{c:'#7a4b9a',k:1,s:.86,h:'tri'},152.9,43.3);nueva('vera',VERA,157,39);nueva('simon',SIMON,133.2,119);nueva('padre',PADRE,229.2,149.6)
 const VEC=[[218,151.6,'#6fb3a8',.7],[223.4,152.4,'#e8c48a',.5],[232.8,157.4,'#c76b52',.72],[236.6,159,'#7f8fb8',.52]].map(([x,z,c,s],i)=>{const g=muneco({c,s,k:i,hc:['#4b2a22','#a0412d','#2b2230','#c9a35a'][i]});g.position.set(x,SUELO,z);return g})
 // Las cuatro cabezas de piedra, en el orden correcto
 const CABEZAS=[['el pez',136.2,108.6],['el ave',143.8,109.6],['la luna',152.6,118],['el lobo',146.4,121.6]].map(([n,x,z],i)=>{
