@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 NOTAS=${1:?Escribe qué hay de nuevo}
-APP_MINIMA=1 # súbelo al code nuevo solo si cambió algo dentro de android/
+APP_MINIMA=11 # súbelo al code nuevo solo si cambió algo dentro de android/
 CODE=$(grep -oP 'code:\K\d+' juego/version.js); NAME=$(grep -oP "name:'\K[^']+" juego/version.js)
 OLD=$(grep -oP '"code": \K\d+' version.json 2>/dev/null || echo 0)
 [ "$CODE" -gt "$OLD" ] || [ "${REPETIR:-}" = 1 ] || { echo "Sube el code en juego/version.js (ya está el $OLD)"; exit 1; }
@@ -15,7 +15,10 @@ j=pathlib.Path('juego')
 with zipfile.ZipFile('juego.zip','w',zipfile.ZIP_DEFLATED) as z:
     for f in sorted(j.rglob('*')):
         if f.is_file(): z.writestr(zipfile.ZipInfo(f.relative_to(j).as_posix(),(2026,1,1,0,0,0)),f.read_bytes(),zipfile.ZIP_DEFLATED)
-json.dump(dict(code=int(code),name=name,appMinima=int(app),sha256=hashlib.sha256(pathlib.Path('juego.zip').read_bytes()).hexdigest(),notas=notas),open('version.json','w'),ensure_ascii=False,indent=2)
+# Cada versión tiene su propio archivo: así ninguna copia guardada en el camino se confunde con otra. Quedan las tres últimas
+v=pathlib.Path('versiones');v.mkdir(exist_ok=True);(v/f'juego-{code}.zip').write_bytes(pathlib.Path('juego.zip').read_bytes())
+for f in sorted(v.glob('juego-*.zip'),key=lambda f:int(f.stem[6:]))[:-3]: f.unlink()
+json.dump(dict(code=int(code),name=name,appMinima=int(app),zip=f'versiones/juego-{code}.zip',sha256=hashlib.sha256(pathlib.Path('juego.zip').read_bytes()).hexdigest(),notas=notas),open('version.json','w'),ensure_ascii=False,indent=2)
 PY
 cat version.json; echo
 K=android/clave/manada.keystore

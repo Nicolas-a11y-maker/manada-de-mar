@@ -102,7 +102,7 @@ public class MainActivity extends Activity {
     }
 
     private JSONObject ultima() throws Exception {
-        return new JSONObject(new String(Paquete.bajar(BASE + "version.json?t=" + System.currentTimeMillis(), 65536), "UTF-8"));
+        return new JSONObject(new String(Paquete.traer(BASE + "version.json?t=" + System.currentTimeMillis(), null, 65536, 1500), "UTF-8"));
     }
 
     class Puente {
@@ -138,7 +138,7 @@ public class MainActivity extends Activity {
                     }
                     final int n = v.getInt("code");
                     if (n <= version) { decir("window.manadaUpdate(null)"); return; }
-                    byte[] zip = Paquete.bajar(BASE + "juego.zip?v=" + n, Paquete.TOPE);
+                    byte[] zip = Paquete.traer(BASE + v.optString("zip", "juego.zip"), v.getString("sha256"), Paquete.TOPE, 1500);
                     Paquete.abrir(zip, v.getString("sha256"), new File(getFilesDir(), "juego-" + n));
                     pref.edit().putInt("version", n).putInt("fallos", 0).commit();
                     runOnUiThread(new Runnable() { public void run() { elegir(); web.clearCache(true); cargar(); } });

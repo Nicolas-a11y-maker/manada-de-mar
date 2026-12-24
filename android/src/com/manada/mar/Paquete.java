@@ -38,10 +38,28 @@ final class Paquete {
         } finally { c.disconnect(); }
     }
 
-    static void abrir(byte[] zip, String sha, File destino) throws Exception {
+    // Hasta tres intentos. Con sha, una copia atrasada o cortada no vale y se sigue buscando.
+    static byte[] traer(String url, String sha, int tope, int espera) throws Exception {
+        Exception ultimo = null;
+        for (int vuelta = 0; vuelta < 3; vuelta++) {
+            if (vuelta > 0) Thread.sleep(espera * vuelta);
+            try {
+                byte[] b = bajar(url, tope);
+                if (sha != null) comprobar(b, sha);
+                return b;
+            } catch (IOException e) { ultimo = e; }
+        }
+        throw ultimo;
+    }
+
+    static void comprobar(byte[] b, String sha) throws Exception {
         StringBuilder h = new StringBuilder();
-        for (byte x : MessageDigest.getInstance("SHA-256").digest(zip)) h.append(String.format("%02x", x));
+        for (byte x : MessageDigest.getInstance("SHA-256").digest(b)) h.append(String.format("%02x", x));
         if (!h.toString().equalsIgnoreCase(sha)) throw new IOException("el archivo llegó dañado");
+    }
+
+    static void abrir(byte[] zip, String sha, File destino) throws Exception {
+        comprobar(zip, sha);
         borrar(destino);
         String raiz = destino.getCanonicalPath() + File.separator;
         int total = 0;

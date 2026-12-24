@@ -1,7 +1,8 @@
 {
-  "code": 10,
-  "name": "1.1",
-  "appMinima": 1,
-  "sha256": "5e2916bfc8e30dfabc4bacfcc985a40720187cd5ce1b0d780ddc494df521e79b",
-  "notas": "Una voz cuenta la historia, hay escenas de cine en todo el juego, tus decisiones cambian lo que pasa y hay 7 finales. También un toque más natural en todas las figuras."
+  "code": 11,
+  "name": "1.2",
+  "appMinima": 11,
+  "zip": "versiones/juego-11.zip",
+  "sha256": "e7174ebf57b3fc387a39e02e7d458377df1f972a17b508de76280797a2026f8c",
+  "notas": "La pantalla gira sola y actualizar ya no se corta. Se instala con el archivo que se descarga; tu partida sigue igual."
 }

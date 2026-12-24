@@ -56,10 +56,12 @@ function atras(){if(!pagina)return false;if(pagina==='pausa')seguir();else vuelv
 // ---------- Actualizaciones. La app de Android llama aquí con {name,notas} si hay versión nueva, o null si no la hay.
 const textoVer=s=>$('ver').textContent='Versión '+VERSION.name+(s?' · '+s:''),chk=t=>{textoBuscar=t;if($('chk'))$('chk').textContent=t};textoVer()
 window.manadaUpdate=v=>{if(v){$('up').hidden=false;$('un').textContent='Hay una versión nueva: '+v.name;$('ub').textContent='Actualizar';$('ub').disabled=false;chk('Hay una nueva: '+v.name+'. Está en el menú principal')}else{chk('Tienes la última versión');textoBuscar='Buscar actualización'}}
-window.manadaError=s=>{chk('Buscar actualización');$('ub').disabled=false;$('ub').textContent='Reintentar';textoVer(s)}
+window.manadaError=s=>{chk('Buscar actualización');$('ub').disabled=false;$('ub').textContent='Reintentar';textoVer(s);if(!$('up').hidden)$('un').textContent=s}
 window.manadaAtras=()=>{if(ocupado)return true;if(cine?.fin){cine.fin(false);return true}if(editando()){dejarHud();return true}if(pagina)return atras();if(modo==='juego'){pausa();return true}return modo!=='menu'}
 $('ub').onclick=()=>{guardar();$('ub').disabled=true;$('ub').textContent='Descargando…';App.instalar()}
-addEventListener('resize',()=>{parar();talla();dibujar()});addEventListener('pagehide',guardar)
+addEventListener('resize',()=>{parar();talla();dibujar()});
+// Al girar, algunos teléfonos avisan antes de tener la medida nueva: se vuelve a medir un momento después
+addEventListener('orientationchange',()=>setTimeout(()=>dispatchEvent(new Event('resize')),350));addEventListener('pagehide',guardar)
 document.addEventListener('visibilitychange',()=>{if(document.hidden){guardar();if(modo==='juego')pausa();Son.dormir()}else sonido()})
 girar();armarBarca();ponerCalidad(AJ.calidad);abrirMenu(calm?4:0);if(App)sonido()
 requestAnimationFrame(n=>{ant=n;cuadro(n);App?.listo();if(App)App.buscar()})

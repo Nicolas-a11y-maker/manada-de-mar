@@ -27,6 +27,8 @@ Juego de supervivencia y piratas, en maqueta isométrica. Te culpan de matar al 
 | `herramientas/prueba.js` | Juega el acto entero y avisa si algo quedó imposible |
 | `herramientas/prueba-escena.js` | La escena termina, se puede saltar y no toca la partida |
 | `herramientas/publicar.sh` | Prepara una versión nueva |
+| `herramientas/prueba-actualizar.sh` | Comprueba la descarga de actualizaciones con cortes, bloqueos y copias viejas |
+| `herramientas/prueba-girar.js` | Gira la pantalla en cada momento del juego |
 
 ## Sacar una versión
 
@@ -47,4 +49,5 @@ El APK necesita `aapt apksigner zipalign android-sdk-platform-23 dalvik-exchange
 - 0.4 · Menú de entrada animado, ajustes, pausa nueva, y se juega en vertical o en horizontal.
 - 0.9 · Escena de cine al comenzar, personajes que mueven la boca y parpadean, y la historia sin letreros de actos.
 - 1.0 · Todo rehecho sin formas de bolas y cajas: personajes modelados, casas con tejas, palmeras con hojas y luz del faro suave.
+- 1.2 · App nueva: la pantalla gira sola y las actualizaciones reintentan si algo falla. Esta se instala con el APK.
 - 1.1 · Una voz cuenta la historia, música en cada escena, 40 escenas de cine, decisiones que cambian el juego y siete finales. Todo con formas más naturales.
