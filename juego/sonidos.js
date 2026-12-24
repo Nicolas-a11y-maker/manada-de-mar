@@ -169,7 +169,7 @@ const TEMAS_={
   batalla:{t:.135,n:8,r:52,e:MENOR,p:[[0,5,6,0],[0,3,6,4],[5,5,6,6],[0,2,5,4]],f:['0-0-4-0- 5-4-2-4-','7---6-5- 4-------','4-5-7-4- 9---7---','0-2-4-7- 6-4-5-4-','7-7-6-4- 2-3-4---','.-4-.-5- 7-6-4-2-'],mel:'metal',baj:3,per:4,calla:0},
   niebla:{t:.4,n:6,r:47,e:MENOR,p:[[0,0,5,5],[0,1,0,1],[3,3,0,0]],f:['4----- ......','......  7-----','.-0--- 1-----','8----- 7-----'],mel:'flauta',col:1,calla:16},
   final:{t:.25,n:6,r:55,e:MAYOR,p:[[0,4,5,3],[0,3,4,0],[5,3,0,4]],f:['0-2-4- 7---5-','4-5-7- 9-7-5-','7-5-4- 2-4---','4-2-0- 1-2---','9-7-5- 4-----','0-0-2- 4-5-7-'],mel:'acordeon',col:1,arp:1,baj:1,calla:12}}
-function cual(){if(modo==='menu')return'menu';const c=E.cap,p=pos();if(bat.on)return'batalla';if(modo==='pausa')return tema||'mar';if(c===19||c===22||c===38||c===12||c===7||caza.modo===1)return'peligro';if(alerta>.35)return'peligro';if(c===0||c===1||c===25)return'sigilo';if(c>=9&&!E.p2&&E.pie&&enPatio(E.x,E.z))return'sigilo';if(c===39)return'final'
+function cual(){if(modo==='menu')return'menu';if(cine)return cine.tema;const c=E.cap,p=pos();if(bat.on)return'batalla';if(modo==='pausa')return tema||'mar';if(c===19||c===22||c===38||c===12||c===7||caza.modo===1)return'peligro';if(alerta>.35)return'peligro';if(c===0||c===1||c===25)return'sigilo';if(c>=9&&!E.p2&&E.pie&&enPatio(E.x,E.z))return'sigilo';if(c===39)return'final'
   if(c>=31&&c<=34&&nieblaV>.3)return'niebla';if(p.z<ZN)return'norte';if(c>=20&&p.z>186&&p.x<76)return'fuego';if(hypot(p.x-154,p.z-42)<20||c>=27&&hypot(p.x,p.z)<30||c>=13&&hypot(p.x-226,p.z-150)<20)return'puerto';if(noche(E.hora)>.6)return'noche';return E.pie?'tierra':'mar'}
 const MEL_={cuerda:(m,d,t,v)=>toca(m,{v:v*.5,t,eco:.4,m:1}),acordeon:(m,d,t,v)=>{for(const q of[-7,6])nota({f:hz(m),d:d+.06,v:v*.075,a:.045,s:.75,w:'sawtooth',lp:1500,de:q,t,m:1,eco:.25})},flauta:(m,d,t,v)=>{nota({f:hz(m),d:d+.1,v:v*.17,a:.06,s:.7,t,vib:13,m:1,eco:.6});nota({f:hz(m)*2,d,v:v*.025,a:.05,t,m:1});soplo({f:hz(m)*2,d:min(.16,d),v:v*.03,a:.03,q:3,t,m:1})},campanilla:(m,d,t,v)=>{for(const [k,a] of [[1,.15],[2.76,.045],[5.4,.018]])nota({f:hz(m)*k,d:2.4/k,v:v*a,t,m:1,eco:.8})},metal:(m,d,t,v)=>{for(const q of[-6,5])nota({f:hz(m),d:d+.05,v:v*.07,a:.03,s:.7,w:'sawtooth',lp:700,lp2:1900,de:q,t,m:1,eco:.3})}}
 let tema='',prox=0,comp=0,pa=0,prog,frase='',ultF='',callar=0,capa=3,oct=0
@@ -188,7 +188,9 @@ function musica(){if(!listo()||AJ.musica===0)return;const now=ac.currentTime,c=c
     prox+=T.t;if(++pa>=n){pa=0;comp++}}}
 function cuadro_(dt){musica();if(listo()){ambiental(dt);if(modo!=='menu')cuerpos(dt)}}
 function arrancar(){if(ac){if(ac.state!=='running'){desde=performance.now();ac.resume()}return}const A=window.AudioContext||window.webkitAudioContext;if(A)armar(new A)}
-return{arrancar,armar,volumen,suena,hablar,cuadro:cuadro_,dormir:()=>ac?.suspend(),S,PASO,get tema(){return tema},forzar:(t)=>{tema=t;pa=comp=0;callar=0;prog=TEMAS_[t].p[0];capa=3},TEMAS:TEMAS_,VOZ}
+// Un paso de alguien que no eres tú
+function pisa(x,z,k){if(!listo())return;const [v,p]=donde(x,z,16);if(v>.05)PASO[suelo(x,z)](v*k,p)}
+return{pisa,arrancar,armar,volumen,suena,hablar,cuadro:cuadro_,dormir:()=>ac?.suspend(),S,PASO,get tema(){return tema},forzar:(t)=>{tema=t;pa=comp=0;callar=0;prog=TEMAS_[t].p[0];capa=3},TEMAS:TEMAS_,VOZ}
 })()
 const sonido=Son.arrancar,volumen=Son.volumen,suena=Son.suena,bien=()=>suena('logro')
 let nieblaV=0

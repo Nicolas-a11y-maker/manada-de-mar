@@ -55,20 +55,22 @@ class Build{
       if(H){const n=q[3].length,ix=new Uint16Array(n*4),w=new Float32Array(n*4);for(let j=0;j<n;j++){ix[j*4]=q[3][j];w[j*4]=1}g.setAttribute('skinIndex',new T.BufferAttribute(ix,4));g.setAttribute('skinWeight',new T.BufferAttribute(w,4));o=new T.SkinnedMesh(g,i?glowH:solidH);o.bind(sk,new T.Matrix4());o.frustumCulled=false}else o=new T.Mesh(g,[solid,glow,vidrio][i])
       o.castShadow=o.receiveShadow=!i;G.add(o)});p?.add(G);return G}
 }
-// ---------- Personas. Huesos: [padre,x,y,z]. 0 cadera 1 torso 2 cabeza 3-4 brazos 5-6 antebrazos 7-8 muslos 9-10 piernas 11 capa
-const HUESOS=[[-1,0,.6,0],[0,0,.64,0],[1,0,1.3,0],[1,-.29,1.2,0],[1,.29,1.2,0],[3,-.36,.92,0],[4,.36,.92,0],[0,-.13,.6,0],[0,.13,.6,0],[7,-.13,.32,0],[8,.13,.32,0],[1,0,1.24,-.14]]
+// ---------- Personas. Huesos: [padre,x,y,z]. 0 cadera 1 torso 2 cabeza 3-4 brazos 5-6 antebrazos 7-8 muslos 9-10 piernas 11 capa 12 boca 13 ojos
+const HUESOS=[[-1,0,.6,0],[0,0,.64,0],[1,0,1.3,0],[1,-.29,1.2,0],[1,.29,1.2,0],[3,-.36,.92,0],[4,.36,.92,0],[0,-.13,.6,0],[0,.13,.6,0],[7,-.13,.32,0],[8,.13,.32,0],[1,0,1.24,-.14],[2,0,1.405,.2],[2,0,1.545,.2]]
 const WD='#8a4b2f',WL='#c07a45',WK='#4b2a22',D='#1c2238',CR='#fdf0d5',SK=['#c98463','#f3c39a','#7d4b35','#e0a77c']
 const tono2=(c,k)=>'#'+new T.Color(c).multiplyScalar(k).getHexString()
+// gr: cuánto más grande que la cabeza le queda la capucha
+function capucha(b,c,c2,g=1){const y=v=>1.51+(v-1.51)*g,z=v=>v-.34*(g-1);b.add(SP(12),c,0,y(1.54),z(-.055),.29*g,.31*g,.275*g).add(CY(.05,1,9),c,0,y(1.86),z(-.13),.2*g,.34*g,.2*g,-.55).add(CY(1,1,12),c2,0,y(1.33),z(-.01),.235*g,.09,.215*g)}
 function person(b,x,y,z,r,o={}){const k=o.s||.62,sk=SK[o.k||0],c=o.c||'#e4572e',c2=tono2(c,.72),pn=o.pn||'#39405e';const old=[b.x,b.y,b.z,b.r,b.s],co=cos(b.r),si=sin(b.r),H=n=>{b.h=n;return b};b.at(b.x+(x*co+z*si)*b.s,b.y+y*b.s,b.z+(-x*si+z*co)*b.s,b.r+r,b.s*k)
   ;[-1,1].forEach((s,i)=>{H(7+i).add(CY(1,.86,8),pn,s*.13,.45,0,.12,.34,.125);H(9+i).add(CY(1,.9,8),'#3a241d',s*.13,.2,0,.112,.27,.118).add(SP(8),'#3a241d',s*.13,.065,.055,.105,.068,.175).add(CY(1,1,8),'#5b3a2c',s*.13,.31,0,.128,.05,.134)
     H(3+i).add(SP(8),c,s*.3,1.17,0,.115).add(CY(1,.86,8),c,s*.335,1.03,0,.088,.32,.092,0,0,s*.2);H(5+i).add(CY(1,.8,8),o.mg||c2,s*.37,.8,.02,.078,.24,.08,0,0,s*.06).add(SP(8),sk,s*.375,.65,.03,.075,.085,.075)})
   H(0).add(CY(1,1.18,12),c2,0,.6,0,.255,.2,.215)
   H(1).add(CY(.86,1,12),c,0,.94,0,.27,.56,.225).add(SP(10),c,0,1.19,0,.235,.11,.19).add(CY(1,1,12),WK,0,.69,0,.275,.075,.235).box('#ffc857',0,.655,.235,.1,.07,.03).add(CY(1,1,8),sk,0,1.27,0,.085,.12,.085)
   if(o.m)b.add(CY(.8,1,10),'#f7efe0',0,.82,.06,.23,.62,.2)
-  H(2).add(SP(14),sk,0,1.51,0,.235,.25,.235).add(SP(6),sk,0,1.48,.235,.042).add(SP(6),sk,-.23,1.5,0,.045,.06,.045).add(SP(6),sk,.23,1.5,0,.045,.06,.045);for(const s of[-1,1])b.add(SP(6),D,s*.085,1.545,.212,.031,.042,.025)
+  H(2).add(SP(14),sk,0,1.51,0,.235,.25,.235).add(SP(6),sk,0,1.48,.235,.042).add(SP(6),sk,-.23,1.5,0,.045,.06,.045).add(SP(6),sk,.23,1.5,0,.045,.06,.045);H(12).add(SP(6),'#6b1f26',0,1.405,o.b?.257:.207,.056,.04,.018);H(13);for(const s of[-1,1])b.add(SP(6),D,s*.085,1.545,.212,.031,.042,.025).add(SP(4),'#ffffff',s*.085+.011,1.56,.235,.0085);H(2)
   if(o.b)b.add(SP(8),o.b,0,1.38,.12,.17,.17,.14)
   if(o.h==='tri')b.add(CY(1,1,3),D,0,1.7,0,.5,.1,.44).add(CY(1,1,3),'#ffc857',0,1.665,0,.51,.03,.45).add(CY(.8,1,9),D,0,1.82,0,.25,.24,.25).add(SP(6),'#fdf0d5',-.2,1.93,-.05,.06,.2,.1,0,0,.5).box('#ffc857',0,1.78,.23,.1,.1,.04)
-  else if(o.h==='hood'){b.add(SP(12),c,0,1.54,-.055,.29,.31,.275).add(CY(.05,1,9),c,0,1.86,-.13,.2,.34,.2,-.55).add(CY(1,1,12),c2,0,1.33,-.01,.235,.09,.215);H(11).add(CY(.45,1,10),c,0,.9,-.17,.33,.78,.2).add(CY(1,1.05,10),c2,0,.52,-.17,.335,.05,.205)}
+  else if(o.h==='hood'){capucha(b,c,c2,o.gr);H(11).add(CY(.45,1,10),c,0,.9,-.17,.33,.78,.2).add(CY(1,1.05,10),c2,0,.52,-.17,.335,.05,.205)}
   else if(o.h==='guard'){b.add(SP(10),'#8fa1c2',0,1.6,0,.265,.24,.265).add(CY(1,1,12),'#a9b8d4',0,1.585,0,.36,.035,.36).add(CY(.2,1,6),'#e4572e',0,1.9,0,.05,.2,.12);H(1).add(CY(.88,1,12),'#8fa1c2',0,1,.012,.282,.36,.238);H(6).box('#8a4b2f',.375,.0,.06,.045,2.15,.045).add(CY(0,1,4),'#dfe7f2',.375,2.28,.06,.09,.3,.04)}
   else if(o.h==='band')b.add(SP(12),o.hc||'#ffc857',0,1.59,-.02,.25,.2,.25).add(SP(6),o.hc||'#ffc857',.19,1.56,-.2,.07).add(CY(.3,1,5),o.hc||'#ffc857',.24,1.45,-.24,.05,.2,.03,0,0,.3)
   else if(o.h==='chef')b.add(CY(1,1,12),'#ffffff',0,1.72,0,.215,.12,.215).add(SP(10),'#ffffff',0,1.85,0,.26,.16,.26)
@@ -78,6 +80,7 @@ function person(b,x,y,z,r,o={}){const k=o.s||.62,sk=SK[o.k||0],c=o.c||'#e4572e',
   b.h=0;b.at(...old)}
 function muneco(o,p=scene){const b=new Build();person(b,0,0,0,0,o);const g=b.done(p,HUESOS,o.s||.62);g.v=0;g.f=rnd(MATS.length+g.id)*6;g.id0=g.id%17;return g}
 // Mueve a una persona. v: velocidad en unidades por segundo. pose: qué hace con los brazos
+let callan=false // quien habla ya terminó su frase: la boca se queda quieta
 function andar(g,v,dt,pose){const h=g.h,t=luzU.uT.value+g.id0*1.7,o=g.v+=(min(1,v/3.4)-g.v)*min(1,dt*10);g.f+=dt*(v?3+v*3.1:0);const s=sin(g.f),c=cos(g.f),q=o*.85;const R=(i,x,y=0,z=0)=>h[i].rotation.set(x,y,z)
   R(7,-s*q-.04);R(8,s*q-.04);R(9,o*(.2+1.05*max(0,c)));R(10,o*(.2+1.05*max(0,-c)));h[0].position.y=h[0].y0+abs(c)*.055*o;R(0,.03*o,s*.1*o,0)
   R(1,.17*o+sin(t*1.9)*.012,-s*.2*o,0);h[1].scale.y=1+sin(t*1.9)*.012*(1-o);R(2,-.1*o+sin(t*.7)*.05*(1-o),s*.1*o+sin(t*.43)*.32*(1-o));R(3,s*q*.95+sin(t*1.9)*.03,0,-.05);R(4,-s*q*.95-sin(t*1.9)*.03,0,.05);R(5,-.25-.65*o);R(6,-.25-.65*o);R(11,.08+.5*o+sin(t*2.3+g.f*2)*.05,0,sin(t*1.4)*.04)
@@ -88,6 +91,10 @@ function andar(g,v,dt,pose){const h=g.h,t=luzU.uT.value+g.id0*1.7,o=g.v+=(min(1,
   if(pose==='pesca'){R(1,-.08);R(3,-1.15,0,.35);R(4,-1.25+sin(t*2)*.05,0,-.1);R(5,-.5);R(6,-.35)}
   if(pose==='tira'){R(1,-.4);R(3,-2.1,0,.3);R(4,-2.3,0,-.1);R(5,-.5);R(6,-.4)}
   if(pose==='antorcha'){R(3,-1.0+s*.1*o,0,-.15);R(5,-1.0);R(4,-.15);R(6,-.2)}
+  if(pose==='rodilla'){R(1,.16);R(3,-1.25+sin(t*1.7)*.06,.25,.1);R(4,-1.25-sin(t*2.1)*.06,-.25,-.1);R(5,-.3);R(6,-.3);R(7,.05);R(9,1.45);R(8,-.05);R(10,1.5);R(2,.12+sin(t*4.7)*.03,sin(t*.8)*.08)}
+  g.baja=(g.baja||0)+((pose==='rodilla'?.27:0)-(g.baja||0))*min(1,dt*7);h[0].position.y-=g.baja
+  // La boca se abre al hablar; los ojos parpadean cada tanto
+  h[12].scale.y=g.dice||pose==='habla'&&!callan?.25+.75*abs(sin(t*9.7)*cos(t*5.9+1)):.2;h[13].scale.y=(t*.9+g.id0)%3.6<.12?.12:1
   // De una pose a otra se pasa en un cuarto de segundo, no de golpe
   if(pose!==g.pose){if(g.pose!==undefined){g.de=h.map(q=>q.ultimo?.clone()||q.quaternion.clone());g.mez=0}g.pose=pose}
   if(g.de){g.mez+=dt*4;if(g.mez<1)h.forEach((q,i)=>q.quaternion.copy(g.de[i].clone().slerp(q.quaternion,suave(g.mez))));else g.de=null}

@@ -22,7 +22,7 @@ tor.red=mk(b=>{for(let k=-3;k<=3;k++)b.box('#d9c9a0',k*.42,1.05-abs(k)*.13,0,.05
 
 // ---------- Acto 2: buscar
 async function actoDos(){
-  await telon('Acto 2','«Buscar»',()=>{E.cap=9;caza.modo=0;caza.frio=60;[caza.x,caza.z]=[166,96]})
+  await telon('','',()=>{E.cap=9;caza.modo=0;caza.frio=60;[caza.x,caza.z]=[166,96]})
   await charla([['Nilo','Mira el pergamino contra la luz. Tiene tres marcas.'],['Berta','Un puerto con una tortuga. Cuatro piedras con cara. Y barcos muertos. Muchos.'],[YO,'Tres pedazos. Tres viajes.'],['Berta','Bahía Tortuga queda al este. Allí se compra y se vende de todo, hasta nombres. No digas el tuyo.']])
   sigue();aviso('El mar se abrió. Busca los tres pedazos en el orden que quieras.',8000)}
 async function pedazo(k,...l){E[k]=1;bien();await charla(l);sigue();const f=3-E.p2-E.p3-E.p4;aviso(f?'Pedazo del mapa conseguido. Faltan '+f+'.':'Ya tienes el mapa completo. Zarpa para unirlo.',7000)}
@@ -61,8 +61,8 @@ async function darFiebre(){if(!abordo('nilo')||don('nilo')){E.fiebre=1;return}E.
 async function finDos(){E.cap=10;vel=0;let a=0;while(a<6.3&&agua(E.bx+cos(a)*8,E.bz+sin(a)*8)<3)a+=.4
   await telon('El viento se detiene','Pones los cuatro pedazos sobre la mesa. El dibujo es un lobo. Entonces, algo tapa la luna.',()=>{E.hora=.9;caza.modo=0;E.cazador=1;caza.x=E.bx+cos(a)*8;caza.z=E.bz+sin(a)*8;caza.a=E.bh},3800)
   foco={x:caza.x,y:1.6,z:caza.z,zoom:9};await charla([['Nilo','Velas negras. Nadie respire.'],['Berta','Nos tiene a tiro. ¿Por qué no dispara?'],['El Cazador','Capucha roja. Sigue navegando.'],[YO,'¿Qué?'],['El Cazador','Hoy no te vi. Mañana sí. Ve al sur, detrás de la tormenta. Y lleva cañones.'],['Nilo','Levantó la mano para despedirse. Llevaba un anillo de plata.']])
-  foco=null;await telon('Fin del acto 2','«Buscar»',()=>{E.cazador=0});await actoTres()}
-async function actoTres(){await telon('Acto 3','«La verdad»',()=>{E.cap=11;E.cazador=0;caza.modo=0});await charla([['Berta','El mapa lleva al sureste, donde la tormenta no para nunca.'],E.nivel>1?['Nilo','Tenemos cañones. Tenemos vela. Tenemos miedo. Estamos listos.']:['Nilo','Con este barco no pasamos. Fermín, el de Bahía Tortuga, hace goletas.']]);sigue()}
+  foco=null;await telon('','',()=>{E.cazador=0});await actoTres()}
+async function actoTres(){await telon('','',()=>{E.cap=11;E.cazador=0;caza.modo=0});await charla([['Berta','El mapa lleva al sureste, donde la tormenta no para nunca.'],E.nivel>1?['Nilo','Tenemos cañones. Tenemos vela. Tenemos miedo. Estamos listos.']:['Nilo','Con este barco no pasamos. Fermín, el de Bahía Tortuga, hace goletas.']]);sigue()}
 // Al abrir una partida guardada a mitad de una escena
 function retomar(){if(E.cap===8)actoDos();else if(E.cap===10){E.cap=9;guardar()}else if(E.cap===15)actoCuatro();else if(E.cap>15)retomar456()}
 
@@ -120,7 +120,7 @@ function perderActos(){
 // ---------- Finales
 async function final(){finBatalla();const f=E.fin;E.finales|=[0,1,2,4][f];foco=null
   const [t,s]=[,['Venganza','La almiranta cayó y la verdad se supo. Tu padre cruzó el puerto con cadenas, sin bajar la cabeza. Tu nombre quedó limpio. Algunas noches, eso pesa más que la culpa.'],['Perdón','La Loba y tu goleta volvieron juntas. Nadie en el mar se atrevió a preguntar cuál de las dos mandaba.'],['Desaparecer','Encontraron un barco quemado, un sombrero y una capucha roja. Los dieron por muertos. Por fin, nadie los buscaba.']][f]
-  await telon(t,adapta(s),()=>{E.cap=15;E.hora=.29;E.casco=100;E.vida=100;E.pie=0;E.bx=226;E.bz=162.5;E.bh=PI/2;vel=0;[caza.x,caza.z]=[238,169];caza.a=0},calm?300:7500);await telon('Fin del acto 3','«La verdad» · decisión '+nFinales()+' de 3');await actoCuatro()}
+  await telon(t,adapta(s),()=>{E.cap=15;E.hora=.29;E.casco=100;E.vida=100;E.pie=0;E.bx=226;E.bz=162.5;E.bh=PI/2;vel=0;[caza.x,caza.z]=[238,169];caza.a=0},calm?300:7500);await telon('','');await actoCuatro()}
 async function recordar(){foco={x:226,y:2,z:146};if(await di('El lobo de piedra','El lobo recuerda la noche de las luces en el agua. Si vuelves, vivirás otra vez todo lo que vino después.',['Volver a esa noche','Dejarlo así']))return sigue();E.cap=13;E.hora=.88;caza.a=2.4;E.fin=9;await hPadre()}
 
 // ---------- Acciones y objetivos

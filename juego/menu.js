@@ -2,8 +2,7 @@
 // Menú de entrada, pausa, ajustes y actualizaciones
 const cuerpo=document.body.classList,menu={t:0,ajustes:0,a:.9,pasos:0}
 {let n=0;$('titulo').innerHTML='Manada de mar'.split(' ').map(p=>'<span aria-hidden="true">'+[...p].map(l=>`<i style="--n:${n++}">${l}</i>`).join('')+'</span>').join(' ')}
-const acto=()=>E.cap<9?1:E.cap<11?2:E.cap<15?3:E.cap<20?4:E.cap<24?5:E.cap<30?6:E.cap<35?7:8
-function resumen(){$('tc').hidden=!hay;$('mt').textContent='Día '+E.dia+' · '+(E.cap>49?'Mar libre':'Acto '+acto())+(E.jefe==='yo'?'':' · Manda '+NOM[E.jefe])}
+function resumen(){$('tc').hidden=!hay;$('mt').textContent='Día '+E.dia+(E.cap>49?' · Mar libre':'')+(E.jefe==='yo'?'':' · Manda '+NOM[E.jefe])}
 // La entrada: atardece, se enciende el faro, se ilumina el título y suben las tablas. Tocar la pantalla la adelanta.
 const PASOS=[[.7,()=>cuerpo.add('nombre')],[2.7,()=>{cuerpo.add('luz');suena('prende');suena('titulo')}],[3.2,()=>{cuerpo.add('flota');oleaje(.5)}]]
 function avanzar(){while(menu.pasos<PASOS.length&&menu.t>=PASOS[menu.pasos][0])PASOS[menu.pasos++][1]()}
@@ -25,8 +24,9 @@ function salpicar(b){if(calm)return;const r=b.getBoundingClientRect();for(let i=
 let ocupado=false
 async function ola2(boton,cambio){if(ocupado)return;ocupado=true;sonido();parar();if(boton){salpicar(boton);suena('tabla');await espera(240)}oleaje();cuerpo.add('tapa');await espera(1230);cuerpo.remove('flota');cerrar();cambio();await espera(120);cuerpo.remove('tapa');await espera(650);ocupado=false}
 function entrarAlJuego(){menu.ajustes=0;cuerpo.remove('hundir');$('menu').hidden=$('ver').hidden=true;faroG.position.set(83.4,SUELO+6.2,50.4);armarBarca();HIELOS.forEach(h=>{h.roto=E.cap>18?1:0;h.y=h.roto?-2.4:0});prenderHogueras();VECINOS.forEach(v=>v.puesto=0);cola.length=0;caza.puerto=E.cap>=26?1:0;caza.modo=0;caza.perd=0;caza.i=0;caza.frio=6;[caza.x,caza.z]=E.cap===7?[66,38]:E.cap>=9?[184,72]:[112,20];if(E.cap===7)caza.modo=1;modo='telon';hay=true;const p=pos();vigilar(0);mira.set(p.x,.8,p.z);zoom=E.pie?7:9.5;panel=0;cercanas(p.x,p.z)}
-async function jugar(boton){await ola2(boton,entrarAlJuego);if(modo!=='telon')return;$('hud').hidden=false;modo='juego';hud();guardar()
-  if(E.cap===0&&!E.intro){E.intro=1;await charla([['Guardia','¡El gobernador ha muerto! ¡Cierren el puerto! ¡Busquen la capucha roja!'],[YO,'La capucha roja es la mía. Y yo no he hecho nada.'],[YO,'Hay una barca en el muelle. Si esquivo las antorchas, llego.']]);sigue();aviso(matchMedia('(pointer:coarse)').matches?'Arrastra el dedo para moverte. No pises la luz de los guardias.':'Muévete con WASD. No pises la luz de los guardias.',7000)}else retomar()}
+async function jugar(boton){let escena=null;await ola2(boton,()=>{entrarAlJuego();if(E.cap===0&&!E.intro)escena=pelicula(COMIENZO)});const vista=await escena;if(modo!=='telon')return;$('hud').hidden=false;modo='juego';hud();guardar()
+  // Lo que ya se dijo en la escena no se repite
+  if(escena){E.intro=1;await charla([['Guardia','¡El gobernador ha muerto! ¡Cierren el puerto! ¡Busquen la capucha roja!'],[YO,'La capucha roja es la mía. Y yo no he hecho nada.'],[YO,'Hay una barca en el muelle. Si esquivo las antorchas, llego.']].slice(vista?2:0));sigue();aviso(matchMedia('(pointer:coarse)').matches?'Arrastra el dedo para moverte. No pises la luz de los guardias.':'Muévete con WASD. No pises la luz de los guardias.',7000)}else retomar()}
 function nuevaPartida(b){finBatalla();E=nuevo();muelleA=null;alerta=vel=gris=cara=0;tor.i=0;tor.salva=0;jugar(b)}
 
 // ---------- El pergamino: pausa, ajustes y confirmaciones
@@ -35,7 +35,7 @@ const boton=(t,fn,c='')=>{const b=document.createElement('button');b.textContent
 function hoja(p,titulo,...n){if(pagina!==p||p==='diario')suena('pagina');pagina=p;const h=document.createElement('h2');h.textContent=titulo;$('hoja').replaceChildren(h,...n);$('perg').setAttribute('aria-label',titulo);$('perg').classList.add('on');$('hoja').scrollTop=0;n.find(q=>q.tagName==='BUTTON')?.focus({preventScroll:true})}
 function cerrar(){pagina=null;$('perg').classList.remove('on')}
 const parrafo=t=>{const p=document.createElement('p');p.textContent=t;return p}
-function pausa(){if(modo!=='juego'||ocupado)return;guardar();modo='pausa';parar();$('hud').hidden=true;hoja('pausa','Pausa',parrafo('Día '+E.dia+' · Acto '+acto()+'. Tu partida se guarda sola.'),boton('Seguir',seguir,'go'),...(E.cap>1?[boton('Bolsa',verBolsa)]:[]),boton('Diario',()=>verDiario(()=>{modo='juego';pausa()})),boton('Ajustes',()=>verAjustes(()=>{modo='juego';pausa()})),boton('Menú principal',()=>ola2(null,()=>{finBatalla();caza.modo=0;alerta=0;abrirMenu(4)})))}
+function pausa(){if(modo!=='juego'||ocupado)return;guardar();modo='pausa';parar();$('hud').hidden=true;hoja('pausa','Pausa',parrafo('Día '+E.dia+'. Tu partida se guarda sola.'),boton('Seguir',seguir,'go'),...(E.cap>1?[boton('Bolsa',verBolsa)]:[]),boton('Diario',()=>verDiario(()=>{modo='juego';pausa()})),boton('Ajustes',()=>verAjustes(()=>{modo='juego';pausa()})),boton('Menú principal',()=>ola2(null,()=>{finBatalla();caza.modo=0;alerta=0;abrirMenu(4)})))}
 function seguir(){cerrar();$('hud').hidden=false;modo='juego';hud()}
 const grabar=()=>{try{localStorage.setItem('manada-ajustes',JSON.stringify(AJ))}catch{}}
 function deslizar(t,k){const l=document.createElement('label'),i=document.createElement('input');l.append(t,i);Object.assign(i,{type:'range',min:0,max:10,value:AJ[k]});i.oninput=()=>{AJ[k]=+i.value;volumen();grabar()};i.onchange=()=>suena('marca');return l}
@@ -44,11 +44,11 @@ const girar=()=>App?.girar?.(AJ.giro),calidad=()=>{AJ.auto=0;grabar();ponerCalid
 let textoBuscar='Buscar actualización'
 function verAjustes(v){vuelve=v;const d=document.createElement('div');d.className='dos';d.append(deslizar('Música','musica'),deslizar('Efectos','efectos'));const n=[d],d2=d.cloneNode();n.push(d2)
   if(App?.girar)d2.append(elegir('Pantalla','giro',['Automática','Vertical','Horizontal'],girar));d2.append(elegir('Dificultad','dif',['Tranquila','Normal','Difícil'],()=>{}),elegir('Gráficos','calidad',NIVELES,calidad));if(App&&!App.girar)n.push(parrafo('Para jugar acostado, activa el giro automático de tu teléfono.'))
-  if(App){const b=boton(textoBuscar,()=>{b.textContent=textoBuscar='Buscando…';App.buscar()});b.id='chk';d2.append(b)}if($('menu').hidden)n.push(boton('Acomodar botones',editarHud));n.push(boton('Volver',()=>vuelve(),'go'));hoja('ajustes','Ajustes',...n)}
+  if(App){const b=boton(textoBuscar,()=>{b.textContent=textoBuscar='Buscando…';App.buscar()});b.id='chk';d2.append(b)}n.push($('menu').hidden?boton('Acomodar botones',editarHud):boton('Ver la escena del comienzo',b=>ola2(b,()=>pelicula(COMIENZO,true))));n.push(boton('Volver',()=>vuelve(),'go'));hoja('ajustes','Ajustes',...n)}
 const alMenu=()=>{cerrar();menu.ajustes=0;cuerpo.remove('hundir');cuerpo.add('flota')}
 async function hundir(b,fn){if(ocupado)return;ocupado=true;sonido();salpicar(b);suena('tabla');await espera(220);cuerpo.add('hundir');oleaje(.4);menu.ajustes=1;await espera(450);fn();ocupado=false}
 $('play').onclick=e=>jugar(e.currentTarget);$('pause').onclick=pausa;$('ajustes').onclick=e=>hundir(e.currentTarget,()=>verAjustes(alMenu))
-$('fresh').onclick=e=>{const b=e.currentTarget;if(!hay)return nuevaPartida(b);hundir(b,()=>{vuelve=alMenu;hoja('nueva','Nueva partida',parrafo('Vas por el día '+E.dia+', en el acto '+acto()+'. Si empiezas otra vez, esa historia se borra.'),boton('Conservar mi partida',alMenu,'go'),boton('Borrar y empezar',()=>nuevaPartida(null)))})}
+$('fresh').onclick=e=>{const b=e.currentTarget;if(!hay)return nuevaPartida(b);hundir(b,()=>{vuelve=alMenu;hoja('nueva','Nueva partida',parrafo('Vas por el día '+E.dia+'. Si empiezas otra vez, esa historia se borra.'),boton('Conservar mi partida',alMenu,'go'),boton('Borrar y empezar',()=>nuevaPartida(null)))})}
 $('cv').addEventListener('pointerdown',()=>{if(modo==='menu'&&menu.t<3.2){sonido();menu.t=3.2;avanzar()}});$('menu').addEventListener('pointerdown',()=>{if(modo==='menu'&&menu.t<3.2){sonido();menu.t=3.2;avanzar()}})
 addEventListener('keydown',e=>{if(e.key==='Escape'&&pagina&&!ocupado&&!e.defaultPrevented){e.preventDefault();e.stopImmediatePropagation();atras()}},true)
 function atras(){if(!pagina)return false;if(pagina==='pausa')seguir();else vuelve();return true}
@@ -57,7 +57,7 @@ function atras(){if(!pagina)return false;if(pagina==='pausa')seguir();else vuelv
 const textoVer=s=>$('ver').textContent='Versión '+VERSION.name+(s?' · '+s:''),chk=t=>{textoBuscar=t;if($('chk'))$('chk').textContent=t};textoVer()
 window.manadaUpdate=v=>{if(v){$('up').hidden=false;$('un').textContent='Hay una versión nueva: '+v.name;$('ub').textContent='Actualizar';$('ub').disabled=false;chk('Hay una nueva: '+v.name+'. Está en el menú principal')}else{chk('Tienes la última versión');textoBuscar='Buscar actualización'}}
 window.manadaError=s=>{chk('Buscar actualización');$('ub').disabled=false;$('ub').textContent='Reintentar';textoVer(s)}
-window.manadaAtras=()=>{if(ocupado)return true;if(editando()){dejarHud();return true}if(pagina)return atras();if(modo==='juego'){pausa();return true}return modo!=='menu'}
+window.manadaAtras=()=>{if(ocupado)return true;if(cine){cine.fin(false);return true}if(editando()){dejarHud();return true}if(pagina)return atras();if(modo==='juego'){pausa();return true}return modo!=='menu'}
 $('ub').onclick=()=>{guardar();$('ub').disabled=true;$('ub').textContent='Descargando…';App.instalar()}
 addEventListener('resize',()=>{parar();talla();dibujar()});addEventListener('pagehide',guardar)
 document.addEventListener('visibilitychange',()=>{if(document.hidden){guardar();if(modo==='juego')pausa();Son.dormir()}else sonido()})

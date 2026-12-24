@@ -89,7 +89,7 @@ const HORAS=[ // hora, mar hondo, orilla, cielo, rebote, fuerza, sol, fuerza
 [0,'#1a3f7c','#2b7a9c','#8aa4ee','#262b58',.5,'#a9c4ff',.62],[.2,'#1a3f7c','#2b7a9c','#8aa4ee','#262b58',.5,'#a9c4ff',.62],[.28,'#5f7fa0','#e3b3a0','#ffd3c0','#84587c',.52,'#ffb184',.85],[.38,'#1b8fa3','#5fd6c4','#eaf3ff','#a98a86',.52,'#fff0cd',.86],[.68,'#1b8fa3','#5fd6c4','#eaf3ff','#a98a86',.52,'#ffeec6',.86],[.78,'#5c5f92','#ee9f80','#ffc4ae','#74477a',.52,'#ff9f66',.88],[.86,'#1a3f7c','#2b7a9c','#8aa4ee','#262b58',.5,'#a9c4ff',.62],[1,'#1a3f7c','#2b7a9c','#8aa4ee','#262b58',.5,'#a9c4ff',.62]].map(h=>h.map(v=>typeof v==='string'?new T.Color(v):v))
 const noche=h=>h<.2||h>.86?1:h<.3?(.3-h)*10:h>.76?(h-.76)*10:0
 // ---------- Mar: una malla que sigue a la cámara; las olas se calculan igual aquí y en la tarjeta gráfica
-const NLZ=10,mar={uT:luzU.uT,uA:{value:.1},uH:{value:new T.Color()},uO:{value:new T.Color()},uC:{value:TIERRA.slice(0,14).map(c=>new T.Vector3(...c))},uLz:{value:Array.from({length:NLZ},()=>new T.Vector4(0,-9,0,0))},uOl:{value:new T.Vector3(0,0,.026)},uAz:luzU.uAz,uFr:{value:0},uRe:{value:null},uRM:{value:new T.Matrix4()}}
+const NLZ=10,mar={uT:luzU.uT,uA:{value:.1},uH:{value:new T.Color()},uO:{value:new T.Color()},uC:{value:TIERRA.slice(0,14).map(c=>new T.Vector3(...c))},uLz:{value:Array.from({length:NLZ},()=>new T.Vector4(0,-9,0,0))},uOl:{value:new T.Vector3(0,0,.026)},uAz:luzU.uAz,uFr:{value:0},uRe:{value:null},uRM:{value:new T.Matrix4()},uCi2:{value:new T.Color()}}
 // La tarjeta gráfica solo mira las 14 tierras más cercanas a la cámara
 const cercanas=(x,z)=>TIERRA.map(c=>[hypot(c[0]-x,c[1]-z)-c[2],c]).sort((a,b)=>a[0]-b[0]).slice(0,14).forEach(([,c],i)=>mar.uC.value[i].set(...c))
 let mareaV=0 // cuánto bajó el mar
@@ -99,7 +99,7 @@ const ola=(x,z)=>muro(x,z)-mareaV+mar.uA.value*(sin(x*.8+mar.uT.value*1.3)+sin(z
 const CEL=1.25,NC=60,marM=new T.MeshPhongMaterial({shininess:90,specular:'#16262e'})
 marM.defines={NIVEL:2};marM.onBeforeCompile=s=>{Object.assign(s.uniforms,mar,{uNu:luzU.uNu})
   s.vertexShader='uniform float uT,uA;uniform vec3 uOl;varying vec2 vW;varying float vY;\n'+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position;vec2 w=(modelMatrix*vec4(position,1.)).xz;vW=w;vY=sin(w.x*.8+uT*1.3)+sin(w.y*1.1-uT)+sin((w.x+w.y)*.55+uT*.8)*.8;float oq=(w.x+w.y)*.70711-uOl.y;transformed.y+=uA*vY+uOl.x*exp(-oq*oq*uOl.z*(oq>0.?3.:1.));')
-  s.fragmentShader=`uniform float uT,uA,uFr,uNu;uniform vec3 uH,uO,uOl,uC[14];uniform vec4 uLz[${NLZ}];uniform sampler2D uRe;uniform mat4 uRM;varying vec2 vW;varying float vY;\n${RUIDO}
+  s.fragmentShader=`uniform float uT,uA,uFr,uNu;uniform vec3 uH,uO,uOl,uCi2,uC[14];uniform vec4 uLz[${NLZ}];uniform sampler2D uRe;uniform mat4 uRM;varying vec2 vW;varying float vY;\n${RUIDO}
 vec3 olaN(vec2 p){vec2 g=vec2(cos(p.x*.8+uT*1.3)*.8+cos((p.x+p.y)*.55+uT*.8)*.44,cos(p.y*1.1-uT)*1.1+cos((p.x+p.y)*.55+uT*.8)*.44)*uA;
 float oq=(p.x+p.y)*.70711-uOl.y,ok=uOl.z*(oq>0.?3.:1.);g-=1.41421*oq*ok*uOl.x*exp(-oq*oq*ok);
 g+=vec2(.92,.4)*cos(dot(p,vec2(2.3,1.))+uT*1.9)*.075+vec2(-.5,.86)*cos(dot(p,vec2(-1.7,2.9))+uT*2.3)*.07+vec2(.7,-.71)*cos(dot(p,vec2(3.9,-3.6))-uT*2.9)*.055+vec2(.2,.98)*cos(dot(p,vec2(1.1,6.3))+uT*3.4)*.045;return normalize(vec3(-g.x,1.,-g.y));}
@@ -121,9 +121,10 @@ g+=vec2(.92,.4)*cos(dot(p,vec2(2.3,1.))+uT*1.9)*.075+vec2(-.5,.86)*cos(dot(p,vec
   vec3 nW=olaN(vW);normal=normalize((viewMatrix*vec4(nW,0.)).xyz);
 #endif`).replace('#include <envmap_fragment>',`
 #if NIVEL>0
-  vec3 vi=normalize(vec3(-60.,-50.,-60.)),re=reflect(vi,normalize(nW*vec3(.55,1.,.55))),po=vec3(vW.x,0.,vW.y);
+  vec3 po=vec3(vW.x,0.,vW.y),vi=isOrthographic?normalize(vec3(-60.,-50.,-60.)):normalize(po-cameraPosition),re=reflect(vi,normalize(nW*vec3(.55,1.,.55)));
+  if(!isOrthographic)outgoingLight=mix(outgoingLight,uCi2,pow(1.-clamp(dot(-vi,normalize(nW*vec3(.5,1.,.5))),0.,1.),4.)*.85); // de cerca, el mar refleja el cielo
 #if NIVEL>2
-  vec4 pr=uRM*vec4(vW.x,0.,vW.y,1.);vec4 rf=texture2D(uRe,pr.xy+nW.xz*.022);outgoingLight=mix(outgoingLight,rf.rgb,rf.a*.42);
+  vec4 pr=uRM*vec4(vW.x,0.,vW.y,1.);vec4 rf=texture2D(uRe,pr.xy/pr.w+nW.xz*.022);outgoingLight=mix(outgoingLight,rf.rgb,rf.a*.42);
 #endif
   float lu=0.;for(int i=0;i<LUCES;i++){if(uLz[i].w<=0.)continue;vec3 v=uLz[i].xyz-po;float t=dot(v,re),k=dot(v,v)-t*t,s=.2+.07*t;lu+=uLz[i].w*step(0.,t)*exp(-k/(s*s));}
   outgoingLight+=vec3(1.,.63,.25)*min(lu,1.)*.5;

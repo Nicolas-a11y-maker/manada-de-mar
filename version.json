@@ -1,7 +1,7 @@
 {
-  "code": 7,
-  "name": "0.8",
+  "code": 8,
+  "name": "0.9",
   "appMinima": 1,
-  "sha256": "e0d0ab75cff534a185cb28d376339ccce2a655dcab598fb955a088c6d8eb2911",
-  "notas": "Remos nuevos que salpican y suenan a tiempo. El barco ya no tiembla en islas y rocas. Bolsa con tus cosas. Botones fijos que puedes acomodar en Pausa, Ajustes."
+  "sha256": "89b1bda4b5e235c35f4958395e2301a8ac57c834f89c3c97353197c7f3b46c69",
+  "notas": "Nueva escena de cine al comenzar (también en Ajustes, desde el menú). Los personajes mueven la boca. Ya no hay letreros de actos."
 }

@@ -50,6 +50,12 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #fish{position:absolute;left:24px;right:24px;margin:auto;max-width:380px;bottom:calc(var(--sb) + 156px);background:#0e1a2ef2;border-radius:12px;padding:14px;text-align:center;font-weight:800}
 #fish div{position:relative;height:30px;margin-top:10px;background:#2aa7b0;border-radius:8px;overflow:hidden}
 #fz{position:absolute;top:0;bottom:0;background:var(--gold)}#fm{position:absolute;top:0;bottom:0;left:0;width:6px;margin-left:-3px;background:var(--red)}
+/* Escenas de cine: franjas negras, el texto en la de abajo */
+#cine{position:fixed;inset:0;z-index:2;pointer-events:none}#cine::before,#cine::after{content:"";position:absolute;left:0;right:0;background:#070d18;transition:transform 1.6s cubic-bezier(.4,0,.2,1)}
+#cine::before{top:0;height:calc(max(9%,var(--st) + 44px))}#cine::after{bottom:0;height:calc(17% + var(--sb)*.5)}#cine.abre::before{transform:translateY(-101%)}#cine.abre::after{transform:translateY(101%)}
+#negro{position:absolute;inset:0;background:#070d18}#cine p{position:absolute;z-index:1;left:22px;right:22px;bottom:0;height:calc(17% + var(--sb)*.5);margin:0;padding-bottom:calc(var(--sb)*.5);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-size:21px;line-height:1.25}
+#quien{font:400 24px/1 Pirata,serif;color:var(--gold);margin-bottom:4px}#quien:empty{display:none}#sub{max-width:34em}
+#salta{position:absolute;z-index:1;pointer-events:auto;top:calc(var(--st) - 6px);right:calc(12px + var(--sr));background:none;font-size:17px;opacity:.85}#cine.abre #salta{display:none}
 #box{position:fixed;inset:auto 0 0;z-index:3;background:#0e1a2ef5;padding:18px max(18px,calc(50vw - 340px)) calc(var(--sb) + 4px);max-height:74%;overflow:auto}
 #who{font:400 30px/1 Pirata,serif;color:var(--gold);margin:0 0 6px}
 #say{margin:0 0 14px;font-size:20px;min-height:54px}
@@ -121,6 +127,7 @@ h1 i{display:inline-block;font-style:normal;color:#22304f;opacity:0;transform:tr
 #tablas{grid-auto-flow:column;grid-auto-columns:minmax(0,250px);justify-content:center;gap:16px}#tablas{justify-items:stretch}#tablas button{width:100%;font-size:25px;padding:8px 22px}
 .up{position:absolute;right:calc(var(--sr) + 24px);top:calc(var(--st) + 14px);max-width:270px}#ver{text-align:right;padding-right:calc(var(--sr) + 8px)}
 #rollo{width:min(100%,640px)}#hoja{padding:28px 24px 26px;max-height:calc(100vh - 44px)}#hoja h2{font-size:34px;margin-bottom:6px}#hoja .dos{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}#chk{align-self:end}
+#cine::before{height:8%}#cine::after,#cine p{height:20%}#cine p{font-size:19px;padding-bottom:4px}#quien{font-size:21px;margin:0}#salta{top:-7px}
 #box{padding-top:12px;max-height:64%}#who{font-size:25px;margin:0 0 2px}#say{font-size:18px;min-height:26px;margin-bottom:10px}#opts{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 #toast{bottom:calc(var(--sb) + 4px);max-width:min(440px,calc(100vw - 340px))}#fish{bottom:calc(var(--sb) + 6px);max-width:min(380px,calc(100vw - 350px))}
 #hoja .pagina{min-height:5.8em;font-size:18px}#goal{width:min(44vw,320px)}#bars{grid-template-columns:1fr 1fr;width:min(48vw,350px)}
@@ -143,6 +150,7 @@ h1 i{display:inline-block;font-style:normal;color:#22304f;opacity:0;transform:tr
 <div id="editor" hidden><p>Arrastra cada pieza a donde quieras. Toca una para cambiar su tamaño.</p><button id="menos">Más chica</button><button id="mas">Más grande</button><button id="igual">Como venía</button><button id="listo">Listo</button></div></div>
 <div id="box" role="dialog" aria-label="Conversación" hidden><p id="who"></p><p id="say" aria-live="polite"></p><div id="opts"></div></div>
 <div id="fade" role="status"><h2 id="ft"></h2><p id="fp"></p></div>
+<div id="cine" hidden><i id="negro"></i><p aria-live="polite"><b id="quien"></b><span id="sub"></span></p><button id="salta">Saltar</button></div>
 <div class="ola" id="o1"><b></b><i></i></div>
 <div id="menu"><h1 id="titulo" aria-label="Manada de mar"></h1>
 <div class="up" id="up" hidden><p id="un"></p><button id="ub">Actualizar</button></div>
@@ -150,5 +158,5 @@ h1 i{display:inline-block;font-style:normal;color:#22304f;opacity:0;transform:tr
 <div class="ola" id="o2"><b></b><i></i></div><div class="ola" id="o3"><b></b><i></i></div>
 <p id="ver"></p>
 <div id="perg" role="dialog" aria-modal="true" aria-label="Pergamino"><div id="rollo"><div class="palo"></div><div class="palo"></div><div id="hoja"></div></div></div>
-<script src="three.min.js"></script><script src="version.js"></script><script src="piezas.js"></script><script src="mundo.js"></script><script src="graficos.js"></script><script src="sonidos.js"></script><script src="juego.js"></script><script src="actos.js"></script><script src="relevo.js"></script><script src="actos456.js"></script><script src="actos78.js"></script><script src="bolsa.js"></script><script src="menu.js"></script>
+<script src="three.min.js"></script><script src="version.js"></script><script src="piezas.js"></script><script src="mundo.js"></script><script src="graficos.js"></script><script src="sonidos.js"></script><script src="juego.js"></script><script src="actos.js"></script><script src="relevo.js"></script><script src="actos456.js"></script><script src="actos78.js"></script><script src="bolsa.js"></script><script src="escenas.js"></script><script src="menu.js"></script>
 </body></html>

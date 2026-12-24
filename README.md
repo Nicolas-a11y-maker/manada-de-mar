@@ -14,6 +14,7 @@ Juego de supervivencia y piratas, en maqueta isométrica. Te culpan de matar al 
 | `juego/actos.js` | Actos 2 y 3: personajes, pedazos del mapa, tormenta, batalla y finales |
 | `juego/sonidos.js` | Todo el sonido, hecho con código: pasos, remos, voces, ambiente, efectos y música |
 | `juego/bolsa.js` | Bolsa (inventario) y pantalla de juego que se acomoda |
+| `juego/escenas.js` | Escenas de cine: cámara baja, actores y planos. La del comienzo es el piloto |
 | `juego/menu.js` | Menú de entrada, pausa, ajustes y actualizaciones |
 | `juego/piezas.js` | Las piezas de la maqueta: personas, barcos, casas, palmeras |
 | `android/` | La app que muestra el juego y baja las versiones nuevas |
@@ -22,6 +23,7 @@ Juego de supervivencia y piratas, en maqueta isométrica. Te culpan de matar al 
 | `juego/actos78.js` | Actos 7 y 8, y el final |
 | `herramientas/prueba-sonido.js` | Comprueba que cada sonido se oye, no satura y no se repite igual |
 | `herramientas/prueba.js` | Juega el acto entero y avisa si algo quedó imposible |
+| `herramientas/prueba-escena.js` | La escena termina, se puede saltar y no toca la partida |
 | `herramientas/publicar.sh` | Prepara una versión nueva |
 
 ## Sacar una versión
@@ -41,3 +43,4 @@ El APK necesita `aapt apksigner zipalign android-sdk-platform-23 dalvik-exchange
 - 0.8 · Remos nuevos con salpicaduras, barco sin temblores, bolsa y botones fijos que se acomodan.
 - 0.6 · Actos 7 y 8, y el final de la historia. Sonido nuevo para todo, música que cambia según el lugar y tres dificultades.
 - 0.4 · Menú de entrada animado, ajustes, pausa nueva, y se juega en vertical o en horizontal.
+- 0.9 · Escena de cine al comenzar, personajes que mueven la boca y parpadean, y la historia sin letreros de actos.

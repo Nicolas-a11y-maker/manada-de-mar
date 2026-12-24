@@ -11,7 +11,7 @@ const CALLADOS=[[218.4,222.4,'#8b98a5',.72],[210.6,225,'#9aa39b',.7],[220.6,217.
 const lilaH=muneco({c:'#e4572e',h:'hood',s:.5,k:1,hc:'#4b2a22'});lilaH.position.set(12.6,SUELO,3)
 
 // ---------- Acto 7: la niebla
-async function actoSiete(){await telon('Acto 7','«Los que faltan»',()=>{Object.assign(E,{cap:31,boyas:0,hojas:0,libro:0,avisos:0,marea:0,olas:0,capucha:0,busca:null,hora:.42,pie:0,bx:140,bz:176,bh:-.7,calor:100});vel=0;E.casco=100;E.vida=max(E.vida,80);E.comida=max(E.comida,75);E.agua=max(E.agua,75);muelleA=null})
+async function actoSiete(){await telon('','',()=>{Object.assign(E,{cap:31,boyas:0,hojas:0,libro:0,avisos:0,marea:0,olas:0,capucha:0,busca:null,hora:.42,pie:0,bx:140,bz:176,bh:-.7,calor:100});vel=0;E.casco=100;E.vida=max(E.vida,80);E.comida=max(E.comida,75);E.agua=max(E.agua,75);muelleA=null})
   await charla([['Tomás','Tres botes salieron a pescar al sureste. Eso fue hace cuatro días. Desde el faro solo se ve niebla.'],['Nilo','Aquí no hay viento. Ni gaviotas. Ni nada.'],['Berta','No me gusta un mar callado. Es como un niño callado.'],[YO,'Escuchen. Eso es una campana.']])
   sigue();aviso('No se ve nada: guíate por la campana. Cuando suena, la flecha apunta hacia ella.',9000)}
 let tB=0,campT=1,senal=0,oculto7=0
@@ -32,7 +32,7 @@ async function hNerea(){foco=gente.nerea.position;const y=E.jefe==='yo'
   await charla([[YO,'Las cuatro. Hay cuarenta y siete nombres.'],['Nerea','Cuarenta y ocho. El último lo escribí yo, y me dolió la mano una semana.']])
   E.libro=1+await di('Nerea','¿Qué hacemos con ellas?',['Leer los nombres en voz alta, todos juntos','Son tuyas. Escríbelos otra vez, uno por uno'])
   await telon(E.libro===1?'Cuarenta y ocho nombres':'Tinta nueva',E.libro===1?'Los leyeron en la playa. Primero en voz baja. Con cada nombre, alguien levantaba la mano. Al llegar al último, se veía el horizonte.':'Nerea escribió toda la noche. No tachó nada. Cuando dejó la pluma, por la ventana entraba el sol.',()=>{E.hora=.4;E.cap=35;nieblaV=0;E.x=213;E.z=221},calm?300:6500)
-  await charla([['Nerea','Ya no la necesitamos. La niebla, digo.'],['Nilo','¡Se ve todo! ¡Se ve el Refugio! Estaban al lado.'],['Nerea','Esperen. Esto ya lo vi una vez, cuando era chica. La niebla se fue de golpe. Y el mar se fue detrás.'],['Nerea','Después volvió todo junto. La llamamos la Ola.']]);await telon('Fin del acto 7','«Los que faltan»');await actoOcho()}
+  await charla([['Nerea','Ya no la necesitamos. La niebla, digo.'],['Nilo','¡Se ve todo! ¡Se ve el Refugio! Estaban al lado.'],['Nerea','Esperen. Esto ya lo vi una vez, cuando era chica. La niebla se fue de golpe. Y el mar se fue detrás.'],['Nerea','Después volvió todo junto. La llamamos la Ola.']]);await telon('','');await actoOcho()}
 const PAGINAS=[()=>[['Hoja rota','«Marina, la que remendaba redes. Preguntó por qué subía el impuesto. No existe».'],[YO,'Una mujer, por una pregunta.']],
   ()=>[['Hoja rota','«Los hermanos Paz. Escondieron a un chico en su barca. No existen».'],['Nilo','Yo conocí a ese chico. Bueno. Era yo.']],
   ()=>[['Hoja rota','«Toda la cocina del gobernador, menos una. No existen».'],...(abordo('berta')?[['Berta','Menos una. Yo había salido a comprar sal. Diecisiete años cocinando para no pensar en eso.']]:[[YO,'Menos una. Berta nunca nos lo contó.']])],
@@ -41,7 +41,7 @@ async function tomarHoja(i){foco={x:HOJAS[i].x,y:SUELO,z:HOJAS[i].z};E.hojas|=1<
 
 // ---------- Acto 8: la Ola
 const TIEMPO=()=>[340,250,210][AJ.dif]
-async function actoOcho(){await telon('Acto 8','«La última marea»',()=>{Object.assign(E,{cap:36,avisos:0,marea:TIEMPO(),olas:0,capucha:0,hora:.45,pie:0,bx:205,bz:206,bh:PI/2,casco:100});vel=0;muelleA=null;E.comida=max(E.comida,75);E.agua=max(E.agua,75)})
+async function actoOcho(){await telon('','',()=>{Object.assign(E,{cap:36,avisos:0,marea:TIEMPO(),olas:0,capucha:0,hora:.45,pie:0,bx:205,bz:206,bh:PI/2,casco:100});vel=0;muelleA=null;E.comida=max(E.comida,75);E.agua=max(E.agua,75)})
   await charla([['Nilo','Miren la orilla. El agua se está yendo.'],[YO,'¿Cuánto tarda en volver?'],['Nerea','Cuando yo era chica, menos de un día.'],['Berta','Entonces nadie se queda sin saberlo. El Refugio, Bahía Tortuga, el faro. ¡Vamos!']]);sigue();aviso('Avisa a las tres islas antes de que vuelva el mar.',7000)}
 const AVISAN=[['ines','El Refugio','Doña Inés',[['Doña Inés','¿Otra vez correr? Tengo setenta y seis años y las piernas ya se saben el camino.'],['Doña Inés','¡Toquen la campana! ¡Todos a los barcos, y que alguien traiga mis gallinas!']]],['remedios','Bahía Tortuga','Remedios',[['Remedios','¿Una ola? ¿De qué tamaño? No me lo digas. Cierro.'],['Remedios','Hoy no vendo nada. Hoy se regala lo que quepa en los brazos. ¡Arriba, todo el mundo!']]],['tomas','Punta Faro','Tomás',[['Tomás','Desde arriba se ven peces donde nunca hubo playa. Ya me lo temía.'],['Tomás','Enciendo el faro de día. Que lo vea hasta quien no sepa leer.']]]]
 async function avisar(i){const [k,,,l]=AVISAN[i];foco=gente[k].position;await charla(l);E.avisos|=1<<i;suena('campana');if(E.avisos===7){E.cap=37;sigue();return aviso('Todos avisados. Ve al puerto: Alma tiene un plan.',7000)}sigue();aviso('Van '+contar(E.avisos,3)+' de 3. El mar sigue bajando.')}

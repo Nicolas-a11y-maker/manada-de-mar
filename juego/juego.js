@@ -73,11 +73,12 @@ function voz(q){if(q==='Tú')return E.jefe==='yo'?'Tú':'Tú · '+NOM[E.jefe];co
 // Cuando manda otro, el Lobo ya no es «tu padre»
 const LOBOS=[['de tu padre','del Lobo'],['a tu padre','al Lobo'],['Tu padre','El Lobo'],['tu padre','el Lobo'],['Mi padre','El Lobo'],['a mi madre','a Alma'],['Mi madre','Alma'],['mi madre','Alma'],['Tu madre','Alma'],['tu madre','Alma'],[', lobezno',''],['mi padre','el padre de quien llevaba esta capucha']],adapta=t=>E.jefe==='yo'?t:LOBOS.reduce((s,[a,b])=>s.replaceAll(a,b),t)
 let hablante=null
-function di(quien,texto,ops=['Seguir']){const vz=voz(quien);if(!vz&&ops.length<2)return Promise.resolve(0);quien=adapta(vz||'Tú');texto=adapta(texto);hablante=quien;return new Promise(ok=>{modo='habla';parar();$('toast').hidden=true;$('box').hidden=false;$('hud').hidden=true;$('who').textContent=quien;$('opts').textContent='';let n=0,t0=performance.now()-(calm?1e6:0);const p=$('say');p.textContent=''
-  const iv=setInterval(()=>{const m=min(texto.length,floor((performance.now()-t0)/23));for(;n<m;n++)Son.hablar(quien,texto,n);p.textContent=texto.slice(0,n);if(n===texto.length){clearInterval(iv);ops.forEach((o,i)=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>{suena('opcion');ok(i)};$('opts').append(b);if(!i)b.focus({preventScroll:true})})}},20);p.onclick=()=>t0=-1e6})}
+function di(quien,texto,ops=['Seguir']){const vz=voz(quien);if(!vz&&ops.length<2)return Promise.resolve(0);quien=adapta(vz||'Tú');texto=adapta(texto);hablante=quien;callan=false;return new Promise(ok=>{modo='habla';parar();$('toast').hidden=true;$('box').hidden=false;$('hud').hidden=true;$('who').textContent=quien;$('opts').textContent='';let n=0,t0=performance.now()-(calm?1e6:0);const p=$('say');p.textContent=''
+  const iv=setInterval(()=>{const m=min(texto.length,floor((performance.now()-t0)/23));for(;n<m;n++)Son.hablar(quien,texto,n);p.textContent=texto.slice(0,n);if(n===texto.length){clearInterval(iv);callan=true;ops.forEach((o,i)=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>{suena('opcion');ok(i)};$('opts').append(b);if(!i)b.focus({preventScroll:true})})}},20);p.onclick=()=>t0=-1e6})}
 async function charla(lineas){for(const l of lineas)await di(...l)}
 function sigue(){hablante=null;$('box').hidden=true;$('hud').hidden=false;foco=null;modo='juego';hud();guardar()}
-async function telon(t,s,fn,ms=2600){modo='telon';parar();$('toast').hidden=true;$('ft').textContent=t;$('fp').textContent=s;suena('telon');$('fade').classList.add('on');$('hud').hidden=true;$('box').hidden=true;await espera(800);fn?.();colocar();mira.set(pos().x,.8,pos().z);await espera(ms);$('fade').classList.remove('on');$('hud').hidden=false;modo='juego';hud();guardar()}
+// Sin título, el cambio de lugar es solo un parpadeo: la historia no se corta con letreros
+async function telon(t,s,fn,ms=t?2600:250){modo='telon';parar();$('toast').hidden=true;$('ft').textContent=t;$('fp').textContent=s;if(t)suena('telon');$('fade').classList.add('on');$('hud').hidden=true;$('box').hidden=true;await espera(800);fn?.();colocar();mira.set(pos().x,.8,pos().z);await espera(ms);$('fade').classList.remove('on');$('hud').hidden=false;modo='juego';hud();guardar()}
 
 // ---------- Controles
 const teclas={},MAPA={w:'u',arrowup:'u',s:'d',arrowdown:'d',a:'l',arrowleft:'l',d:'r',arrowright:'r'};let jx=0,jy=0,jp=null,vel=0,acc=null
@@ -165,7 +166,7 @@ async function hTomas(){if(E.cap===36&&!(E.avisos&4))return avisar(2);if(pideAyu
   if(!E.tomas){await charla([['Tomás','Esa cara… Pensé que eras un fantasma. Eres igual que él.'],[YO,'¿Conocías a mi padre?'],['Tomás','Fuimos la misma tripulación. Nos llamaban la Manada. Todos llevábamos esto.'],['Tomás','Un anillo de plata. Con un lobo.'],['Nilo','Ese es. ¡Ese es el anillo que vi!']]);const r=await di('Tomás','Entonces fue uno de los nuestros. Solo quedamos dos con anillo. Yo no he salido de aquí en diez años.',['¿Quién es el otro?','¿Mi padre está vivo?']);await di('Tomás',r?'Me pidió que no te lo dijera nunca. Así que no te lo voy a decir. Pero mírame la cara.':'El otro es tu padre.');E.tomas=1}
   E.cap=6;await di('Tomás','Partió su mapa en cuatro. El primer pedazo está en lo alto del faro, pero sin luz no se sube. Trae 5 de madera y enciéndelo. Te aviso: lo verá todo el mundo. También ellos.');sigue();aviso('Reúne 5 maderas y enciende el faro')}
 async function encender(){if(E.nm<5)return aviso('Te faltan '+(5-E.nm)+' maderas');E.nm-=5;await telon('Cae la noche','Después de diez años, el faro vuelve a arder.',()=>{E.hora=.88;E.cap=7;E.mapa=1});[caza.x,caza.z]=[66,38];caza.modo=1;caza.perd=0;caza.frio=5;foco=faroG.position;bien();await charla([[YO,'Un trozo de pergamino. La letra es suya. «Si lees esto, ya te están buscando. Perdóname».'],['Nilo','¡Velas negras! ¡Vienen hacia la luz!'],['Berta','Al barco. Hay niebla al sureste, ahí no nos verán. ¡Corre!']]);sigue()}
-async function finActo(){E.cap=8;caza.modo=0;[caza.x,caza.z]=[74,82];caza.frio=40;await telon('Fin del acto 1','«La huida»',null,2200);foco=null
+async function finActo(){E.cap=8;caza.modo=0;[caza.x,caza.z]=[74,82];caza.frio=40;await telon('','');foco=null
   await charla([['Nilo','Ya no los oigo.'],['Berta','Respira. Hoy comemos todos.'],[YO,'Mi padre está vivo. Y mató al gobernador.'],['Berta','O alguien quiere que lo creas. Quedan tres pedazos de mapa.'],['Nilo','Entonces quedan tres islas. ¿Cómo nos llamamos? Toda tripulación tiene un nombre.'],[YO,'Manada.']]);await actoDos()}
 
 // ---------- Guardias y persecución
@@ -240,7 +241,7 @@ function colocar(dt=0){
 const casco={x:0,z:0,a:0}
 function asentar(dt){const k=!dt||hypot(E.bx-casco.x,E.bz-casco.z)>3?1:min(1,dt*(ciar>0||E.pie?10:30));casco.x+=(E.bx-casco.x)*k;casco.z+=(E.bz-casco.z)*k;casco.a+=wrap(E.bh-casco.a,PI*2)*k}
 // Los remos avanzan paso a paso (nunca «hora × velocidad»: al cambiar de velocidad, saltarían). Quietos, descansan fuera del agua
-function remar(t,dt){const on=remando&&!E.pie&&modo==='juego';t.rema=(t.rema||0)+((on?1:0)-(t.rema||0))*min(1,dt*(on?7:4));t.fase=((t.fase||0)+dt*t.rema*(2.6+min(4,abs(vel))*.5)*(vel<-.2?-1:1))%(PI*2);const f=t.fase,k=t.rema
+function remar(t,dt){const on=remando&&!E.pie&&(modo==='juego'||modo==='cine');t.rema=(t.rema||0)+((on?1:0)-(t.rema||0))*min(1,dt*(on?7:4));t.fase=((t.fase||0)+dt*t.rema*(2.6+min(4,abs(vel))*.5)*(vel<-.2?-1:1))%(PI*2);const f=t.fase,k=t.rema
   t.remos.forEach((q,i)=>{const [r,s]=q;r.rotation.set(s*(E.pie?.1:.2+(HONDO_REMO-.2+cos(f)*.24)*k),-s*sin(f)*.55*k,0);if(E.pie||dt>.2)return
     r.updateWorldMatrix(true,false);const p=pt.set(0,-.07,s*1.7).applyMatrix4(r.matrixWorld),y=ola(p.x,p.z),d=p.y<y+.02;if(d===!!q[2]||k<.25)return q[2]=d&&q[2];q[2]=d
     // La pala entra: salpica y suena. La pala sale: gotea
@@ -258,7 +259,7 @@ function cielo(){
   // El sol cruza el cielo: sombras largas al amanecer y al atardecer
   {const d=clamp((E.hora-.28)/.5,0,1),n1=noche(E.hora);sx=(-20+26*d)*(1-n1)-14*n1;sy=(18+16*sin(d*PI))*(1-n1)+34*n1;sz=(24-4*d)*(1-n1)+20*n1}
   charcoM.uniforms.uN.value=n;charcos.visible=halos.visible=n>.02;haloM.opacity=n*.5;vidrio.color.setRGB(.5+.62*n,.66+.4*n,.86+.1*n)
-  const p=pos(),pd=(x,z)=>hypot(x-mira.x,z-mira.z);if(nf%8===0||modo==='telon'||modo==='menu'){cercaL=FAROLES.filter(f=>f[3]!==0).map(f=>[pd(f[0],f[2]),f]).sort((a,b)=>a[0]-b[0]).slice(0,7);if(cal>1)cercaV=VENTANAS.map(v=>[pd(v[0],v[2]),v]).sort((a,b)=>a[0]-b[0]).slice(0,4);const R=REFLEJOS.filter(f=>agua(f[0],f[2])<1).map(f=>[pd(f[0],f[2]),f]).sort((a,b)=>a[0]-b[0]);for(let i=1;i<NLZ;i++){const f=R[i-1];mar.uLz.value[i].set(...(f&&f[0]<34?[f[1][0],f[1][1],f[1][2],n*f[1][3]]:[0,-9,0,0]))}}
+  const p=pos(),pd=(x,z)=>hypot(x-mira.x,z-mira.z);if(nf%8===0||modo==='telon'||modo==='menu'||modo==='cine'){cercaL=FAROLES.filter(f=>f[3]!==0).map(f=>[pd(f[0],f[2]),f]).sort((a,b)=>a[0]-b[0]).slice(0,7);if(cal>1)cercaV=VENTANAS.map(v=>[pd(v[0],v[2]),v]).sort((a,b)=>a[0]-b[0]).slice(0,4);const R=REFLEJOS.filter(f=>agua(f[0],f[2])<1).map(f=>[pd(f[0],f[2]),f]).sort((a,b)=>a[0]-b[0]);for(let i=1;i<NLZ;i++){const f=R[i-1];mar.uLz.value[i].set(...(f&&f[0]<34?[f[1][0],f[1][1],f[1][2],n*f[1][3]]:[0,-9,0,0]))}}
   luces.forEach(q=>q.intensity=0);mar.uLz.value[0].w=0;if(n>.05){const ch=cos(E.bh),sh=sin(E.bh);if(lampB){luces[0].position.set(E.bx+ch*lampB[0],1.9,E.bz-sh*lampB[0]);mar.uLz.value[0].set(E.bx+ch*lampB[0],lampB[1]+.1,E.bz-sh*lampB[0],E.cap?n:n*.3)}luces[0].intensity=E.cap?n*1.3:n*.4
     if(E.cap<2||E.cap===25){const r=[...RONDAS].filter(r=>r.o.visible).sort((a,b)=>hypot(a.x-p.x,a.z-p.z)-hypot(b.x-p.x,b.z-p.z))[0];if(r){luces[1].position.set(r.x,2.2,r.z);luces[1].intensity=n}}
     let j=2;for(const [d,f] of cercaL){if(j>5&&cercaV.length)break;if(j>7)break;const k=suave((19-d)/6);luces[j].position.set(f[0],f[1],f[2]);luces[j].intensity=n*1.25*k*min(1.6,f[3]??1)*(1+sin(reloj*9+f[0])*.05);luces[j++].distance=f[3]>1.5?17:9}
@@ -319,8 +320,7 @@ function cuadro(n){
   if(modo==='juego'){simular(dt);acc=buscar();accionTexto(acc?acc.t:'')
     const [t,x,z]=meta(),p=pos();if($('gt').textContent!==t)$('gt').textContent=t;$('arrow').style.display=isNaN(x)?'none':'';const a=x-p.x,b=z-p.z;$('arrow').style.transform=`rotate(${atan2((a-b)*.707,-(a+b)*.707*.51)}rad)`;aro.visible=!!acc&&acc.fn!==bajar;if(acc)aro.position.set(acc.x,E.pie?SUELO+.1:.35,acc.z);aro.scale.setScalar(1+sin(reloj*5)*.1);if((tg+=dt)>.25){tg=0;hud()}if(floor(reloj/6)!==floor((reloj-dt)/6))guardar()}
   else{aro.visible=false;if(modo==='pesca'){pez.t+=dt;const u=(pez.t*pez.v)%2;pez.m=(u<1?u:2-u)*100;$('fm').style.left=pez.m+'%'}if(modo==='habla')vigilar(dt)}
-  if(modo==='menu')escenaMenu(min(.15,raw));else{colocar(dt);cielo();ambiente(dt);camara(dt)}Son.cuadro(dt)
-  medir(raw)
+  if(modo==='cine')cuadroCine(min(.1,raw));else{if(modo==='menu')escenaMenu(min(.15,raw));else{colocar(dt);cielo();ambiente(dt);camara(dt)}Son.cuadro(dt);medir(raw)}
   dibujar()
 }
 
