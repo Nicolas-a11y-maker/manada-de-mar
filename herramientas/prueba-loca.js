@@ -1,0 +1,25 @@
+// Juega al azar en cada momento de la historia y busca errores, sacudidas y sitios sin salida. Uso: node herramientas/prueba-loca.js [desde] [hasta] ; SEMILLA=n cambia la suerte
+const {chromium}=require('playwright'),path=require('path'),assert=require('assert'),A=+(process.argv[2]||0),B=+(process.argv[3]||50),SEM=+(process.env.SEMILLA||1)
+;(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']}),mal=[];const caps=[];for(let c=A;c<=B;c++)if(c<40||c===50)caps.push(c)
+  await Promise.all([0,1,2].map(async()=>{let c;while((c=caps.shift())!==undefined){const p=await (await b.newContext({viewport:{width:390,height:700},reducedMotion:'reduce'})).newPage();const er=[];p.on('pageerror',e=>er.push(e.message+' '+(e.stack||'').split('\n')[1]));await p.addInitScript(()=>{window.requestAnimationFrame=()=>0});await p.goto('file://'+path.resolve(__dirname,'../juego/index.html'))
+    const r=await p.evaluate(async([c,sem])=>{let s=sem*7919+c*131+1;const R=Math.random=()=>(s=(s*16807)%2147483647)/2147483647,mal=[],nota=t=>{if(mal.length<4&&!mal.some(m=>m.slice(0,18)===t.slice(0,18)))mal.push(t+' @'+[pos().x,pos().z].map(v=>v.toFixed(1))+' cap '+E.cap)}
+      dibujar=()=>{};AJ.auto=0;const g=c>=2,sitio=c<2?[17.6,6.3]:c<9?[60,40]:c<12?[165,62]:c<16?[226,161.5]:c<20?[111,-40]:c<24?[80,200]:c<28?[34,22]:c<36?[150,215]:c<39?[200,60]:[17.2,6.7]
+      E={...nuevo(),cap:c,hitos:c,intro:1,nilo:c>2?2:0,berta:c>3?2:0,vera:c>9?2:0,simon:c>9?2:0,bruna:c>17?2:0,nivel:c<5?0:c<11?1:2,quilla:c>17?1:0,lobo:c>19?1:0,tomas:c>5?1:0,mapa:c>6?1:0,cazador:c>6?1:0,p2:c>9?1:0,p3:c>9?1:0,p4:c>9?1:0,fin:c>13?2:0,finales:c>13?2:0,juicio:c>27?1:0,libre:c>27?1:0,aliados:c>24?7:0,fuegos:0,pie:c?0:1,bx:sitio[0],bz:sitio[1],hora:R(),oro:60,nc:4,na:4,nm:9,marea:200,libro:c>34?1:0,x:c?9:-9.8,z:c?3:-8}
+      cerrar();$('menu').hidden=true;entrarAlJuego();modo='juego';$('hud').hidden=false;try{retomar()}catch(e){nota('retomar '+e.message)}
+      let Q=ant=1e5,n=0,pb=E.bh,vv=0,quieto=0,rot=0,parado=0,ux=0,uz=0,atasco=0;const W=a=>wrap(a,PI*2)
+      const fin=performance.now()+4200;for(let i=0;i<9000&&performance.now()<fin;i++){
+        if(modo==='habla'){const o=$('opts').children;if(o.length)o[R()*o.length|0].click();else $('say').onclick?.();await new Promise(r=>setTimeout(r,8));if(++n>380){nota('diálogo sin salida: '+$('say').textContent.slice(0,60));break}Q+=16;cuadro(Q);continue}
+        if(modo==='telon'||pagina==='diario'){if(pagina)($('hoja').querySelector('.go')||$('hoja').querySelector('button')).click();await new Promise(r=>setTimeout(r,25));Q+=16;cuadro(Q);if(++n>380){nota('telón sin salida');break}continue}n=0
+        if(modo==='menu')break;if(modo==='pausa'){if(R()<.5){const b=[...$('hoja').querySelectorAll('button')].filter(b=>!b.disabled&&/^(Comer|Beber|Reparar|Cerrar|Seguir)/.test(b.textContent));(b[R()*b.length|0]||{click:seguir}).click()}else seguir();continue}
+        if(modo==='pesca'){if(R()<.04)tirar();Q+=16;cuadro(Q);continue}
+        const t=i%240;if(t===0){const a=R()*6.28,m=R()<.3?0:.3+R()*.7;jx=cos(a)*m;jy=sin(a)*m}if(R()<.02)accion();if(R()<.004)comer();if(R()<.004)beber();if(R()<.002)abrirBolsa();if(R()<.001)pausa();if(modo!=='juego')continue
+        const era=E.pie,cap=E.cap,ca=casco.a,bx=E.bx,bz=E.bz,bh=E.bh,X=E.x,Z=E.z;const rem=barca.getObjectByName('tim')?.remos?.[0][0].rotation.y,obj=barca.getObjectByName('tim');Q+=[16.7,16.7,16.7,33,50][R()*5|0];cuadro(Q);if(modo!=='juego'||E.cap!==cap||era!==E.pie)continue
+        for(const k of['vida','comida','agua','casco','bx','bz','bh','x','z','hora','nc','na','nm','oro','calor'])if(!Number.isFinite(E[k])||(/^n|oro/.test(k)&&E[k]<0))nota('número roto '+k+'='+E[k])
+        const w=W(E.bh-bh),o2=barca.getObjectByName('tim');if(abs(w)>.2)nota('el barco gira de golpe '+w.toFixed(2));if(!E.pie&&hypot(E.bx-bx,E.bz-bz)>1.2)nota('el barco salta '+hypot(E.bx-bx,E.bz-bz).toFixed(1));if(E.pie&&hypot(E.x-X,E.z-Z)>.5)nota('la persona salta')
+        if(rem!==undefined&&o2===obj&&abs(o2.remos[0][0].rotation.y-rem)>.3)nota('el remo salta')
+        const wv=W(casco.a-ca);vv=wv*pb<0&&abs(wv)>.006?vv+1:vv*.96;pb=wv;if(vv>7){nota('el barco tiembla');vv=0}
+        if(E.pie&&!pisable(E.x,E.z))nota('la persona está fuera del suelo');if(!E.pie&&agua(E.bx,E.bz)<-.3)nota('el barco está en tierra '+agua(E.bx,E.bz).toFixed(2))
+        if(E.pie&&!camina())nota('la persona no puede moverse');function camina(){return[[.06,0],[-.06,0],[0,.06],[0,-.06],[.04,.04],[-.04,.04],[.04,-.04],[-.04,-.04]].some(([a,b])=>pisable(E.x+a,E.z+b))}
+        const M=meta();if(!M||typeof M[0]!=='string'||/undefined|NaN/.test(M[0]))nota('objetivo roto '+M);E.vida=max(E.vida,30);E.casco=max(E.casco,30);if(i%300===0)await new Promise(r=>setTimeout(r))}
+      return mal},[c,SEM]);const m=[...r,...new Set(er)];if(m.length)mal.push('cap '+c+': '+m.join(' | '));await p.close()}}))
+  await b.close();console.log(mal.sort((a,b)=>parseInt(a.slice(4))-parseInt(b.slice(4))).join('\n'));if(mal.length){console.log('FALLO');process.exit(1)}console.log('Todo bien')})().catch(e=>{console.error('FALLO',e.message);process.exit(1)})

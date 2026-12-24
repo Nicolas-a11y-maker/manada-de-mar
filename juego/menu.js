@@ -35,7 +35,7 @@ const boton=(t,fn,c='')=>{const b=document.createElement('button');b.textContent
 function hoja(p,titulo,...n){if(pagina!==p||p==='diario')suena('pagina');pagina=p;const h=document.createElement('h2');h.textContent=titulo;$('hoja').replaceChildren(h,...n);$('perg').setAttribute('aria-label',titulo);$('perg').classList.add('on');$('hoja').scrollTop=0;n.find(q=>q.tagName==='BUTTON')?.focus({preventScroll:true})}
 function cerrar(){pagina=null;$('perg').classList.remove('on')}
 const parrafo=t=>{const p=document.createElement('p');p.textContent=t;return p}
-function pausa(){if(modo!=='juego'||ocupado)return;guardar();modo='pausa';parar();$('hud').hidden=true;hoja('pausa','Pausa',parrafo('Día '+E.dia+' · Acto '+acto()+'. Tu partida se guarda sola.'),boton('Seguir',seguir,'go'),boton('Diario',()=>verDiario(()=>{modo='juego';pausa()})),boton('Ajustes',()=>verAjustes(()=>{modo='juego';pausa()})),boton('Menú principal',()=>ola2(null,()=>{finBatalla();caza.modo=0;alerta=0;abrirMenu(4)})))}
+function pausa(){if(modo!=='juego'||ocupado)return;guardar();modo='pausa';parar();$('hud').hidden=true;hoja('pausa','Pausa',parrafo('Día '+E.dia+' · Acto '+acto()+'. Tu partida se guarda sola.'),boton('Seguir',seguir,'go'),...(E.cap>1?[boton('Bolsa',verBolsa)]:[]),boton('Diario',()=>verDiario(()=>{modo='juego';pausa()})),boton('Ajustes',()=>verAjustes(()=>{modo='juego';pausa()})),boton('Menú principal',()=>ola2(null,()=>{finBatalla();caza.modo=0;alerta=0;abrirMenu(4)})))}
 function seguir(){cerrar();$('hud').hidden=false;modo='juego';hud()}
 const grabar=()=>{try{localStorage.setItem('manada-ajustes',JSON.stringify(AJ))}catch{}}
 function deslizar(t,k){const l=document.createElement('label'),i=document.createElement('input');l.append(t,i);Object.assign(i,{type:'range',min:0,max:10,value:AJ[k]});i.oninput=()=>{AJ[k]=+i.value;volumen();grabar()};i.onchange=()=>suena('marca');return l}
@@ -44,7 +44,7 @@ const girar=()=>App?.girar?.(AJ.giro),calidad=()=>{AJ.auto=0;grabar();ponerCalid
 let textoBuscar='Buscar actualización'
 function verAjustes(v){vuelve=v;const d=document.createElement('div');d.className='dos';d.append(deslizar('Música','musica'),deslizar('Efectos','efectos'));const n=[d],d2=d.cloneNode();n.push(d2)
   if(App?.girar)d2.append(elegir('Pantalla','giro',['Automática','Vertical','Horizontal'],girar));d2.append(elegir('Dificultad','dif',['Tranquila','Normal','Difícil'],()=>{}),elegir('Gráficos','calidad',NIVELES,calidad));if(App&&!App.girar)n.push(parrafo('Para jugar acostado, activa el giro automático de tu teléfono.'))
-  if(App){const b=boton(textoBuscar,()=>{b.textContent=textoBuscar='Buscando…';App.buscar()});b.id='chk';d2.append(b)}n.push(boton('Volver',()=>vuelve(),'go'));hoja('ajustes','Ajustes',...n)}
+  if(App){const b=boton(textoBuscar,()=>{b.textContent=textoBuscar='Buscando…';App.buscar()});b.id='chk';d2.append(b)}if($('menu').hidden)n.push(boton('Acomodar botones',editarHud));n.push(boton('Volver',()=>vuelve(),'go'));hoja('ajustes','Ajustes',...n)}
 const alMenu=()=>{cerrar();menu.ajustes=0;cuerpo.remove('hundir');cuerpo.add('flota')}
 async function hundir(b,fn){if(ocupado)return;ocupado=true;sonido();salpicar(b);suena('tabla');await espera(220);cuerpo.add('hundir');oleaje(.4);menu.ajustes=1;await espera(450);fn();ocupado=false}
 $('play').onclick=e=>jugar(e.currentTarget);$('pause').onclick=pausa;$('ajustes').onclick=e=>hundir(e.currentTarget,()=>verAjustes(alMenu))
@@ -57,7 +57,7 @@ function atras(){if(!pagina)return false;if(pagina==='pausa')seguir();else vuelv
 const textoVer=s=>$('ver').textContent='Versión '+VERSION.name+(s?' · '+s:''),chk=t=>{textoBuscar=t;if($('chk'))$('chk').textContent=t};textoVer()
 window.manadaUpdate=v=>{if(v){$('up').hidden=false;$('un').textContent='Hay una versión nueva: '+v.name;$('ub').textContent='Actualizar';$('ub').disabled=false;chk('Hay una nueva: '+v.name+'. Está en el menú principal')}else{chk('Tienes la última versión');textoBuscar='Buscar actualización'}}
 window.manadaError=s=>{chk('Buscar actualización');$('ub').disabled=false;$('ub').textContent='Reintentar';textoVer(s)}
-window.manadaAtras=()=>{if(ocupado)return true;if(pagina)return atras();if(modo==='juego'){pausa();return true}return modo!=='menu'}
+window.manadaAtras=()=>{if(ocupado)return true;if(editando()){dejarHud();return true}if(pagina)return atras();if(modo==='juego'){pausa();return true}return modo!=='menu'}
 $('ub').onclick=()=>{guardar();$('ub').disabled=true;$('ub').textContent='Descargando…';App.instalar()}
 addEventListener('resize',()=>{parar();talla();dibujar()});addEventListener('pagehide',guardar)
 document.addEventListener('visibilitychange',()=>{if(document.hidden){guardar();if(modo==='juego')pausa();Son.dormir()}else sonido()})

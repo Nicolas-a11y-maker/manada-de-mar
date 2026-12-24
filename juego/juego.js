@@ -81,14 +81,17 @@ async function telon(t,s,fn,ms=2600){modo='telon';parar();$('toast').hidden=true
 
 // ---------- Controles
 const teclas={},MAPA={w:'u',arrowup:'u',s:'d',arrowdown:'d',a:'l',arrowleft:'l',d:'r',arrowright:'r'};let jx=0,jy=0,jp=null,vel=0,acc=null
-function parar(){for(const k in teclas)teclas[k]=0;jx=jy=0;jp=null;$('stick').hidden=true}
+function parar(){for(const k in teclas)teclas[k]=0;jx=jy=0;jp=null;$('stick').firstChild.style.transform=''}
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(e.ctrlKey||e.metaKey)return;if(modo==='habla'){$('opts').children[+k-1]?.click();return}if(modo==='pesca'&&(k===' '||k==='e'||k==='enter')&&!e.repeat){e.preventDefault();tirar();return}if(modo!=='juego')return
   if(MAPA[k]){teclas[MAPA[k]]=1;e.preventDefault()}else if((k==='e'||k===' '||k==='enter')&&!e.repeat&&e.target===document.body){e.preventDefault();accion()}else if(k==='1')comer();else if(k==='2')beber();else if(k==='escape')pausa()})
 addEventListener('keyup',e=>{const k=MAPA[e.key.toLowerCase()];if(k)teclas[k]=0});addEventListener('blur',parar)
-const cv=$('cv');cv.onpointerdown=e=>{if(modo!=='juego'||jp)return;try{cv.setPointerCapture(e.pointerId)}catch{}jp={id:e.pointerId,x:e.clientX,y:e.clientY};const s=$('stick');s.hidden=false;s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';s.firstChild.style.transform=''}
-cv.onpointermove=e=>{if(!jp||e.pointerId!==jp.id)return;let x=e.clientX-jp.x,y=e.clientY-jp.y;const l=hypot(x,y),k=l>50?50/l:1;x*=k;y*=k;jx=x/50;jy=y/50;$('stick').firstChild.style.transform=`translate(${x}px,${y}px)`}
-cv.onpointerup=cv.onpointercancel=e=>{if(jp&&e.pointerId===jp.id){jp=null;jx=jy=0;$('stick').hidden=true}}
-function rumbo(){const x=(teclas.r?1:0)-(teclas.l?1:0)+jx,y=(teclas.d?1:0)-(teclas.u?1:0)+jy,l=hypot(x,y);if(l<.12)return[0,0,0];return[(x+y)/l*.7071,(y-x)/l*.7071,min(1,l)]}
+// La palanca está siempre en el mismo sitio. Su tamaño lo elige cada quien, así que el alcance se mide en pantalla
+const pal=$('stick');pal.onpointerdown=e=>{if(modo!=='juego'||jp)return;try{pal.setPointerCapture(e.pointerId)}catch{}const r=pal.getBoundingClientRect();jp={id:e.pointerId,x:r.left+r.width/2,y:r.top+r.height/2,r:r.width*.4,k:r.width/pal.offsetWidth};pal.onpointermove(e)}
+pal.onpointermove=e=>{if(!jp||e.pointerId!==jp.id)return;let x=(e.clientX-jp.x)/jp.r,y=(e.clientY-jp.y)/jp.r;const l=max(1,hypot(x,y));jx=x/l;jy=y/l;const q=jp.r/jp.k;pal.firstChild.style.transform=`translate(${jx*q}px,${jy*q}px)`}
+pal.onpointerup=pal.onpointercancel=e=>{if(jp&&e.pointerId===jp.id){jp=null;jx=jy=0;pal.firstChild.style.transform=''}}
+function rumbo(){const x=(teclas.r?1:0)-(teclas.l?1:0)+jx,y=(teclas.d?1:0)-(teclas.u?1:0)+jy,l=hypot(x,y);if(l<.16)return[0,0,0];return[(x+y)/l*.7071,(y-x)/l*.7071,min(1,l)]}
+// El botón de acción no aparece ni desaparece: cuando no hay nada que hacer, se apaga
+function accionTexto(t){const b=$('act');if(b.t===t)return;b.t=t;b.textContent=t;b.disabled=!t;b.setAttribute('aria-label',t||'Nada que hacer aquí')}
 $('act').onclick=()=>modo==='pesca'?tirar():accion();$('eat').onclick=()=>comer();$('drink').onclick=()=>beber()
 
 // ---------- Sobrevivir
@@ -119,15 +122,20 @@ function buscar(){
 function accion(){if(acc&&modo==='juego')acc.fn()}
 const vacia=i=>{const t=E.tomadas[i];return t!==undefined&&(COSAS[i].t==='cofre'||(E.dia+E.hora)-t<.5)}
 function tomar(i){const q=COSAS[i];E.tomadas[i]=E.dia+E.hora;if(q.t==='coco'){E.na+=2;aviso('+2 de agua: cocos')}if(q.t==='madera'){E.nm+=2;aviso('+2 de madera')}if(q.t==='fruta'){E.nc+=2;aviso('+2 de comida: fruta')}if(q.t==='fuente'){E.na+=5;E.agua=100;aviso('Bebes hasta hartarte y llenas 5 de agua')}if(q.t==='cofre'){E.na+=2;E.nc+=2;E.nm+=3;const m=don('vera')?25:15;if(E.cap>=9)E.oro+=m;aviso('Un cofre: +2 comida, +2 agua, +3 madera'+(E.cap>=9?', +'+m+' monedas':''))}suena({coco:'coco',madera:'tronco',fruta:'hojas',fuente:'chorro',cofre:'cofre'}[q.t]);hud();guardar()}
-function playa(){const [gx,gz]=gradiente(orilla,E.bx,E.bz),d=orilla(E.bx,E.bz);for(let k=.8;k<3.2;k+=.3){const x=E.bx-gx*(d+k),z=E.bz-gz*(d+k);if(pisable(x,z))return[x,z]}return null}
+// Se baja donde haya sitio para caminar, no en un hueco entre rocas
+const holgado=(x,z)=>pisable(x,z)&&[[.35,0],[-.35,0],[0,.35],[0,-.35]].filter(([a,b])=>pisable(x+a,z+b)).length>2
+function playa(){const [gx,gz]=gradiente(orilla,E.bx,E.bz),d=orilla(E.bx,E.bz);for(const f of[holgado,pisable])for(let k=.8;k<3.2;k+=.3){const x=E.bx-gx*(d+k),z=E.bz-gz*(d+k);if(f(x,z))return[x,z]}return null}
 // Desde donde se baja siempre se puede volver a subir, por ancha que sea la orilla
-function cercaBarco(){const p=E.cap>1&&playa();return max(E.cap?[3.3,3.5,4][E.nivel]:3,p?hypot(p[0]-E.bx,p[1]-E.bz)+.5:0)}
-function bajar(){const p=playa();if(!p)return;amarrar(1);[E.x,E.z]=p;E.pie=1;vel=0;suena('bajar');const I=ISLAS.find(i=>i.c.some(([x,z,r])=>hypot(E.x-x,E.z-z)<r));if(I&&I.n!=='Islote')aviso(I.n);guardar()}
+let desde=null
+function cercaBarco(){const p=E.cap>1&&playa(),q=p=>{const d=p?hypot(p[0]-E.bx,p[1]-E.bz):0;return d<7?d+.5:0};return max(E.cap?[3.3,3.5,4][E.nivel]:3,q(p),q(desde))}
+function bajar(){const p=playa();if(!p)return;amarrar(1);[E.x,E.z]=desde=p;E.pie=1;vel=0;suena('bajar');const I=ISLAS.find(i=>i.c.some(([x,z,r])=>hypot(E.x-x,E.z-z)<r));if(I&&I.n!=='Islote')aviso(I.n);guardar()}
 // En tierra, el barco se arrima de costado a la orilla, poco a poco
-let muelleA=null
-function amarrar(n){if(n){const [gx,gz]=gradiente(orilla,E.bx,E.bz),a=atan2(-gx,-gz);muelleA=abs(wrap(a-E.bh,PI*2))<PI/2?a:a+PI;return}}
-function atracado(dt){if(muelleA===null)return;E.bh+=clamp(wrap(muelleA-E.bh,PI*2),-1.4*dt,1.4*dt);const d=orilla(E.bx,E.bz)-ANCHO()-.35;if(d>.05){const [gx,gz]=gradiente(orilla,E.bx,E.bz),k=min(d,dt*1.3);E.bx-=gx*k;E.bz-=gz*k}chocarYo()}
-function chocarYo(){const b={x:E.bx,z:E.bz,a:E.bh},h=chocar(b,LARGO(),ANCHO());E.bx=b.x;E.bz=b.z;E.bh=b.a;return h}
+let muelleA=null,topeM=0,cercaM=9
+function amarrar(n){if(n){topeM=0;cercaM=9;const [gx,gz]=gradiente(orilla,E.bx,E.bz),a=atan2(-gx,-gz);muelleA=abs(wrap(a-E.bh,PI*2))<PI/2?a:a+PI;return}}
+function atracado(dt){if(muelleA===null)return;const falta=wrap(muelleA-E.bh,PI*2);if(abs(falta)>.04)E.bh+=clamp(falta,-1.4*dt,1.4*dt);const d=orilla(E.bx,E.bz)-ANCHO()-.35;if(d>.05){const [gx,gz]=gradiente(orilla,E.bx,E.bz),k=min(d,dt*1.3);E.bx-=gx*k;E.bz-=gz*k}if(chocarYo()&&abs(falta)<.06)muelleA=null
+  // Cuando ya no se arrima más, queda amarrado: si siguiera intentándolo contra la orilla, temblaría
+  const f=abs(falta)+max(0,d);if(f<cercaM-.02){cercaM=f;topeM=0}else if((topeM+=dt)>.25)muelleA=null}
+function chocarYo(antes){const b={x:E.bx,z:E.bz,a:E.bh},h=chocar(b,LARGO(),ANCHO(),antes);E.bx=b.x;E.bz=b.z;E.bh=b.a;return h}
 function subir(){E.pie=0;vel=0;muelleA=null;suena('subir');if(E.cap===0){E.cap=1;alerta=0;aviso('Sal de la bahía. No entres en la luz de las lanchas.',6000)}guardar()}
 function reparar(){E.nm--;E.casco=min(100,E.casco+20);suena('martillo');hud();guardar()}
 function vela(){if(E.nm<6)return;E.nm-=6;E.nivel=1;armarBarca();bien();telon('Ahora tienes vela','Berta cose, Nilo sujeta y tú clavas. Ya no es una barca robada: es de ustedes.',()=>{if(E.cap===4)E.cap=5})}
@@ -135,7 +143,7 @@ function vela(){if(E.nm<6)return;E.nm-=6;E.nivel=1;armarBarca();bien();telon('Ah
 // ---------- Pesca
 let pez=null
 function pescar(q){tino(30-min(8,E.pescados),ok=>{Object.assign(capt,{t:0,c:q.c,x:q.x,z:q.z,ok});salpica(q.x,q.z,ok?22:9,ok?1.25:.8);if(ok){E.nc++;E.pescados++;q.q--;if(!q.q)q.esp=80;q.susto=reloj;bien();aviso(q.q?'¡Lo tienes! +1 comida':'¡Lo tienes! +1 comida. El banco se aleja')}else{suena('fallo');aviso('Se escapó. Prueba otra vez')}});pez.q=q;onda(q.x,q.z,.8);suena('lanzar')}
-function tino(w,fin){$('toast').hidden=true;modo='pesca';parar();vel=0;pez={fin,t:0,a:12+Math.random()*(76-w),w,v:.55+Math.random()*.25};$('fz').style.left=pez.a+'%';$('fz').style.width=w+'%';$('fish').hidden=false;$('act').hidden=false;$('act').textContent='Tirar'}
+function tino(w,fin){$('toast').hidden=true;modo='pesca';parar();vel=0;pez={fin,t:0,a:12+Math.random()*(76-w),w,v:.55+Math.random()*.25};$('fz').style.left=pez.a+'%';$('fz').style.width=w+'%';$('fish').hidden=false;accionTexto('Tirar')}
 function tirar(){if(!pez||pez.t<.25)return;const m=pez.m,ok=m>=pez.a&&m<=pez.a+pez.w,fin=pez.fin;pez=null;$('fish').hidden=true;modo='juego';fin(ok);hud();guardar()}
 
 // ---------- Historia
@@ -185,20 +193,24 @@ function cazar(dt){
 const sign=v=>v<0?-1:1
 // Lleva un barco grande hacia un punto: rodea islas y no entra entre rocas.
 function guiar(b,tx,tz,vm,giro,dt){let ux=tx-b.x,uz=tz-b.z,l=hypot(ux,uz)||1;ux/=l;uz/=l;const o=agua(b.x+cos(b.a)*2,b.z-sin(b.a)*2);if(o<6){const [gx,gz]=gradiente(agua,b.x,b.z),k=(6-o)/6*2.2,s=sign(gx*uz-gz*ux);ux+=gx*k-gz*s*k*.8;uz+=gz*k+gx*s*k*.8}
-  b.a+=wrap(atan2(-uz,ux)-b.a,PI*2)*min(1,dt*giro);b.x+=cos(b.a)*vm*dt;b.z-=sin(b.a)*vm*dt;chocar(b,b.L||9,b.w||1.75)}
+  const antes={x:b.x,z:b.z,a:b.a};b.a+=wrap(atan2(-uz,ux)-b.a,PI*2)*min(1,dt*giro);b.x+=cos(b.a)*vm*dt;b.z-=sin(b.a)*vm*dt;chocar(b,b.L||9,b.w||1.75,antes)}
 
 // ---------- Movimiento
-let vpie=0,empuje=[0,0],tiembla=0,reloj=0,paso=0,cara=0
+let remando=0,ciar=0,vpie=0,empuje=[0,0],tiembla=0,reloj=0,paso=0,cara=0
 const flota=(o,x,z,a,k=1)=>{o.position.set(x,ola(x,z),z);o.rotation.set((ola(x,z+1)-ola(x,z-1))*.3*k,a,(ola(x+1.5,z)-ola(x-1.5,z))*.28*k)}
 const limZ=()=>[E.cap<16?LIM.z0:-176,E.cap<9?112:E.cap<20?LIM.z1:250]
 function mover(dt){
-  const [dx,dz,m]=rumbo()
-  if(E.pie){const v=3.7*m*dt;if(m){cara+=wrap(atan2(dx,dz)-cara,PI*2)*min(1,dt*14);paso+=dt*m;if(pisable(E.x+dx*v,E.z))E.x+=dx*v;if(pisable(E.x,E.z+dz*v))E.z+=dz*v}else paso=0;vpie=m?3.7*m:0;atracado(dt);return}
-  if(m){const t=wrap(atan2(-dz,dx)-E.bh,PI*2);E.bh+=clamp(t,-2.3*dt,2.3*dt);const w=E.nivel?1+.18*cos(E.bh-.9):1,mx=[4,5.5,6.4][E.nivel]*w*m*max(.25,cos(t));vel+=(mx-vel)*min(1,dt*1.5)}else vel*=1-min(1,dt*.7)
-  E.bx+=(cos(E.bh)*vel+empuje[0])*dt;E.bz+=(-sin(E.bh)*vel+empuje[1])*dt;empuje=empuje.map(q=>q*(1-min(1,dt*3)));if(E.quilla&&E.cap>=18)romperHielo();const golpeT=chocarYo();if(golpeT>.004){if(vel>3){E.casco-=vel*.6;suena('roca',null,null,.35+vel*.08);salpica(E.bx+cos(E.bh)*LARGO()*.45,E.bz-sin(E.bh)*LARGO()*.45,10,1);hud()}vel*=max(.3,1-dt*9)}let nx=E.bx,nz=E.bz
+  const [dx,dz,m]=rumbo();remando=!E.pie&&m>0
+  if(E.pie){const v=3.7*m*dt;if(m){cara+=wrap(atan2(dx,dz)-cara,PI*2)*min(1,dt*14);paso+=dt*m;if(pisable(E.x+dx*v,E.z+dz*v)){E.x+=dx*v;E.z+=dz*v}else{if(pisable(E.x+dx*v,E.z))E.x+=dx*v;if(pisable(E.x,E.z+dz*v))E.z+=dz*v}}else paso=0;vpie=m?3.7*m:0;atracado(dt);return}
+  const antes={x:E.bx,z:E.bz,a:E.bh}
+  // Tocando tierra, si se le pide salir hacia atrás, recula sin girar: así nunca queda encajado
+  const t=m?wrap(atan2(-dz,dx)-E.bh,PI*2):0,[gx,gz]=gradiente(agua,E.bx,E.bz),recula=m&&ciar>0&&cos(t)<-.2&&dx*gx+dz*gz>.3;ciar-=dt*(recula?.5:1)
+  if(recula)vel+=(-2*m-vel)*min(1,dt*4);else if(m){E.bh+=clamp(t*min(1,dt*9),-2.3*dt,2.3*dt);const w=E.nivel?1+.18*cos(E.bh-.9):1,mx=[4,5.5,6.4][E.nivel]*w*m*max(.25,cos(t));vel+=(mx-vel)*min(1,dt*1.5)}else vel*=1-min(1,dt*.7)
+  E.bx+=(cos(E.bh)*vel+empuje[0])*dt;E.bz+=(-sin(E.bh)*vel+empuje[1])*dt;empuje=empuje.map(q=>q*(1-min(1,dt*3)));if(E.quilla&&E.cap>=18)romperHielo();const golpeT=chocarYo(antes);if(golpeT)ciar=.8
+  if(golpeT>.004){if(vel>3){E.casco-=vel*.6;suena('roca',null,null,.35+vel*.08);salpica(E.bx+cos(E.bh)*LARGO()*.45,E.bz-sin(E.bh)*LARGO()*.45,10,1);hud()}vel*=max(.3,1-dt*9)}let nx=E.bx,nz=E.bz
+  if(E.cap>=2&&E.cap<25&&caja(nx,nz)<14){const [gx,gz]=gradiente(caja,nx,nz);const f=min(14-caja(nx,nz),9*dt);nx+=gx*f;nz+=gz*f;if($('toast').hidden)aviso('El puerto está lleno de guardias. Mejor no volver.')}
   const [Z0,Z1]=limZ(),X1=E.cap<9?126:LIM.x1;if(nx<LIM.x0||nx>X1||nz<Z0||nz>Z1){nx=clamp(nx,LIM.x0,X1);nz=clamp(nz,Z0,Z1);if($('toast').hidden)aviso('Más allá empieza otro mar. Todavía no.')}
-  if(E.cap>=2&&E.cap<25&&caja(nx,nz)<14){const [gx,gz]=gradiente(caja,nx,nz);nx+=gx*(14-caja(nx,nz))*.1;nz+=gz*(14-caja(nx,nz))*.1;if($('toast').hidden)aviso('El puerto está lleno de guardias. Mejor no volver.')}
-  E.bx=nx;E.bz=nz;if(vel>1&&floor(reloj*7)!==floor((reloj-dt)*7)){const e=estela[ie++%estela.length],s=ie%2?1:-1,L=[1.3,1.9,2.6][E.nivel];e.t=0;e.o.position.set(nx-cos(E.bh)*L+sin(E.bh)*s*.4,0,nz+sin(E.bh)*L+cos(E.bh)*s*.4);if(vel>2.6){const p=LARGO()*.47;for(const s of[-1,1])chispa(nx+cos(E.bh)*p,.15,nz-sin(E.bh)*p,-sin(E.bh)*s*1.3+cos(E.bh),1.5+Math.random(),-cos(E.bh)*s*1.3-sin(E.bh),.45,.13,'#eafaff',8,.85)}}
+  E.bx=nx;E.bz=nz;if(vel>1&&floor(reloj*9)!==floor((reloj-dt)*9)){const e=estela[ie++%estela.length],s=ie%2?1:-1,L=[1.3,1.9,2.6][E.nivel];e.t=0;e.o.position.set(nx-cos(E.bh)*L+sin(E.bh)*s*.4,0,nz+sin(E.bh)*L+cos(E.bh)*s*.4);if(vel>2){const p=LARGO()*.45,y=ola(nx,nz)+.1;for(const s of[-1,1])for(let n=0;n<=E.nivel;n++){const q=.9+Math.random();chispa(nx+cos(E.bh)*p,y,nz-sin(E.bh)*p,-sin(E.bh)*s*q+cos(E.bh)*vel*.4,1+Math.random()*vel*.4,-cos(E.bh)*s*q-sin(E.bh)*vel*.4,.5,.15+Math.random()*.15,n%2?'#ffffff':'#dff6fa',8,.9)}}}
   for(const c of cajas)if(c.on&&hypot(c.x-nx,c.z-nz)<1.6){c.on=false;if(c.t===0){E.nm++;aviso('+1 madera')}else if(c.t===1){E.na++;aviso('+1 agua')}else{E.nc++;aviso('+1 comida')}suena('tronco');salpica(c.x,c.z,8,.7);hud()}
 }
 function transitar(){if(modo!=='juego')return;if(E.cap===1&&hypot(E.bx-15,E.bz)>31){alerta=0;E.cap=2;telon('Amanece','Remaste toda la noche. No queda nada de comer y la boca te sabe a sal. A lo lejos se ve una palmera.',()=>{E.hora=.3;E.bx=max(E.bx,34);E.bz=clamp(E.bz,-6,24);E.agua=min(E.agua,58);E.comida=min(E.comida,62)})}}
@@ -213,17 +225,28 @@ function meta(){
   return m
 }
 function cerca(t){const p=pos();let b=[pos().x,pos().z],d=1e9;COSAS.forEach((q,i)=>{if((q.t===t||(q.t==='cofre'))&&!vacia(i)){const e=hypot(q.x-p.x,q.z-p.z);if(e<d){d=e;b=[q.x,q.z]}}});return b}
-function hud(){pasarDiario();const b=(i,v)=>{const e=$(i);e.lastChild.firstChild.style.transform=`scaleX(${clamp(v/100,0,1)})`;e.classList.toggle('low',v<25)};b('bv',E.vida);b('bc',E.comida);b('ba',E.agua);b('bb',E.casco);b('bf',E.calor);const frio=E.cap>=16&&(pos().z<ZN||E.calor<99);$('bf').hidden=!frio;document.body.classList.toggle('cinco',frio&&E.cap>=2);$('nc').textContent=E.nc;$('na').textContent=E.na;$('nm').textContent=E.nm;$('no').textContent=E.oro;$('oro').hidden=E.cap<9;$('bars').hidden=$('inv').hidden=E.cap<2;$('goal').style.top=E.cap<2?'var(--st)':''}
+function hud(){pasarDiario();const b=(i,v)=>{const e=$(i);e.lastChild.firstChild.style.transform=`scaleX(${clamp(v/100,0,1)})`;e.classList.toggle('low',v<25)};b('bv',E.vida);b('bc',E.comida);b('ba',E.agua);b('bb',E.casco);b('bf',E.calor);const frio=E.cap>=16&&(pos().z<ZN||E.calor<99);$('bf').hidden=!(frio||document.body.classList.contains('editar'));$('nc').textContent=E.nc;$('na').textContent=E.na;for(const k of['bars','eat','drink','bolsa'])$(k).hidden=E.cap<2&&!document.body.classList.contains('editar')}
 
 // ---------- Cuadro a cuadro
 const mira=new T.Vector3(),va=new T.Vector3(),c1=new T.Color();let zoom=8,panel=0,gris=E.cap===7?1:0
 function colocar(dt=0){
   vestir();yo.visible=!!E.pie;yo.position.set(E.x,SUELO-(muelle(E.x,E.z)&&!enPuerto(E.x,E.z)?.05:0),E.z);yo.rotation.y=cara;if(dt&&E.pie)andar(yo,modo==='juego'?vpie:0,dt,modo==='habla'&&hablante?.startsWith('Tú')?'habla':'')
-  flota(barca,E.bx,E.bz,E.bh);const t=barca.getObjectByName('tim');if(t){t.visible=!E.pie;const pe=modo==='pesca'&&pez?.q;cana.visible=hilo.visible=boya.visible=!!pe||capt.t<.25;if(dt)andar(t,0,dt,cana.visible?(capt.t<.25?'tira':'pesca'):modo==='habla'&&hablante?.startsWith('Tú')?'habla':E.nivel?'timon':'remo');t.r=.35+min(1,vel/3);if(cana.visible){const q=pe||capt,a=atan2(-(q.z-E.bz),q.x-E.bx)-E.bh;t.rotation.y=PI/2+a;lanzarHilo(t,q)}else t.rotation.y=PI/2
-    if(t.remos)for(const [r,s] of t.remos){const f=reloj*3.1*t.r;r.rotation.set(s*(.32+cos(f)*.2)*(E.pie?.2:1),s*sin(f)*.55*(E.pie?0:1),0)}}
+  asentar(dt);flota(barca,casco.x,casco.z,casco.a);const t=barca.getObjectByName('tim');if(t){t.visible=!E.pie;const pe=modo==='pesca'&&pez?.q;cana.visible=hilo.visible=boya.visible=!!pe||capt.t<.25;if(dt)andar(t,0,dt,cana.visible?(capt.t<.25?'tira':'pesca'):modo==='habla'&&hablante?.startsWith('Tú')?'habla':E.nivel?'timon':'remo');if(cana.visible){const q=pe||capt,a=atan2(-(q.z-E.bz),q.x-E.bx)-E.bh;t.rotation.y=PI/2+a;lanzarHilo(t,q)}else t.rotation.y=PI/2
+    if(t.remos&&dt)remar(t,dt)}
   if(dt)for(const o of remeros)andar(o,0,dt,modo==='habla'&&hablante===NOM[o.quien]?'habla':vel>5.2&&o.id0%5===0?'saluda':'')
   gente.nilo.visible=E.nilo!==2;gente.berta.visible=E.berta!==2
 }
+// Lo que se ve sigue a la física con suavidad: apretado contra una roca, el timón y la orilla pelean muchas veces por segundo y el barco temblaría
+const casco={x:0,z:0,a:0}
+function asentar(dt){const k=!dt||hypot(E.bx-casco.x,E.bz-casco.z)>3?1:min(1,dt*(ciar>0||E.pie?10:30));casco.x+=(E.bx-casco.x)*k;casco.z+=(E.bz-casco.z)*k;casco.a+=wrap(E.bh-casco.a,PI*2)*k}
+// Los remos avanzan paso a paso (nunca «hora × velocidad»: al cambiar de velocidad, saltarían). Quietos, descansan fuera del agua
+function remar(t,dt){const on=remando&&!E.pie&&modo==='juego';t.rema=(t.rema||0)+((on?1:0)-(t.rema||0))*min(1,dt*(on?7:4));t.fase=((t.fase||0)+dt*t.rema*(2.6+min(4,abs(vel))*.5)*(vel<-.2?-1:1))%(PI*2);const f=t.fase,k=t.rema
+  t.remos.forEach((q,i)=>{const [r,s]=q;r.rotation.set(s*(E.pie?.1:.2+(HONDO_REMO-.2+cos(f)*.24)*k),-s*sin(f)*.55*k,0);if(E.pie||dt>.2)return
+    r.updateWorldMatrix(true,false);const p=pt.set(0,-.07,s*1.7).applyMatrix4(r.matrixWorld),y=ola(p.x,p.z),d=p.y<y+.02;if(d===!!q[2]||k<.25)return q[2]=d&&q[2];q[2]=d
+    // La pala entra: salpica y suena. La pala sale: gotea
+    for(let n=0;n<(d?16:5);n++){const e=d?.5+Math.random()*1.1:.3;chispa(p.x+Math.random()*.4-.2,y+.05,p.z+Math.random()*.4-.2,-cos(E.bh)*e+Math.random()*1.6-.8,d?1.6+Math.random()*2.2:.5+Math.random()*.7,sin(E.bh)*e+Math.random()*1.6-.8,.45+Math.random()*.3,.15+Math.random()*(d?.2:.08),n%3?'#dff6fa':'#ffffff',8.5,.95)}
+    onda(p.x,p.z,d?.8:.45);if(!i)suena(d?'remo':'remoSale',null,null,d?.5+vel*.12:.6+vel*.1)})}
+const HONDO_REMO=.4
 const pt=new T.Vector3(),pb=new T.Vector3()
 function lanzarHilo(t,q){ // la caña en la mano, el hilo curvo y la boya que se hunde cuando pican
   t.updateWorldMatrix(true,true);t.h[6].getWorldPosition(pt);const dx=q.x-pt.x,dz=q.z-pt.z,l=hypot(dx,dz)||1,al=capt.t<.25?1.15:.62;cana.position.copy(pt);cana.quaternion.setFromUnitVectors(ARR,pb.set(dx/l,al*1.6,dz/l).normalize());pt.addScaledVector(pb,1.6)
@@ -248,7 +271,7 @@ function ambiente(dt){
   // Cajas a la deriva: aparecen cerca, siempre en mar abierto
   if(E.cap>=2)for(const c of cajas){if(!c.on||hypot(c.x-p.x,c.z-p.z)>42){if(Math.random()<dt*.35||!c.x){const a=Math.random()*PI*2,r=17+Math.random()*20,x=p.x+cos(a)*r,z=p.z+sin(a)*r;if(agua(x,z)>1.5&&x>LIM.x0&&x<LIM.x1&&z>limZ()[0]&&z<limZ()[1]&&caja(x,z)>15){c.x=x;c.z=z;c.on=true}}}c.o.visible=c.on;if(c.on)flota(c.o,c.x,c.z,c.n+reloj*.1,2)}else cajas.forEach(c=>c.o.visible=false)
   peces.forEach((q,i)=>{if(!q.q&&(q.esp-=dt)<=0)q.q=3;const cerca=hypot(q.x-mira.x,q.z-mira.z)<26&&E.cap>=2,ve=q.q>0&&cerca,pi=modo==='pesca'&&pez?.q===q,su=max(0,1-(reloj-(q.susto??-9))/1.6)
-    q.s.forEach((g,k)=>{g.visible=ve;if(!ve)return;const t=reloj*(.42+k*.035)+k*1.35+i*2,R=pi?.75:1.55,f=u=>[q.x+sin(u)*(R+k*.16)+sin(u*.37+k)*.4+su*cos(k*1.05)*3,q.z+sin(u*2+k*.5)*(R*.42)+cos(u*.6+k)*(R*.4)+su*sin(k*1.05)*3],[x,z]=f(t),[x2,z2]=f(t+.05);g.position.set(x,ola(x,z)+.055,z);g.rotation.y=atan2(-(z2-z),x2-x);colear(g,reloj*(7+su*12)+k*2)})
+    q.s.forEach((g,k)=>{g.visible=ve;if(!ve)return;const t=reloj*(.42+k*.035)+k*1.35+i*2,R=pi?.75:1.55,f=u=>[q.x+sin(u)*(R+k*.16)+sin(u*.37+k)*.4+su*cos(k*1.05)*3,q.z+sin(u*2+k*.5)*(R*.42)+cos(u*.6+k)*(R*.4)+su*sin(k*1.05)*3],[x,z]=f(t),[x2,z2]=f(t+.05);g.position.set(x,ola(x,z)+.055,z);g.rotation.y+=wrap(atan2(-(z2-z),x2-x)-g.rotation.y,PI*2)*min(1,dt*9);colear(g,(g.w=(g.w||0)+dt*(7+su*12))+k*2)})
     q.o.visible=false;if(!ve||pi)return;q.sal+=dt;const T0=3.4+i%3,d=1.05;if(q.sal>T0){const k=(q.sal-T0)/d,a=i*2.1+floor(reloj/9);if(!q.sp&&k<.2){q.sp=1;salpica(q.x-cos(a)*1.1,q.z+sin(a)*1.1,9,.7)}if(k>=1){q.sal=0;q.sp=0;salpica(q.x+cos(a)*1.1,q.z-sin(a)*1.1,12,.85)}else{q.o.visible=true;q.o.position.set(q.x+cos(a)*(k*2.2-1.1),sin(k*PI)*1.35-.05,q.z-sin(a)*(k*2.2-1.1));q.o.rotation.set(0,a,cos(k*PI)*1.05,'YZX');q.o.scale.setScalar(1.25);colear(q.o,reloj*22,.9)}}})
   // El pez que atrapas: sale del agua, vuela hasta la cubierta, colea y va al barril
   capt.t+=dt;capt.o.forEach((g,i)=>{g.visible=i===capt.c&&capt.ok&&capt.t<2.3;if(!g.visible)return;const k=clamp(capt.t/.95,0,1),s=capt.t-.95,y=(tim?.[1]??.6)+.2;if(k<1){const x=capt.x+(E.bx-capt.x)*k,z=capt.z+(E.bz-capt.z)*k;g.position.set(x,sin(k*PI)*2.7+y*k,z);g.rotation.set(0,atan2(-(E.bz-capt.z),E.bx-capt.x),cos(k*PI)*1.1+sin(k*20)*.12,'YZX');g.scale.setScalar(1.75);if(Math.random()<dt*50)chispa(x,g.position.y,z,0,.3,0,.6,.1,'#dff6fa',8)}
@@ -293,7 +316,7 @@ function simular(dt){ // reglas del juego, sin dibujar
 function cuadro(n){
   requestAnimationFrame(cuadro);if(n-ant<10)return // pantallas de 120 Hz: a 60 se ve igual y el teléfono no se calienta
   const raw=(n-ant)/1000,dt=min(.05,raw);ant=n;reloj+=dt;mar.uT.value=reloj
-  if(modo==='juego'){simular(dt);acc=buscar();$('act').hidden=!acc;if(acc)$('act').textContent=acc.t
+  if(modo==='juego'){simular(dt);acc=buscar();accionTexto(acc?acc.t:'')
     const [t,x,z]=meta(),p=pos();if($('gt').textContent!==t)$('gt').textContent=t;$('arrow').style.display=isNaN(x)?'none':'';const a=x-p.x,b=z-p.z;$('arrow').style.transform=`rotate(${atan2((a-b)*.707,-(a+b)*.707*.51)}rad)`;aro.visible=!!acc&&acc.fn!==bajar;if(acc)aro.position.set(acc.x,E.pie?SUELO+.1:.35,acc.z);aro.scale.setScalar(1+sin(reloj*5)*.1);if((tg+=dt)>.25){tg=0;hud()}if(floor(reloj/6)!==floor((reloj-dt)/6))guardar()}
   else{aro.visible=false;if(modo==='pesca'){pez.t+=dt;const u=(pez.t*pez.v)%2;pez.m=(u<1?u:2-u)*100;$('fm').style.left=pez.m+'%'}if(modo==='habla')vigilar(dt)}
   if(modo==='menu')escenaMenu(min(.15,raw));else{colocar(dt);cielo();ambiente(dt);camara(dt)}Son.cuadro(dt)

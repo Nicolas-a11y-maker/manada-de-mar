@@ -81,13 +81,17 @@ function muneco(o,p=scene){const b=new Build();person(b,0,0,0,0,o);const g=b.don
 function andar(g,v,dt,pose){const h=g.h,t=luzU.uT.value+g.id0*1.7,o=g.v+=(min(1,v/3.4)-g.v)*min(1,dt*10);g.f+=dt*(v?3+v*3.1:0);const s=sin(g.f),c=cos(g.f),q=o*.85;const R=(i,x,y=0,z=0)=>h[i].rotation.set(x,y,z)
   R(7,-s*q-.04);R(8,s*q-.04);R(9,o*(.2+1.05*max(0,c)));R(10,o*(.2+1.05*max(0,-c)));h[0].position.y=h[0].y0+abs(c)*.055*o;R(0,.03*o,s*.1*o,0)
   R(1,.17*o+sin(t*1.9)*.012,-s*.2*o,0);h[1].scale.y=1+sin(t*1.9)*.012*(1-o);R(2,-.1*o+sin(t*.7)*.05*(1-o),s*.1*o+sin(t*.43)*.32*(1-o));R(3,s*q*.95+sin(t*1.9)*.03,0,-.05);R(4,-s*q*.95-sin(t*1.9)*.03,0,.05);R(5,-.25-.65*o);R(6,-.25-.65*o);R(11,.08+.5*o+sin(t*2.3+g.f*2)*.05,0,sin(t*1.4)*.04)
-  if(pose==='remo'){const r=t*3.1*(g.r??1);R(1,.2+sin(r)*.28);R(3,-1.05+sin(r)*.3);R(4,-1.05+sin(r)*.3);R(5,-.55-cos(r)*.4);R(6,-.55-cos(r)*.4)}
+  if(pose==='remo'){const r=g.fase||0,k=g.rema||0,u=sin(r)*k,w=cos(r)*k;R(1,.2+u*.28);R(3,-1.05+u*.3);R(4,-1.05+u*.3);R(5,-.55-w*.4);R(6,-.55-w*.4)}
   if(pose==='timon'){R(3,-1.0+sin(t)*.06,0,.1);R(4,-1.0-sin(t)*.06,0,-.1);R(5,-.4);R(6,-.4)}
   if(pose==='habla'){R(4,-.75+sin(t*4.1)*.28,0,.2+sin(t*2.7)*.2);R(6,-1.15+sin(t*5.3)*.35);R(2,sin(t*4.7)*.07,sin(t*1.3)*.12)}
   if(pose==='saluda'){R(4,-.2,0,2.55+sin(t*8)*.3);R(6,0,0,sin(t*8)*.35)}
   if(pose==='pesca'){R(1,-.08);R(3,-1.15,0,.35);R(4,-1.25+sin(t*2)*.05,0,-.1);R(5,-.5);R(6,-.35)}
   if(pose==='tira'){R(1,-.4);R(3,-2.1,0,.3);R(4,-2.3,0,-.1);R(5,-.5);R(6,-.4)}
   if(pose==='antorcha'){R(3,-1.0+s*.1*o,0,-.15);R(5,-1.0);R(4,-.15);R(6,-.2)}
+  // De una pose a otra se pasa en un cuarto de segundo, no de golpe
+  if(pose!==g.pose){if(g.pose!==undefined){g.de=h.map(q=>q.ultimo?.clone()||q.quaternion.clone());g.mez=0}g.pose=pose}
+  if(g.de){g.mez+=dt*4;if(g.mez<1)h.forEach((q,i)=>q.quaternion.copy(g.de[i].clone().slerp(q.quaternion,suave(g.mez))));else g.de=null}
+  for(const q of h)(q.ultimo||=new T.Quaternion).copy(q.quaternion)
 }
 // ---------- Animales
 const H_AVE=[[-1,0,0,0],[0,.03,.05,.09],[1,.03,.05,.42],[0,.03,.05,-.09],[3,.03,.05,-.42]]

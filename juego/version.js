@@ -1,1 +1,1 @@
-window.VERSION={code:6,name:'0.7'}
+window.VERSION={code:7,name:'0.8'}

@@ -142,14 +142,13 @@ function ambiental(dt){const u=reloj,on=modo==='menu',p=on?{x:ESCENA.x+5,z:ESCEN
   if(tFau<0){tFau=entre(2.2,8);if(!on){const la=entre(-.8,.8),v=entre(.35,1),tib=!friV&&braV<.3&&gris<.4;if(nn<.5&&d<13&&az()<.55&&gris<.6)S.gaviota(v,la);else if(tib&&nn<.5&&d<1)S.pajaro(v,la);else if(tib&&nn>.6&&d<2)S.grillo(v,la);else if(nn>.6&&d>9&&az()<.16)S.ballena(v,la);if(E.lobo&&az()<.1)S.cachorro(.5,la*.4)}}
 }
 
-// ---------- Lo que se oye al moverse: mira al personaje y a los remos, y suena justo cuando tocan
-let kP=0,kR=0,kG=[],velP=0,tCar=0,tLat=0
+// ---------- Lo que se oye al moverse: los pasos suenan cuando el pie toca el suelo; los remos, desde juego.js, cuando la pala toca el agua
+let kP=0,kG=[],velP=0,tCar=0,tLat=0
 function suelo(x,z){if(muelle(x,z)&&!enPuerto(x,z)||z>214.4&&z<216&&x>58&&x<66.4)return'madera';if(enPuerto(x,z))return'piedra';if(z<ZN)return'nieve';if(z>186&&x<70)return'ceniza';if(abs(x-152)<8.3&&abs(z-40)<8.3)return'piedra';return orilla(x,z)>-1.9?'arena':'hierba'}
 function cuerpos(dt){
   const k=floor(yo.f/PI);if(k!==kP){kP=k;if(E.pie&&vpie>.7&&modo==='juego')PASO[suelo(E.x,E.z)](.55+vpie*.12,k%2?.07:-.07)}
-  const t=barca.getObjectByName('tim');if(!E.pie&&t?.remos&&modo==='juego'){const f=reloj*3.1*t.r,m=floor(f/PI);if(m!==kR){kR=m;if(vel>.35)m%2?S.remo(.45+vel*.12,0):S.remoSale(.6+vel*.1,0)}}
   RONDAS.forEach((r,i)=>{const m=floor(r.o.f/PI);if(m!==kG[i]){kG[i]=m;if(r.o.visible&&r.esp<=0&&modo==='juego'){const [v,p]=donde(r.x,r.z,13);if(v>.06)PASO.piedra(v*1.1,p)}}})
-  if(!E.pie&&E.nivel&&modo==='juego'){if(vel>2.6&&velP<=2.6)S.vela(.7,0);velP=vel}
+  if(!E.pie&&E.nivel&&modo==='juego'){if(vel>2.6&&!velP){velP=1;S.vela(.7,0)}else if(vel<1.4)velP=0}
   if(modo==='pesca'&&pez?.q&&(tCar-=dt)<0){tCar=entre(.7,1.5);S.carrete(entre(.5,1),0)}
   if(alerta>.25&&modo==='juego'&&(tLat-=dt)<0){tLat=1.05-alerta*.55;S.latido()}
 }

@@ -1,7 +1,7 @@
 {
-  "code": 6,
-  "name": "0.7",
+  "code": 7,
+  "name": "0.8",
   "appMinima": 1,
-  "sha256": "27b7da104b14d445b804fca31c4a8265721fc99b74a5ed4660586a5095cb3772",
-  "notas": "El juego va más fluido con la misma imagen: se calcula solo lo que se ve. Y si tu teléfono va justo, ajusta la resolución él mismo."
+  "sha256": "e0d0ab75cff534a185cb28d376339ccce2a655dcab598fb955a088c6d8eb2911",
+  "notas": "Remos nuevos que salpican y suenan a tiempo. El barco ya no tiembla en islas y rocas. Bolsa con tus cosas. Botones fijos que puedes acomodar en Pausa, Ajustes."
 }

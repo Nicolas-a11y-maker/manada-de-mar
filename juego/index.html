@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Manada de mar</title>
-<meta name="claude:search" content="Juego de supervivencia y piratas en español con vista isométrica de maqueta. Seis actos: escapas de noche de un puerto, sobrevives, pescas, reclutas tripulación, robas un mapa, cruzas una tormenta, rompes el hielo del norte, evacúas un volcán y vuelves para liberar el puerto. Si cae el capitán, otro hereda la capucha. Mundo abierto en el mar, historia con decisiones, joystick táctil o teclado.">
+<meta name="claude:search" content="Juego de supervivencia y piratas en español con vista isométrica de maqueta. Ocho actos: escapas de noche de un puerto, sobrevives, pescas, reclutas tripulación, robas un mapa, cruzas una tormenta, rompes el hielo del norte, evacúas un volcán y vuelves para liberar el puerto. Si cae el capitán, otro hereda la capucha. Mundo abierto en el mar, historia con decisiones, inventario, joystick táctil o teclado.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <style>
 @font-face{font-family:Pirata;src:url(letras/pirata.woff2)}
@@ -17,31 +17,37 @@ button{font:800 18px/1.15 Alegreya,sans-serif;color:var(--paper);border:0;border
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #hud{position:fixed;inset:0;pointer-events:none}
 #hud button{pointer-events:auto}
-#bars{position:absolute;left:calc(var(--sl) + 12px);top:var(--st);display:grid;gap:6px;width:min(46vw,190px)}
+/* Cada pieza tiene su sitio y no se mueve sola. .mio: la acomodó quien juega */
+#bars{position:absolute;left:calc(var(--sl) + 12px);top:calc(var(--st) + 60px);display:grid;gap:6px;width:min(46vw,190px)}
+#hud .mio{left:0;top:0;right:auto;bottom:auto}
 .bar{display:flex;align-items:center;gap:8px;background:#0e1a2ee6;border-radius:8px;padding:5px 9px;font:800 14px/1 Alegreya,sans-serif}
 .bar span{width:44px}.bar div{flex:1;height:9px;background:#27395c;border-radius:5px;overflow:hidden}
 .bar i{display:block;height:100%;transform-origin:left;background:var(--gold)}
 #bv i{background:#e4572e}#ba i{background:#58b9d6}#bb i{background:#c07a45}#bf i{background:#ff9f45}
 /* Volumen: borde de luz arriba y sombra abajo, como madera pintada */
-.bar,#inv button,#wood,#oro,#pause{box-shadow:inset 0 1px 0 #ffffff24,inset 0 -2px 0 #00000059,0 3px 7px #0007;background:linear-gradient(#1c2d4dee,#0c1628ee)!important}.bar.low{background:#8e2b1c!important}
+.bar,#eat,#drink,#bolsa,#pause{box-shadow:inset 0 1px 0 #ffffff24,inset 0 -2px 0 #00000059,0 3px 7px #0007;background:linear-gradient(#1c2d4dee,#0c1628ee)!important}.bar.low{background:#8e2b1c!important}
 .bar div{box-shadow:inset 0 2px 3px #0008}.bar i{box-shadow:inset 0 2px 0 #ffffff59,inset 0 -2px 0 #0003}
-#act{box-shadow:inset 0 2px 0 #ffffff4d,inset 0 -5px 0 #0004,0 5px 12px #0008}#act:active{transform:translateY(3px);box-shadow:inset 0 2px 0 #ffffff33,inset 0 -2px 0 #0004,0 2px 5px #0008}
+#act{box-shadow:inset 0 2px 0 #ffffff4d,inset 0 -5px 0 #0004,0 5px 12px #0008}#act:active{filter:brightness(.88);box-shadow:inset 0 2px 0 #ffffff33,inset 0 -2px 0 #0004,0 2px 5px #0008}
 #goal{box-shadow:inset 0 1px 0 #fff8,inset 0 -2px 0 #0003,0 3px 8px #0006}
-.cinco #goal{margin-top:30px}
 .low{animation:low 1s infinite alternate}@keyframes low{to{background:#8e2b1c}}
-#inv{position:absolute;right:calc(var(--sr) + 12px);top:calc(var(--st) + 62px);display:grid;gap:6px;justify-items:end}
-#inv button,#wood,#oro{background:#0e1a2ee6;min-height:44px;padding:6px 12px;border-radius:8px;font:800 16px/1 Alegreya,sans-serif;display:flex;align-items:center;gap:6px}
-#wood,#oro{min-height:34px}#oro{color:var(--gold)}
-#pause{position:absolute;right:calc(var(--sr) + 12px);top:var(--st);width:48px;padding:12px;background:#0e1a2ee6}
-#goal{position:absolute;left:calc(var(--sl) + 12px);top:calc(var(--st) + 124px);max-width:min(62vw,300px);display:flex;align-items:center;gap:8px;background:var(--gold);color:var(--ink);border-radius:8px;padding:7px 11px;font:800 15px/1.15 Alegreya,sans-serif}
-#goal svg{width:20px;height:20px;flex:none}
-#act{position:absolute;right:calc(var(--sr) + 20px);bottom:calc(var(--sb) + 12px);min-width:112px;min-height:76px;max-width:46vw;background:var(--red);border-radius:16px;font-size:19px}
-#stick{position:absolute;width:116px;height:116px;margin:-58px;border-radius:50%;background:#fdf0d533}
-#stick i{position:absolute;inset:34px;border-radius:50%;background:var(--paper)}
-#toast{position:absolute;z-index:1;left:16px;right:16px;bottom:calc(var(--sb) + 112px);margin:auto;width:fit-content;max-width:440px;background:var(--paper);color:var(--ink);border-radius:10px;padding:11px 17px;text-align:center;font-weight:800}
+#eat,#drink,#bolsa,#pause{position:absolute;right:calc(var(--sr) + 12px);width:56px;height:56px;min-height:0;padding:7px;border-radius:12px}
+#pause{top:var(--st);height:50px;padding:14px 16px}#bolsa{top:calc(var(--st) + 60px)}#eat{top:calc(var(--st) + 124px)}#drink{top:calc(var(--st) + 188px)}
+#hud svg{display:block;width:100%;height:100%}#eat b,#drink b{position:absolute;right:-3px;bottom:-4px;min-width:23px;padding:3px 5px;border-radius:12px;background:var(--gold);color:var(--ink);font:800 15px/1.1 Alegreya,sans-serif}
+#goal{position:absolute;left:calc(var(--sl) + 12px);top:var(--st);width:min(calc(100vw - 92px),320px);min-height:50px;display:flex;align-items:center;gap:8px;background:var(--gold);color:var(--ink);border-radius:10px;padding:7px 11px;font:800 15px/1.15 Alegreya,sans-serif}
+#hud #goal svg{width:22px;height:22px;flex:none}
+#act{position:absolute;right:calc(var(--sr) + 18px);bottom:calc(var(--sb) + 14px);width:126px;height:92px;padding:8px;background:var(--red);border-radius:18px;font-size:18px}
+#act:disabled{background:#27395c99;box-shadow:inset 0 0 0 2px #fdf0d52b;cursor:default}
+#stick{position:absolute;left:calc(var(--sl) + 20px);bottom:calc(var(--sb) + 8px);width:128px;height:128px;border-radius:50%;background:#0e1a2e59;box-shadow:inset 0 0 0 3px #fdf0d566;pointer-events:auto;touch-action:none}
+#stick::before{content:"";position:absolute;inset:-22px;border-radius:50%}
+#stick i{position:absolute;inset:36px;border-radius:50%;background:var(--paper);box-shadow:inset 0 -4px 0 #0003,0 3px 7px #0007;opacity:.92;pointer-events:none}
+.editar #hud{z-index:4;background:#0a12224d;pointer-events:auto;touch-action:none}
+.editar #hud>:not(#editor){outline:2px dashed #fdf0d5b3;outline-offset:4px;pointer-events:auto;touch-action:none;cursor:grab}.editar #hud>.sel{outline:3px solid var(--gold)}
+#editor{position:absolute;z-index:2;left:0;right:0;top:44%;margin:auto;width:min(calc(100vw - 32px),330px);background:var(--paper);color:var(--ink);border-radius:12px;padding:12px 14px 14px;display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;font-weight:800;box-shadow:0 6px 20px #0009}
+#editor p{grid-column:1/-1;margin:0;font-size:16px}#editor button{background:#8a4b2f;padding:8px;font-size:17px}#editor #listo{background:var(--red)}#editor button:disabled{opacity:.4}
+#toast{position:absolute;z-index:1;left:16px;right:16px;bottom:calc(var(--sb) + 156px);margin:auto;width:fit-content;max-width:440px;background:var(--paper);color:var(--ink);border-radius:10px;padding:11px 17px;text-align:center;font-weight:800}
 #eye{position:absolute;left:50%;top:40%;width:150px;margin-left:-75px;text-align:center;font:800 16px/1.2 Alegreya,sans-serif;background:#0e1a2ee6;border-radius:8px;padding:8px}
 #eye div{height:10px;margin-top:6px;background:var(--mid);border-radius:5px;overflow:hidden}#eye i{display:block;height:100%;background:var(--red);transform-origin:left}
-#fish{position:absolute;left:24px;right:24px;margin:auto;max-width:380px;bottom:calc(var(--sb) + 118px);background:#0e1a2ef2;border-radius:12px;padding:14px;text-align:center;font-weight:800}
+#fish{position:absolute;left:24px;right:24px;margin:auto;max-width:380px;bottom:calc(var(--sb) + 156px);background:#0e1a2ef2;border-radius:12px;padding:14px;text-align:center;font-weight:800}
 #fish div{position:relative;height:30px;margin-top:10px;background:#2aa7b0;border-radius:8px;overflow:hidden}
 #fz{position:absolute;top:0;bottom:0;background:var(--gold)}#fm{position:absolute;top:0;bottom:0;left:0;width:6px;margin-left:-3px;background:var(--red)}
 #box{position:fixed;inset:auto 0 0;z-index:3;background:#0e1a2ef5;padding:18px max(18px,calc(50vw - 340px)) calc(var(--sb) + 4px);max-height:74%;overflow:auto}
@@ -104,6 +110,10 @@ h1 i{display:inline-block;font-style:normal;color:#22304f;opacity:0;transform:tr
 #hoja fieldset button{margin:0;padding:8px 4px;font-size:16px;background:#e0c48d;color:#2a1a14}#hoja fieldset button[aria-pressed=true]{background:#27395c;color:#fff6e0}
 #hoja .pagina{font-size:21px;line-height:1.45;min-height:8.7em;margin:0;text-align:left;text-wrap:pretty}#hoja .firma{font-weight:800;color:#8e2b1c;margin:0 0 10px}#hoja .cuenta{font-size:15px;margin:8px 0 0}#hoja .pasar{display:grid;grid-template-columns:1fr 1fr;gap:8px}#hoja button:disabled{opacity:.4;cursor:default}
 #hoja button:focus-visible{outline-color:#27395c}
+/* La bolsa */
+.ranuras{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#hoja .ranura{position:relative;margin:0;min-height:0;aspect-ratio:1;padding:9%;border-radius:10px;background:#caa46a;box-shadow:inset 0 3px 6px #5a35187a,0 1px 0 #fff8}
+#hoja button.ranura[aria-pressed=true]{background:#f7dfa6;box-shadow:inset 0 0 0 3px #c4411b,0 1px 0 #fff8}.ranura svg{display:block;width:100%;height:100%}.ranura b{position:absolute;right:3px;bottom:3px;min-width:22px;padding:2px 5px;border-radius:9px;background:#27395c;color:#fff6e0;font:800 14px/1.15 Alegreya,sans-serif;text-align:center}
+#hoja .ficha .firma{margin:14px 0 2px;font-size:21px}#hoja .ficha p{margin:0;min-height:0}#hoja .ficha p+p{min-height:2.7em}
 /* ---------- Teléfono acostado */
 @media(orientation:landscape) and (max-height:560px){
 #o1{--h:150px}#o2{--h:60px}#o3{--h:28px}
@@ -112,23 +122,25 @@ h1 i{display:inline-block;font-style:normal;color:#22304f;opacity:0;transform:tr
 .up{position:absolute;right:calc(var(--sr) + 24px);top:calc(var(--st) + 14px);max-width:270px}#ver{text-align:right;padding-right:calc(var(--sr) + 8px)}
 #rollo{width:min(100%,640px)}#hoja{padding:28px 24px 26px;max-height:calc(100vh - 44px)}#hoja h2{font-size:34px;margin-bottom:6px}#hoja .dos{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}#chk{align-self:end}
 #box{padding-top:12px;max-height:64%}#who{font-size:25px;margin:0 0 2px}#say{font-size:18px;min-height:26px;margin-bottom:10px}#opts{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
-#toast{bottom:calc(var(--sb) + 4px);max-width:min(440px,calc(100vw - 340px))}#fish{bottom:calc(var(--sb) + 6px)}
-#hoja .pagina{min-height:5.8em;font-size:18px}.cinco #goal{margin-top:30px}#bars{grid-template-columns:1fr 1fr;width:min(48vw,350px)}#goal{top:calc(var(--st) + 66px)}
-#inv{display:flex;top:var(--st);right:calc(var(--sr) + 68px)}#inv button,#wood,#oro{min-height:48px;font-size:15px;padding:6px 9px}}
+#toast{bottom:calc(var(--sb) + 4px);max-width:min(440px,calc(100vw - 340px))}#fish{bottom:calc(var(--sb) + 6px);max-width:min(380px,calc(100vw - 350px))}
+#hoja .pagina{min-height:5.8em;font-size:18px}#goal{width:min(44vw,320px)}#bars{grid-template-columns:1fr 1fr;width:min(48vw,350px)}
+#bolsa,#eat,#drink{top:var(--st)}#bolsa{right:calc(var(--sr) + 78px)}#eat{right:calc(var(--sr) + 144px)}#drink{right:calc(var(--sr) + 210px)}#pause{height:56px;padding:17px 16px}
+#editor{top:calc(var(--st) + 74px)}#hoja .bolsa{gap:0 22px}#hoja .ficha .firma{margin-top:0}}
 @media(prefers-reduced-motion:reduce){#niebla i{animation:none}.low{animation:none;background:#8e2b1c}#fade{transition:none}.ola,.tabla,#hoja,.palo,h1 i,.up,#ver,#perg,h1{transition:none!important}.ola i,.ola b,.tabla>div,.luz h1 i{animation:none}}
 </style></head><body>
 <canvas id="cv" aria-label="El mar y las islas, en maqueta"></canvas>
 <div id="niebla" hidden aria-hidden="true"><i></i><i></i></div>
 <div id="hud" hidden>
 <div id="bars"><div class="bar" id="bv"><span>Vida</span><div><i></i></div></div><div class="bar" id="bc"><span>Comida</span><div><i></i></div></div><div class="bar" id="ba"><span>Agua</span><div><i></i></div></div><div class="bar" id="bb"><span>Barco</span><div><i></i></div></div><div class="bar" id="bf" hidden><span>Calor</span><div><i></i></div></div></div>
-<button id="pause" aria-label="Pausa"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg></button>
-<div id="inv"><button id="eat">Comer · <span id="nc">0</span></button><button id="drink">Beber · <span id="na">0</span></button><div id="wood">Madera · <span id="nm">0</span></div><div id="oro" hidden>Monedas · <span id="no">0</span></div></div>
+<button id="pause" aria-label="Pausa"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 2h6v20H4zM14 2h6v20h-6z"/></svg></button>
+<button id="bolsa" aria-label="Bolsa"></button><button id="eat" aria-label="Comer"><b id="nc">0</b></button><button id="drink" aria-label="Beber"><b id="na">0</b></button>
 <div id="goal"><svg id="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 19-8-5-8 5z" fill="currentColor"/></svg><span id="gt"></span></div>
 <div id="eye" role="status" hidden>¡Te están viendo!<div><i></i></div></div>
 <div id="fish" hidden>Toca «Tirar» cuando la marca pase por lo amarillo<div><b id="fz"></b><b id="fm"></b></div></div>
 <div id="toast" role="status" hidden></div>
-<div id="stick" hidden><i></i></div>
-<button id="act" hidden></button></div>
+<div id="stick"><i></i></div>
+<button id="act" disabled></button>
+<div id="editor" hidden><p>Arrastra cada pieza a donde quieras. Toca una para cambiar su tamaño.</p><button id="menos">Más chica</button><button id="mas">Más grande</button><button id="igual">Como venía</button><button id="listo">Listo</button></div></div>
 <div id="box" role="dialog" aria-label="Conversación" hidden><p id="who"></p><p id="say" aria-live="polite"></p><div id="opts"></div></div>
 <div id="fade" role="status"><h2 id="ft"></h2><p id="fp"></p></div>
 <div class="ola" id="o1"><b></b><i></i></div>
@@ -138,5 +150,5 @@ h1 i{display:inline-block;font-style:normal;color:#22304f;opacity:0;transform:tr
 <div class="ola" id="o2"><b></b><i></i></div><div class="ola" id="o3"><b></b><i></i></div>
 <p id="ver"></p>
 <div id="perg" role="dialog" aria-modal="true" aria-label="Pergamino"><div id="rollo"><div class="palo"></div><div class="palo"></div><div id="hoja"></div></div></div>
-<script src="three.min.js"></script><script src="version.js"></script><script src="piezas.js"></script><script src="mundo.js"></script><script src="graficos.js"></script><script src="sonidos.js"></script><script src="juego.js"></script><script src="actos.js"></script><script src="relevo.js"></script><script src="actos456.js"></script><script src="actos78.js"></script><script src="menu.js"></script>
+<script src="three.min.js"></script><script src="version.js"></script><script src="piezas.js"></script><script src="mundo.js"></script><script src="graficos.js"></script><script src="sonidos.js"></script><script src="juego.js"></script><script src="actos.js"></script><script src="relevo.js"></script><script src="actos456.js"></script><script src="actos78.js"></script><script src="bolsa.js"></script><script src="menu.js"></script>
 </body></html>

@@ -72,7 +72,10 @@ function orilla(x,z){let d=caja(x,z);for(const [a,b,r] of TIERRA)d=min(d,hypot(x
 const gradiente=(f,x,z)=>{const e=.05,a=f(x+e,z)-f(x-e,z),b=f(x,z+e)-f(x,z-e),l=hypot(a,b)||1;return[a/l,b/l]}
 const agua=(x,z)=>{let d=min(orilla(x,z),max(PX-x,x-19.4,abs(z-4)-.95));for(const [a,b,r] of ROCAS)d=min(d,hypot(x-a,z-b)-r*.8);for(const [a,b] of CHOCAN)d=min(d,hypot(x-a,z-b)-1.7);if(z<-118)for(const h of HIELOS)if(!h.roto)d=min(d,hypot(x-h.x,z-h.z)-h.r);return d}
 // Un barco no es un punto: se revisan la proa, el centro y la popa, y si algo toca tierra, se aparta y gira
-function chocar(b,L,w){let hit=0;const s=sin(b.a),c=cos(b.a);for(const k of[.4,0,-.4]){const x=b.x+c*L*k,z=b.z-s*L*k,m=k?w*.8:w,d=agua(x,z);if(d<m){const [gx,gz]=gradiente(agua,x,z),f=m-d;b.x+=gx*f;b.z+=gz*f;if(k)b.a+=clamp((gx*-s+gz*-c)*f/(L*k)*.9,-.12,.12);hit=max(hit,f)}}return hit}
+// Con «antes» (dónde estaba), si queda apretado entre dos cosas se queda quieto ahí en vez de temblar de una a otra
+const aprieto=(b,L,w)=>max(0,...[.4,0,-.4].map(k=>(k?w*.8:w)-agua(b.x+cos(b.a)*L*k,b.z-sin(b.a)*L*k)))
+function chocar(b,L,w,antes){const h=apartar(b,L,w);if(h&&antes){for(let i=0;i<8&&apartar(b,L,w)>.002;i++);const p=aprieto(b,L,w);if(p>.02&&aprieto(antes,L,w)<=p+.01)Object.assign(b,antes)}return h}
+function apartar(b,L,w){let hit=0;const s=sin(b.a),c=cos(b.a);for(const k of[.4,0,-.4]){const x=b.x+c*L*k,z=b.z-s*L*k,m=k?w*.8:w,d=agua(x,z);if(d<m){const [gx,gz]=gradiente(agua,x,z),f=m-d;b.x+=gx*f;b.z+=gz*f;if(k)b.a+=clamp((gx*-s+gz*-c)*f/(L*k)*.9,-.12,.12);hit=max(hit,f)}}return hit}
 
 // ---------- Escena y luz
 // Desde Alto el suavizado lo hace graficos.js; pedirlo también aquí sería pagarlo dos veces
