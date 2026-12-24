@@ -1,0 +1,6 @@
+// Prueba el ajuste automático de resolución con teléfonos simulados. Uso: node herramientas/prueba-ritmo.js
+const {chromium}=require('playwright'),path=require('path'),assert=require('assert')
+;(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']}),p=await (await b.newContext({viewport:{width:200,height:300},deviceScaleFactor:3})).newPage(),err=[];p.on('pageerror',e=>err.push(e.message));p.on('console',m=>/shader error|INVALID/.test(m.text())&&err.push(m.text().slice(0,300)));await p.addInitScript(()=>{window.requestAnimationFrame=()=>0});await p.goto('file://'+path.resolve(__dirname,'../juego/index.html'))
+  const r=await p.evaluate(()=>{const o={},va=(auto,f,n=1500)=>{AJ.auto=auto;AJ.calidad=2;ponerCalidad(2);let cambios=0,r=ratio;for(let i=0;i<n;i++){medir(f(ratio));if(ratio!==r){r=ratio;cambios++}}return[+ratio.toFixed(2),cal,cambios]}
+    o.rapido=va(0,()=>.0167);o.pesado=va(0,x=>max(.0167,.024*(x/1.75)**2));o.fijo30=va(0,()=>.0333);o.muyLento=va(1,x=>.06*(x/1.75)**2*[.2,.4,1,2][cal],4000);return o})
+  assert.deepEqual(r.rapido,[1.75,2,0]);assert(r.pesado[0]<1.75&&r.pesado[0]>=1.22&&r.pesado[1]===2);assert.deepEqual(r.fijo30,[1.75,2,2]);assert(r.muyLento[1]<2);assert.deepEqual(err,[]);console.log(r,'Todo bien');await b.close()})().catch(e=>{console.error('FALLO',e.message);process.exit(1)})

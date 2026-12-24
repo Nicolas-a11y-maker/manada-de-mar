@@ -26,7 +26,7 @@ Juego de supervivencia y piratas, en maqueta isométrica. Te culpan de matar al 
 ## Sacar una versión
 
 1. Sube `code` y `name` en `juego/version.js`.
-2. `node herramientas/prueba.js`, y `ACTO=2 FIN=1 node herramientas/prueba.js` para los actos 2 y 3 (`FIN` de 1 a 3). `ACTO=4` prueba los actos 4 a 6 (`JEFE=nilo` con la capucha heredada) y `ACTO=4 RELEVO=1` prueba caer, rescatar y despedirse. `ACTO=7` prueba los actos 7 y 8 (`MALO=1` pierde a propósito en cada parte). `node herramientas/prueba-sonido.js` prueba el sonido
+2. `node herramientas/prueba.js`, y `ACTO=2 FIN=1 node herramientas/prueba.js` para los actos 2 y 3 (`FIN` de 1 a 3). `ACTO=4` prueba los actos 4 a 6 (`JEFE=nilo` con la capucha heredada) y `ACTO=4 RELEVO=1` prueba caer, rescatar y despedirse. `ACTO=7` prueba los actos 7 y 8 (`MALO=1` pierde a propósito en cada parte). `node herramientas/prueba-sonido.js` prueba el sonido y `node herramientas/prueba-ritmo.js` el ajuste automático de resolución
 3. `bash herramientas/publicar.sh "Qué hay de nuevo"` y sube los cambios a `main`.
 
 El APK necesita `aapt apksigner zipalign android-sdk-platform-23 dalvik-exchange` y la llave en `android/clave/` (`manada.keystore` y `clave.txt`). La llave no está aquí a propósito. Sin ella se pueden seguir sacando actualizaciones del juego; solo hace falta para cambiar la app misma.
@@ -36,5 +36,6 @@ El APK necesita `aapt apksigner zipalign android-sdk-platform-23 dalvik-exchange
 - 0.1 · Acto 1, La huida.
 - 0.3 · Acto 2, Buscar, y acto 3, La verdad: cuatro lugares nuevos, comercio, goleta, batalla y tres finales.
 - 0.5 · Actos 4, 5 y 6, capucha heredada, rescate, diario y 4 niveles de gráficos. Los barcos ya no atraviesan islas.
+- 0.7 · El juego va más fluido con la misma imagen.
 - 0.6 · Actos 7 y 8, y el final de la historia. Sonido nuevo para todo, música que cambia según el lugar y tres dificultades.
 - 0.4 · Menú de entrada animado, ajustes, pausa nueva, y se juega en vertical o en horizontal.

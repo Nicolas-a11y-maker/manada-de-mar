@@ -281,17 +281,23 @@ function apuntar(as,lado=0){
   Object.assign(cam,{left:(-1-lado)*zoom*as,right:(1-lado)*zoom*as,top:zoom-panel,bottom:-zoom-panel});cam.updateProjectionMatrix();const s=calm?0:tiembla*.35;cam.position.set(mira.x+60+sin(reloj*70)*s,mira.y+50,mira.z+60+sin(reloj*83)*s);cam.lookAt(mira.x+sin(reloj*70)*s,mira.y,mira.z+sin(reloj*83)*s)
   sol.position.set(mira.x+sx,sy,mira.z+sz);sol.target.position.set(mira.x,0,mira.z);if(nf%15===0||modo==='telon')cercanas(mira.x,mira.z);marO.position.set(round(mira.x/CEL)*CEL,-mareaV,round(mira.z/CEL)*CEL)
 }
+// Si el teléfono no llega a 60, baja un poco la resolución. Si bajarla no ayudó, el freno es otro (ahorro de batería, por ejemplo): la devuelve y no insiste en un minuto
+let quieto=0,previa=null
+function medir(raw){if(raw>=.2)return;if(++nf>0)lento+=raw;if(nf<90)return;const m=lento/nf,ant_=previa;lento=0;nf=-8;previa=null;if(quieto)quieto--
+  if(ant_&&m>ant_.m*.94&&m>.0195){ratio=ant_.r;quieto=40;return talla()}
+  if(m>.0195&&!quieto&&ratio>max(.9,MAXR()*.7)+.01){previa={m,r:ratio};ratio=max(.9,MAXR()*.7,ratio*.87);return talla()}
+  if(m>.026&&AJ.auto&&AJ.calidad>0){AJ.calidad--;grabar();ponerCalidad(AJ.calidad)}}
 function simular(dt){ // reglas del juego, sin dibujar
   mover(dt);vigilar(dt);if(modo!=='juego')return;necesidades(dt);if(modo!=='juego')return;transitar();if(modo==='juego')cazar(dt);if(modo==='juego')pasoActos(dt)
 }
 function cuadro(n){
-  requestAnimationFrame(cuadro);const raw=(n-ant)/1000,dt=min(.05,raw);ant=n;reloj+=dt;mar.uT.value=reloj
+  requestAnimationFrame(cuadro);if(n-ant<10)return // pantallas de 120 Hz: a 60 se ve igual y el teléfono no se calienta
+  const raw=(n-ant)/1000,dt=min(.05,raw);ant=n;reloj+=dt;mar.uT.value=reloj
   if(modo==='juego'){simular(dt);acc=buscar();$('act').hidden=!acc;if(acc)$('act').textContent=acc.t
     const [t,x,z]=meta(),p=pos();if($('gt').textContent!==t)$('gt').textContent=t;$('arrow').style.display=isNaN(x)?'none':'';const a=x-p.x,b=z-p.z;$('arrow').style.transform=`rotate(${atan2((a-b)*.707,-(a+b)*.707*.51)}rad)`;aro.visible=!!acc&&acc.fn!==bajar;if(acc)aro.position.set(acc.x,E.pie?SUELO+.1:.35,acc.z);aro.scale.setScalar(1+sin(reloj*5)*.1);if((tg+=dt)>.25){tg=0;hud()}if(floor(reloj/6)!==floor((reloj-dt)/6))guardar()}
   else{aro.visible=false;if(modo==='pesca'){pez.t+=dt;const u=(pez.t*pez.v)%2;pez.m=(u<1?u:2-u)*100;$('fm').style.left=pez.m+'%'}if(modo==='habla')vigilar(dt)}
   if(modo==='menu')escenaMenu(min(.15,raw));else{colocar(dt);cielo();ambiente(dt);camara(dt)}Son.cuadro(dt)
-  // Si el móvil va justo, baja la resolución antes que los fotogramas. Va antes de dibujar: cambiar el tamaño borra el lienzo.
-  if(raw<.2){lento+=raw;if(++nf===90){if(lento/nf>.026){if(ratio>max(.9,MAXR()*.72)){ratio=max(.9,ratio*.85);talla()}else if(AJ.auto&&AJ.calidad>0){AJ.calidad--;grabar();ponerCalidad(AJ.calidad)}else if(ratio>.9){ratio=max(.9,ratio*.85);talla()}}nf=lento=0}}
+  medir(raw)
   dibujar()
 }
 

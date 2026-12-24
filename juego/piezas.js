@@ -3,22 +3,28 @@
 const $=i=>document.getElementById(i),T=THREE,PI=Math.PI,{sin,cos,floor,abs,max,min,hypot,atan2,round}=Math
 const rnd=n=>{const v=sin(n*127.1+3.7)*43758.5;return v-floor(v)},clamp=(v,a,b)=>max(a,min(b,v)),wrap=(v,m)=>((v+m/2)%m+m)%m-m/2,suave=k=>{k=clamp(k,0,1);return k*k*(3-2*k)}
 // ---------- Material: veta, sombra de nubes y borde de luz. NIVEL (0 a 3) decide cuánto se calcula
-const luzU={uT:{value:0},uNu:{value:0},uCi:{value:new T.Color()},uCorte:{value:-99}},MATS=[]
-const RUIDO=`float az(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+// El azar de las texturas. Con WebGL 2 sale de un cubo de números ya hecho: un vistazo a memoria en vez de 8 cuentas por píxel
+const CUBO=!!document.createElement('canvas').getContext('webgl2')&&(()=>{const n=64,d=new Uint8Array(n*n*n),f=v=>v-floor(v);for(let i=0;i<d.length;i++){const x=f((i%n)*.3183+.1)*17,y=f((i/n%n|0)*.3183+.1)*17,z=f((i/n/n|0)*.3183+.1)*17;d[i]=f(x*y*z*(x+y+z))*256}
+  const t=new T.DataTexture3D(d,n,n,n);t.format=T.RedFormat;t.minFilter=t.magFilter=T.LinearFilter;t.wrapS=t.wrapT=t.wrapR=T.RepeatWrapping;t.needsUpdate=true;return t})()
+const RUIDO=CUBO?`precision highp sampler3D;uniform sampler3D uAz;
+float ruido(vec3 x){vec3 i=floor(x),f=x-i;return texture(uAz,(i+f*f*(3.-2.*f)+.5)/64.).r;}
+`:`float az(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float ruido(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(az(i),az(i+vec3(1,0,0)),f.x),mix(az(i+vec3(0,1,0)),az(i+vec3(1,1,0)),f.x),f.y),mix(mix(az(i+vec3(0,0,1)),az(i+vec3(1,0,1)),f.x),mix(az(i+vec3(0,1,1)),az(i+vec3(1,1,1)),f.x),f.y),f.z);}
 `
+// Las luces de farol ya valen 0 fuera de su alcance o apagadas: ahí no se calculan. La imagen es la misma
+{const k='lights_fragment_begin',a='getPointDirectLightIrradiance( pointLight, geometry, directLight );',b='RE_Direct( directLight, geometry, material, reflectedLight );',s=T.ShaderChunk[k],i=s.indexOf(a),j=s.indexOf(b,i)+b.length
+ T.ShaderChunk[k]=s.slice(0,i)+'if(pointLight.color.r>0.&&distance(pointLight.position,geometry.position)<pointLight.distance){'+s.slice(i,j)+'}'+s.slice(j)}
+const luzU={uT:{value:0},uNu:{value:0},uCi:{value:new T.Color()},uRef:{value:0},uAz:{value:CUBO}},MATS=[]
 function vivo(o){const m=new T.MeshPhongMaterial({vertexColors:true,side:T.DoubleSide,shininess:14,specular:'#15151c',...o});m.defines={NIVEL:2};MATS.push(m);m.onBeforeCompile=s=>{Object.assign(s.uniforms,luzU)
   s.vertexShader='varying vec3 vL,vM;\n'+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position;vL=position;').replace('#include <project_vertex>','vM=(modelMatrix*vec4(transformed,1.)).xyz;\n#include <project_vertex>')
-  s.fragmentShader='uniform float uT,uNu,uCorte;uniform vec3 uCi;varying vec3 vL,vM;\n'+RUIDO+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-#if NIVEL>2
-  if(vM.y<uCorte)discard;
-#endif
+  s.fragmentShader='uniform float uT,uNu,uRef;uniform vec3 uCi;varying vec3 vL,vM;\n'+RUIDO+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
 #if NIVEL>0
+  if(uRef<.5){ // en el reflejo del agua la veta no se distingue
   float ve=ruido(vL*vec3(3.1,7.,3.1));
 #if NIVEL>1
   ve=ve*.6+ruido(vL*vec3(11.,19.,11.))*.4;diffuseColor.rgb*=1.-uNu*.2*smoothstep(.5,.72,ruido(vec3(vM.x*.07+uT*.05,3.,vM.z*.07)));
 #endif
-  diffuseColor.rgb*=.87+.26*ve;
+  diffuseColor.rgb*=.87+.26*ve;}
 #endif`).replace('#include <envmap_fragment>',`
 #if NIVEL>0
   float bo=1.-clamp(normal.z,0.,1.);outgoingLight+=uCi*diffuseColor.rgb*bo*bo*bo*.55;
@@ -26,6 +32,12 @@ function vivo(o){const m=new T.MeshPhongMaterial({vertexColors:true,side:T.Doubl
 const solid=vivo(),solidH=vivo({skinning:true}),glow=new T.MeshBasicMaterial({vertexColors:true}),glowH=new T.MeshBasicMaterial({vertexColors:true,skinning:true}),vidrio=new T.MeshBasicMaterial({vertexColors:true})
 const cache={},pr=(k,f)=>cache[k]||(cache[k]=f().toNonIndexed())
 const BX=()=>pr('b',()=>new T.BoxGeometry(1,1,1)),CY=(a=1,b=1,n=10)=>pr(`c${a}_${b}_${n}`,()=>new T.CylinderGeometry(a,b,1,n)),SP=(n=12)=>pr('s'+n,()=>new T.SphereGeometry(1,n,max(6,n*.6|0))),IC=(d=0)=>pr('i'+d,()=>new T.IcosahedronGeometry(1,d))
+// Las puntas repetidas se guardan una sola vez: misma forma, menos trabajo para la tarjeta gráfica
+function compartir(q){const [P,N,C,H]=q,n=H.length,ix=new (n>65535?Uint32Array:Uint16Array)(n),m=(2<<Math.log2(n*2))-1,t=new Int32Array(m+1),f=new Float32Array(9),b=new Int32Array(f.buffer);let u=0
+  for(let i=0;i<n;i++){const j=i*3;for(let e=0;e<3;e++){f[e]=P[j+e];f[e+3]=N[j+e];f[e+6]=C[j+e]}let h=H[i];for(let e=0;e<9;e++)h=Math.imul(h^b[e],16777619)^h>>>15;h&=m
+    for(;;h=h+1&m){const v=t[h]-1,w=v*3;if(v<0){t[h]=++u;const w=(u-1)*3;for(let e=0;e<3;e++){P[w+e]=P[j+e];N[w+e]=N[j+e];C[w+e]=C[j+e]}H[u-1]=H[i];ix[i]=u-1;break}
+      if(H[v]===H[i]&&abs(P[w]-P[j])+abs(P[w+1]-P[j+1])+abs(P[w+2]-P[j+2])+abs(N[w]-N[j])+abs(N[w+1]-N[j+1])+abs(N[w+2]-N[j+2])+abs(C[w]-C[j])+abs(C[w+1]-C[j+1])+abs(C[w+2]-C[j+2])<1e-5){ix[i]=v;break}}}
+  for(const A of[P,N,C])A.length=u*3;H.length=u;return new T.BufferAttribute(ix,1)}
 // Junta piezas en una malla. Lo que brilla y las ventanas van aparte. Con huesos, la malla se puede doblar.
 class Build{
   constructor(base=0){this.q=[0,1,2].map(()=>[[],[],[],[]]);this.o=new T.Object3D();this.x=this.y=this.z=this.r=0;this.s=1;this.h=0;this.base=base;this.liso=0}
@@ -39,7 +51,7 @@ class Build{
   box(c,x,y,z,w,h,d,ry=0,rz=0,lit){return this.add(BX(),c,x,y+h/2,z,w,h,d,0,ry,rz,lit)}
   lit(c,x,y,z,w,h=w,d=w){return this.add(BX(),c,x,y,z,w,h,d,0,0,0,1)}
   done(p,H,k=1){const G=new T.Group();let sk=null;if(H){const hs=H.map(()=>new T.Bone());H.forEach(([pa,x,y,z],i)=>{const q=pa<0?[0,0,0,0]:H[pa];hs[i].position.set((x-q[1])*k,(y-q[2])*k,(z-q[3])*k);hs[i].y0=hs[i].position.y;if(pa>=0)hs[pa].add(hs[i])});G.add(hs[0]);G.updateMatrixWorld(true);sk=new T.Skeleton(hs);G.h=hs}
-    this.q.forEach((q,i)=>{if(!q[0].length)return;const g=new T.BufferGeometry();['position','normal','color'].forEach((n,j)=>g.setAttribute(n,new T.Float32BufferAttribute(q[j],3)));let o
+    this.q.forEach((q,i)=>{if(!q[0].length)return;const g=new T.BufferGeometry();g.setIndex(compartir(q));['position','normal','color'].forEach((n,j)=>g.setAttribute(n,new T.Float32BufferAttribute(q[j],3)));let o
       if(H){const n=q[3].length,ix=new Uint16Array(n*4),w=new Float32Array(n*4);for(let j=0;j<n;j++){ix[j*4]=q[3][j];w[j*4]=1}g.setAttribute('skinIndex',new T.BufferAttribute(ix,4));g.setAttribute('skinWeight',new T.BufferAttribute(w,4));o=new T.SkinnedMesh(g,i?glowH:solidH);o.bind(sk,new T.Matrix4());o.frustumCulled=false}else o=new T.Mesh(g,[solid,glow,vidrio][i])
       o.castShadow=o.receiveShadow=!i;G.add(o)});p?.add(G);return G}
 }

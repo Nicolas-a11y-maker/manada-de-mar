@@ -1,7 +1,7 @@
 {
-  "code": 5,
-  "name": "0.6",
+  "code": 6,
+  "name": "0.7",
   "appMinima": 1,
-  "sha256": "7dfe8b968d31fe42587ee485e077861d11231e8ca28a11d5e5f55d33dd011547",
-  "notas": "Actos 7 y 8, con el final de la historia. Sonido nuevo para todo: pasos, remos, voces, mar y animales. Música que cambia según el lugar. Y puedes elegir la dificultad en Ajustes."
+  "sha256": "27b7da104b14d445b804fca31c4a8265721fc99b74a5ed4660586a5095cb3772",
+  "notas": "El juego va más fluido con la misma imagen: se calcula solo lo que se ve. Y si tu teléfono va justo, ajusta la resolución él mismo."
 }

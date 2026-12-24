@@ -75,15 +75,18 @@ const agua=(x,z)=>{let d=min(orilla(x,z),max(PX-x,x-19.4,abs(z-4)-.95));for(cons
 function chocar(b,L,w){let hit=0;const s=sin(b.a),c=cos(b.a);for(const k of[.4,0,-.4]){const x=b.x+c*L*k,z=b.z-s*L*k,m=k?w*.8:w,d=agua(x,z);if(d<m){const [gx,gz]=gradiente(agua,x,z),f=m-d;b.x+=gx*f;b.z+=gz*f;if(k)b.a+=clamp((gx*-s+gz*-c)*f/(L*k)*.9,-.12,.12);hit=max(hit,f)}}return hit}
 
 // ---------- Escena y luz
-const ren=new T.WebGLRenderer({canvas:$('cv'),antialias:true}),scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,500)
-ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;scene.background=new T.Color()
+// Desde Alto el suavizado lo hace graficos.js; pedirlo también aquí sería pagarlo dos veces
+// shortcut: se decide al abrir; si se baja a Medio o Bajo, los bordes quedan suaves otra vez al volver a abrir el juego
+let suavizado=true;try{suavizado=(JSON.parse(localStorage.getItem('manada-ajustes'))?.calidad??2)<2}catch{}
+const ren=new T.WebGLRenderer({canvas:$('cv'),antialias:suavizado,stencil:false,powerPreference:'high-performance'}),scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,500)
+ren.shadowMap.enabled=true;ren.shadowMap.autoUpdate=false;ren.shadowMap.type=T.PCFSoftShadowMap;scene.background=new T.Color()
 const hemi=new T.HemisphereLight(),sol=new T.DirectionalLight('#fff',1);sol.castShadow=true;sol.shadow.mapSize.set(1024,1024);Object.assign(sol.shadow.camera,{left:-20,right:20,top:20,bottom:-20,near:1,far:110});sol.shadow.bias=-.0006;sol.shadow.normalBias=.04;sol.shadow.radius=1.6;scene.add(hemi,sol,sol.target)
 const luces=[0,1,2,3,4,5,6,7].map(()=>{const l=new T.PointLight('#ffb347',0,9,1.5);scene.add(l);return l}),FAROLES=[],FUEGOS=[]
 const HORAS=[ // hora, mar hondo, orilla, cielo, rebote, fuerza, sol, fuerza
 [0,'#1a3f7c','#2b7a9c','#8aa4ee','#262b58',.5,'#a9c4ff',.62],[.2,'#1a3f7c','#2b7a9c','#8aa4ee','#262b58',.5,'#a9c4ff',.62],[.28,'#5f7fa0','#e3b3a0','#ffd3c0','#84587c',.52,'#ffb184',.85],[.38,'#1b8fa3','#5fd6c4','#eaf3ff','#a98a86',.52,'#fff0cd',.86],[.68,'#1b8fa3','#5fd6c4','#eaf3ff','#a98a86',.52,'#ffeec6',.86],[.78,'#5c5f92','#ee9f80','#ffc4ae','#74477a',.52,'#ff9f66',.88],[.86,'#1a3f7c','#2b7a9c','#8aa4ee','#262b58',.5,'#a9c4ff',.62],[1,'#1a3f7c','#2b7a9c','#8aa4ee','#262b58',.5,'#a9c4ff',.62]].map(h=>h.map(v=>typeof v==='string'?new T.Color(v):v))
 const noche=h=>h<.2||h>.86?1:h<.3?(.3-h)*10:h>.76?(h-.76)*10:0
 // ---------- Mar: una malla que sigue a la cámara; las olas se calculan igual aquí y en la tarjeta gráfica
-const NLZ=10,mar={uT:luzU.uT,uA:{value:.1},uH:{value:new T.Color()},uO:{value:new T.Color()},uC:{value:TIERRA.slice(0,14).map(c=>new T.Vector3(...c))},uLz:{value:Array.from({length:NLZ},()=>new T.Vector4(0,-9,0,0))},uOl:{value:new T.Vector3(0,0,.026)},uFr:{value:0},uRe:{value:null},uRM:{value:new T.Matrix4()}}
+const NLZ=10,mar={uT:luzU.uT,uA:{value:.1},uH:{value:new T.Color()},uO:{value:new T.Color()},uC:{value:TIERRA.slice(0,14).map(c=>new T.Vector3(...c))},uLz:{value:Array.from({length:NLZ},()=>new T.Vector4(0,-9,0,0))},uOl:{value:new T.Vector3(0,0,.026)},uAz:luzU.uAz,uFr:{value:0},uRe:{value:null},uRM:{value:new T.Matrix4()}}
 // La tarjeta gráfica solo mira las 14 tierras más cercanas a la cámara
 const cercanas=(x,z)=>TIERRA.map(c=>[hypot(c[0]-x,c[1]-z)-c[2],c]).sort((a,b)=>a[0]-b[0]).slice(0,14).forEach(([,c],i)=>mar.uC.value[i].set(...c))
 let mareaV=0 // cuánto bajó el mar
@@ -119,10 +122,10 @@ g+=vec2(.92,.4)*cos(dot(p,vec2(2.3,1.))+uT*1.9)*.075+vec2(-.5,.86)*cos(dot(p,vec
 #if NIVEL>2
   vec4 pr=uRM*vec4(vW.x,0.,vW.y,1.);vec4 rf=texture2D(uRe,pr.xy+nW.xz*.022);outgoingLight=mix(outgoingLight,rf.rgb,rf.a*.42);
 #endif
-  float lu=0.;for(int i=0;i<LUCES;i++){vec3 v=uLz[i].xyz-po;float t=dot(v,re),k=dot(v,v)-t*t,s=.2+.07*t;lu+=uLz[i].w*step(0.,t)*exp(-k/(s*s));}
+  float lu=0.;for(int i=0;i<LUCES;i++){if(uLz[i].w<=0.)continue;vec3 v=uLz[i].xyz-po;float t=dot(v,re),k=dot(v,v)-t*t,s=.2+.07*t;lu+=uLz[i].w*step(0.,t)*exp(-k/(s*s));}
   outgoingLight+=vec3(1.,.63,.25)*min(lu,1.)*.5;
 #endif`).replace('void main() {','#if NIVEL>1\n#define LUCES 10\n#else\n#define LUCES 5\n#endif\nvoid main() {')}
-{const g=new T.PlaneGeometry(CEL*NC,CEL*NC,NC,NC);g.rotateX(-PI/2);var marO=new T.Mesh(g,marM);marO.receiveShadow=true;marO.frustumCulled=false;scene.add(marO)}
+{const g=new T.PlaneGeometry(CEL*NC,CEL*NC,NC,NC);g.rotateX(-PI/2);var marO=new T.Mesh(g,marM);marO.receiveShadow=true;marO.frustumCulled=false;marO.renderOrder=.5;scene.add(marO)}
 
 // ---------- Construcción
 const CASAS=['#d9a066','#c76b52','#e8c48a','#a45a63','#7f8fb8','#e88d67','#6fb3a8'],TEJAS=['#5c3a66','#8f3b3b','#b5432e'],solidos=[]
