@@ -1,7 +1,7 @@
 {
-  "code": 9,
-  "name": "1.0",
+  "code": 10,
+  "name": "1.1",
   "appMinima": 1,
-  "sha256": "67af356a22453b97c3c020d403d27461e92eb55a794ac3f897b19bdff5546990",
-  "notas": "Todo se ve menos geométrico: personajes modelados, casas con tejas, palmeras con hojas y luz del faro suave."
+  "sha256": "5e2916bfc8e30dfabc4bacfcc985a40720187cd5ce1b0d780ddc494df521e79b",
+  "notas": "Una voz cuenta la historia, hay escenas de cine en todo el juego, tus decisiones cambian lo que pasa y hay 7 finales. También un toque más natural en todas las figuras."
 }

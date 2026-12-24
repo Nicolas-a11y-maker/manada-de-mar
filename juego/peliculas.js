@@ -1,0 +1,142 @@
+'use strict'
+// Las escenas de todo el juego. Pasan en el mundo de tu partida, con quien va contigo, y una voz las cuenta.
+// en: alrededor de qué gira la cámara ('barco', 'loba', 'yo', un nombre de gente o [x,z,ángulo]). o: [grados,distancia,altura] al empezar y al terminar; 0° es de frente.
+// m: [altura,adelante,al lado] de lo que se mira. va: el barco navega y llega justo a donde está. tras(t,dt,c): retoques después de dibujar a todos
+const sitio=q=>Array.isArray(q)?{x:q[0],z:q[1],a:(q[2]||0)*PI/180}:q==='barco'?{x:E.bx,z:E.bz,a:E.bh+PI/2}:q==='loba'?{x:caza.x,z:caza.z,a:caza.a+PI/2}:q==='yo'?{x:E.x,z:E.z,a:cara}:{x:gente[q].position.x,z:gente[q].position.z,a:gente[q].rotation.y}
+// Cuánto puede retroceder un barco en línea recta sin tocar tierra
+function recta(x,z,a,l){let d=0;while(d<l&&agua(x-cos(a)*(d+3),z+sin(a)*(d+3))>1.4)d+=.5;return d}
+function enVivo(c,p,t,s,real){
+  E={...real,...p.con,hora:p.hora??real.hora};vel=0;remando=0
+  if(p.va){p.vb??=recta(E.bx,E.bz,E.bh,p.va*p.d)/p.d;const k=(t-p.d)*p.vb;E.bx+=cos(E.bh)*k;E.bz-=sin(E.bh)*k;vel=p.vb;remando=1;if(vel>1&&floor(t*9)!==floor((t-.05)*9))surco(E.bx,E.bz,E.bh)}
+  p.pasa2?.(t,c);const q=sitio(p.en||'barco'),[a0,r0,h0,a1=a0,r1=r0,h1=h0]=p.o,k=calm?1:s,a=q.a+(a0+(a1-a0)*k)*PI/180,r=r0+(r1-r0)*k,[y,f=0,l=0]=p.m||[1.2]
+  ojoC.set(q.x+sin(a)*r,h0+(h1-h0)*k,q.z+cos(a)*r);veC.set(q.x+sin(q.a)*f+cos(q.a)*l,y,q.z+cos(q.a)*f-sin(q.a)*l)
+  // Si tu barco se mete entre la cámara y lo que se cuenta, se quita
+  const X=veC.x-ojoC.x,Z=veC.z-ojoC.z,u=clamp(((E.bx-ojoC.x)*X+(E.bz-ojoC.z)*Z)/(X*X+Z*Z),0,.8);barca.visible=(p.en||'barco')==='barco'||hypot(ojoC.x+X*u-E.bx,ojoC.z+Z*u-E.bz)>LARGO()*.75}
+// Pone a la gente en su sitio para un plano: [quién,x,z,ángulo,pose]
+const junta=(...l)=>(t,dt)=>l.forEach(([k,x,z,a,pose=''])=>{const g=gente[k];pon3(g,x,z,a*PI/180);andar(g,0,dt,pose)})
+const lobaEn=(x,z,a,v=0)=>(t,c)=>{const k=v*(t-c.p.d/2);caza.a=a*PI/180;caza.x=x+cos(caza.a)*k;caza.z=z-sin(caza.a)*k}
+const verLoba=(t,dt,c)=>{c.p.pasa2?.(t,c);caza.o.visible=true;capitan.visible=true;flota(caza.o,caza.x,caza.z,caza.a,.5)}
+
+const PUERTO_C=[8,2],REF=[226,149],BAH=[158,44],FARO=[84,52]
+const CINTAS={
+ // ---------- Acto 1
+ amanecer:['maravilla',{d:6,va:1.5,o:[150,6.5,1.5,115,6,1.9],m:[1],dicen:['Remé toda la noche. No quedaba nada de comer, y la boca me sabía a sal.']},{d:5,en:[50.2,12.4],o:[-78,14,1.2,-68,9.5,1.6],m:[2],dicen:['Al amanecer, a lo lejos, vi una palmera.']}],
+ vela:['maravilla',{d:6,o:[60,7,1.4,105,6.4,2.2],m:[1.9],dicen:['Berta cosió, Nilo sujetó y yo clavé. Tres días con las manos rotas.']},{d:5,o:[20,8.5,1,5,7.5,1.3],m:[2.4],dicen:['Ya no era una barca robada. Era nuestra.']}],
+ faro:['epico',{d:6,hora:.88,faro:1,foco:20,en:[83.4,50.4],o:[25,13,1.4,5,12,1.9],m:[4.6],dicen:['Después de diez años, el faro volvió a arder.']},{d:6,hora:.88,faro:1,en:'loba',o:[35,13,1.2,20,10,1.5],m:[2.6],pasa2:lobaEn(66,38,-50,1.6),tras:verLoba,dicen:['Lo vio todo el mundo. También ellos.']}],
+ bruma:['misterio',{d:6,o:[140,7,1.7,120,6,1.6],m:[1.1],dicen:['La niebla nos tragó. Nadie remó. Nadie respiró.']},{d:6,en:'loba',o:[70,11,1.1,40,10,1.3],m:[2.4],pasa2:lobaEn(112,96,20,1.8),tras:verLoba,dicen:['La Loba pasó de largo, tan cerca que se oían sus cuerdas.']}],
+ // ---------- Actos 2 y 3
+ tortuga:['puerto',{d:7,en:BAH,hora:.4,o:[14,27,4.5,24,18,2.6],m:[1.6],dicen:['Al este está Bahía Tortuga. Allí se compra y se vende de todo, hasta los nombres.']}],
+ goleta:['maravilla',{d:6,o:[75,10,1.3,120,9.5,2.6],m:[2.6],dicen:['Fermín trabajó tres noches. Nilo pintó la vela.']},{d:4.5,o:[12,11,1.1,4,10,1.4],m:[2.9],dicen:['Ahora sí parecíamos piratas.']}],
+ loba:['misterio',{d:6.5,o:[150,8,2,110,7,1.8],m:[1.3],dicen:['El viento se detuvo. Pusimos los cuatro pedazos sobre la mesa. El dibujo era un lobo.']},{d:6,en:'loba',o:[24,13,1,12,10.5,1.3],m:[3],tras:verLoba,dicen:['Entonces, algo tapó la luna.']}],
+ tormenta:['peligro',{d:6,va:2.6,o:[35,9,1.2,15,8,1.6],m:[1.9],dicen:['El mapa lo decía bien claro: sigue al lobo, y no mires atrás.']}],
+ refugio:['recuerdo',{d:7,en:REF,o:[0,30,3.4,-12,21,2.4],m:[2.2],dicen:['Navegamos un día entero. En el centro de la tormenta no hay viento.']},{d:6,en:[224,151],o:[20,8,1.7,48,7,1.5],m:[1.3],dicen:['Hay casas, niños y olor a pan.']}],
+ venganza:['triste',{d:7,hora:.8,o:[150,11,2,130,9,2.4],m:[2],dicen:['La almiranta cayó, y la verdad se supo. Mi padre cruzó el puerto con cadenas, sin bajar la cabeza.']},{d:6,hora:.86,en:[17,4],o:[70,9,1.4,60,8,1.5],m:[1.3],dicen:['Mi nombre quedó limpio. Algunas noches, eso pesa más que la culpa.']}],
+ perdon:['epico',{d:7,hora:.29,va:2,o:[25,12,1.3,55,11,2.2],m:[2.2,0,-2],tras:verLoba,pasa2:(t,c)=>{caza.a=E.bh;caza.x=E.bx+sin(E.bh)*7-cos(E.bh)*3;caza.z=E.bz+cos(E.bh)*7+sin(E.bh)*3},dicen:['La Loba y nuestra goleta volvieron juntas. Nadie en el mar se atrevió a preguntar cuál de las dos mandaba.']}],
+ desaparecer:['misterio',{d:7,hora:.9,en:'loba',o:[60,14,1.4,40,11,1.8],m:[2.6],pasa2:lobaEn(206,170,20,.3),tras(t,dt,c){verLoba(t,dt,c);capitan.visible=false;for(let i=0;i<3;i++)if(Math.random()<dt*26)chispa(caza.x+Math.random()*6-3,1.5+Math.random()*2,caza.z+Math.random()*2-1,0,2+Math.random()*2,0,1.2,.24,i?'#ff8a35':'#ffd76a',-1,1)},dicen:['Encontraron un barco quemado, un sombrero y una capucha roja. Los dieron por muertos.']},{d:5,hora:.29,va:2.2,o:[165,9,2,150,11,3],m:[1.6],dicen:['Por fin, nadie nos buscaba.']}],
+ // ---------- Actos 4, 5 y 6
+ norte:['norte',{d:6.5,va:2,o:[40,10,1.4,65,9,1.9],m:[2],dicen:['Cinco días de viaje hacia el norte. El aire empezó a morder.']},{d:5.5,en:[110,-74],o:[-10,22,2.4,8,17,1.9],m:[1.5],dicen:['Quien se pierde aquí, no hace ruido.']}],
+ helado:['norte',{d:7,en:[97.4,-151,26],o:[60,17,2,35,13,2.6],m:[2.6],dicen:['El barco de mi madre llevaba diez años dentro del hielo.']},{d:6,en:[97.4,-151,26],o:[110,9,2.6,95,7.4,2.8],m:[2.2],dicen:['Estaba vacío y ordenado. Quien se va con prisa no dobla las mantas. Estaba viva.']}],
+ brasa:['fuego',{d:7,en:[36,203],hora:.5,o:[75,46,3,62,36,2.4],m:[5],foco:30,dicen:['Al suroeste, donde la tierra respira humo, había una isla que no salía en ningún mapa.']}],
+ volcan:['triste',{d:7,hora:.76,en:[36,203],foco:30,o:[70,52,2.4,58,44,3],m:[6],tras:humo,dicen:['El volcán se quedó con la isla.']},{d:5.5,hora:.76,va:1.8,o:[150,8,2,130,7,1.8],m:[1.4],dicen:['Pero no con nadie. Contamos tres veces. Estábamos todos.']}],
+ volcanPio:['triste',{d:7,hora:.76,en:[36,203],foco:30,o:[70,52,2.4,58,44,3],m:[6],tras:humo,dicen:['El volcán se quedó con la isla.']},{d:6,hora:.76,va:1.8,o:[150,8,2,130,7,1.8],m:[1.4],dicen:['Y con el viejo Pío. Contamos tres veces, y las tres veces faltó uno.']}],
+ campana:['epico',{d:6.5,hora:.24,en:[10,9.6],o:[40,11,1.3,20,9,1.5],m:[3.6],pasa2:toque,dicen:['La campana sonó una vez, y se abrió una ventana. Sonó otra, y se abrieron todas.']},{d:6,hora:.24,en:'barco',o:[20,12,1.4,0,11,2],m:[2.2],dicen:['La misma campana que sonó la noche en que huí.']}],
+ victoria:['epico',{d:6,hora:.33,en:[24,10],o:[70,18,3,50,15,2.2],m:[1.8],dicen:['El barco dorado bajó la bandera. Nadie disparó más.']},{d:5,hora:.33,en:PUERTO_C,o:[60,9,1.6,35,8,1.6],m:[1.2],dicen:['En el muelle, la gente ya no corría.']}],
+ justicia:['puerto',{d:8,en:PUERTO_C,o:[35,8,1.6,65,7.5,2],m:[1.2],dicen:['El puerto entero habló, uno por uno. Tardaron tres días. Nadie se fue a dormir antes de que terminara el último.']}],
+ destierro:['misterio',{d:8,en:[27,9],o:[120,9,1.2,140,13,2],m:[.9],con:{bx:29,bz:9,bh:0,nivel:0},tras(t,dt,c){flota4[3].o.visible=false},dicen:['Valdés se alejó remando, sin mirar atrás. Le dimos agua para tres días y una brújula. Fue más de lo que él había dado.']}],
+ mesa:['puerto',{d:8,en:PUERTO_C,o:[-20,7,1.4,25,7,1.7],m:[1.2],dicen:['Valdés sirvió la sopa. La primera noche se le cayeron cuatro platos. Al año, preguntaba si alguien quería más.']}],
+ // ---------- Actos 7 y 8
+ callada:['niebla',{d:7,va:1.6,o:[130,8,1.5,105,7,1.7],m:[1.5],dicen:['Tres botes salieron a pescar al sureste, y ninguno volvió. Desde el faro solo se veía niebla.']}],
+ nombres:['recuerdo',{d:8,en:[212,227],hora:.7,o:[30,9,1.5,60,8,1.7],m:[1.1],dicen:['Leímos los nombres en la playa, primero en voz baja. Con cada nombre, alguien levantaba la mano.']},{d:5,en:[217,225],hora:.4,o:[20,24,2.4,5,30,4],m:[1.6],dicen:['Al llegar al último, se veía el horizonte.']}],
+ tinta:['recuerdo',{d:7,en:'nerea',hora:.93,o:[22,3,1.5,8,2.7,1.4],m:[1.05],dicen:['Nerea escribió toda la noche. No tachó nada.']},{d:5,en:[217,225],hora:.3,o:[20,24,2.4,5,30,4],m:[1.6],dicen:['Cuando dejó la pluma, por la ventana entraba el sol.']}],
+ ceniza:['triste',{d:7,en:[212,227],hora:.93,o:[30,8,1.4,45,7,1.5],m:[.9],tras(t,dt){for(let i=0;i<3;i++)if(Math.random()<dt*30)chispa(212+Math.random()-.5,.8,227+Math.random()-.5,.2,1.6+Math.random()*1.4,0,1.5,.12,i?'#ff8a35':'#fff3d2',-1,1)},dicen:['Las hojas ardieron en un minuto. Eran cuarenta y ocho nombres.']},{d:6,en:'nerea',hora:.93,o:[10,3,1.4,20,2.6,1.35],m:[1.05],dicen:['Nerea no dijo nada. Nadie en esa isla me volvió a decir nada.']}],
+ marea:['misterio',{d:7,en:[214,240],hora:.45,o:[10,15,1.8,-10,12,1.4],m:[.6],dicen:['El mar se estaba yendo. Nunca pensé que eso diera más miedo que una tormenta.']}],
+ adentro:['epico',{d:8,va:2,o:[20,13,1.4,-10,12,2.4],m:[2.2],dicen:['Cuarenta barcos salieron detrás de una vela. Panaderas, guardias, niños, gallinas. Nadie preguntó de qué isla era nadie.']}],
+ adentroLobo:['epico',{d:7,en:'loba',o:[25,14,1.3,5,12,1.8],m:[3],pasa2(t){caza.a=PI*.75;const k=1.8*(t-7);caza.x=E.bx-9+cos(caza.a)*k;caza.z=E.bz-9-sin(caza.a)*k},tras:verLoba,dicen:['Mi padre puso La Loba delante de todos. No pidió permiso.']},{d:5,va:2,o:[20,13,1.4,-10,12,2.4],m:[2.2],dicen:['Los demás copiamos su rumbo.']}],
+ adentroSolos:['triste',{d:7,va:2,o:[160,12,3,140,14,4],m:[1.6],dicen:['Cada barco salió por su lado. Cuarenta velas, cuarenta rumbos. Nunca vi un mar tan lleno y tan solo.']}],
+ calma:['maravilla',{d:7,en:[24,10],hora:.31,o:[80,20,3,60,16,2.4],m:[1.6],dicen:['Contamos los barcos. Cuarenta. Los contamos otra vez, porque nadie se lo creía. Cuarenta.']}],
+ calmaLobo:['triste',{d:7,en:[24,10],hora:.31,o:[80,20,3,60,16,2.4],m:[1.6],dicen:['Contamos los barcos. Treinta y nueve. La última ola fue para La Loba.']},{d:6,en:[60,4],hora:.27,o:[-90,30,1.6,-90,26,1.4],m:[2],dicen:['Pasó por encima de ella, y por debajo de nosotros. Él sabía que iba a ser así.']}],
+ calmaSolos:['triste',{d:7,en:[24,10],hora:.31,o:[80,20,3,60,16,2.4],m:[1.6],dicen:['Salieron cuarenta barcos. Volvieron veintitrés. Nadie supo a quién seguir.']}],
+ // ---------- Los finales que llegan antes
+ celda:['triste',{d:7,hora:.28,en:[17,4],o:[75,10,1.4,60,8.5,1.5],m:[1.3],dicen:['Me entregué al amanecer. Salcedo cumplió su palabra: nadie tocó el Refugio.']},{d:7,hora:.93,faro:1,foco:22,en:[83.4,50.4],o:[25,24,1.6,15,19,1.8],m:[4.2],dicen:['Desde mi celda se ve un pedacito de mar. Todas las noches, alguien enciende el faro para mí.']},{d:7,hora:.95,en:[-9.8,-8,90],o:[8,2.7,1.5,-6,2.4,1.4],m:[1.1],con:{pie:1,x:-9.8,z:-8},tras(t){cara=.95;yo.rotation.y=.95},dicen:['Y una noche, la cerradura hizo clic. En el suelo, del otro lado, había una concha.']}],
+ collar:['misterio',{d:7,hora:.76,en:'barco',o:[50,10,1.4,30,9,1.8],m:[2],dicen:['Firmé. Valdés me dio un sueldo, una casaca azul y La Loba.']},{d:7,hora:.9,en:'loba',o:[30,13,1.2,12,11,1.5],m:[3],pasa2:lobaEn(120,60,20,1.6),tras:verLoba,dicen:['Encontrar a la Manada fue fácil. Yo sabía dónde dormían.']},{d:8,hora:.05,en:[-4,2],o:[60,6,1.2,40,5,1.4],m:[1.1],rondas:1,con:{cap:0},dicen:['Años después, alguien huyó de este puerto con una capucha roja. Y el gobernador me mandó a mí.']}],
+ trono:['triste',{d:7,en:[8.4,1.6],hora:.7,o:[20,6,1.5,0,5,1.5],m:[1.1],con:{pie:1,x:8.4,z:1.6},tras:solo,dicen:['Treinta sillas. Me senté en la del centro.']},{d:7,en:[17,4],hora:.76,o:[70,10,1.6,55,12,2.4],m:[1.2],con:{pie:1,x:17.4,z:4},tras:solo,dicen:['Primero se fue Nilo. Después, los demás. Berta me dejó la sopa servida.']},{d:8,en:[8.4,1.6],hora:.95,o:[-15,3.2,1.5,5,2.7,1.4],m:[1.15],con:{pie:1,x:8.4,z:1.6},rondas:1,tras:solo,dicen:['Anoche oí gritar en la calle: el gobernador ha muerto. Todavía no es verdad. Todavía.']}]}
+function humo(t,dt){for(let i=0;i<4;i++)if(Math.random()<dt*22)chispa(36+Math.random()*3-1.5,10,203+Math.random()*3-1.5,.8,2.5+Math.random()*2,-.3,3.4,i?.9:.3,i?'#3a3038':'#ff8a35',-.4,i?.55:1,1.6)}
+function toque(t,c){const n=floor(t/1.6);if(n!==c.p.n&&n<4){c.p.n=n;suena('campana',null,null,1.1)}}
+function solo(){cara=PLAZA_A;yo.rotation.y=PLAZA_A;for(const k in gente)gente[k].visible=false;PLAZA.forEach(g=>g.visible=false);lilaH.visible=false}
+const PLAZA_A=.5
+
+// ---------- Rodar una escena dentro de la partida
+const rodar=(planos,tema)=>new Promise(ok=>{const g=new T.Group();scene.add(g);let real=E;const cz=[caza.x,caza.z,caza.a,caza.o.visible]
+  const luz=new T.Sprite(new T.SpriteMaterial({map:luzT,color:'#ffc36a',transparent:true,depthWrite:false,blending:T.AdditiveBlending}));luz.position.set(83.4,SUELO+6.2,50.4);g.add(luz);luz.visible=false
+  $('hud').hidden=$('box').hidden=$('toast').hidden=true;parar();modo='cine';sombraM.visible=false;planos=planos.map((p,i)=>({abre:36,...p,...(i===planos.length-1&&{negro:'sale'})}))
+  cine={planos,i:-1,t:0,p:{d:0},a:{},g,cg:new T.Group(),destello:luz,faro:0,foco:5,tema,vivo:1,dice:null,
+    fin(vista){if(!cine)return;scene.remove(g);luz.material.dispose();E=real;[caza.x,caza.z,caza.a]=cz;caza.o.visible=cz[3];for(const k in gente)gente[k].dice=0;sol.castShadow=cal>0;marO.visible=true;recoger();modo='telon';colocar();ok(vista)}}
+  $('cine').hidden=false;otroPlano(cine);cuadroCine(0)})
+// La pantalla se va a negro, cambia lo que tenga que cambiar (fn) y al volver ya es la escena
+async function cinta(id,fn){modo='telon';parar();$('toast').hidden=true;$('ft').textContent=$('fp').textContent='';$('fade').classList.add('on');$('hud').hidden=$('box').hidden=true;await espera(750);soltar();fn?.();colocar();const [tema,...p]=typeof id==='string'?CINTAS[id]:id,v=rodar(p,tema);$('fade').classList.remove('on');await v
+  const q=pos();mira.set(q.x,.8,q.z);panel=0;$('hud').hidden=false;modo='juego';hud();guardar()}
+
+// ---------- Las conversaciones también son cine: la cámara baja y busca a quien habla
+const cabeza=(o,v)=>{o.updateWorldMatrix(true,false);return v.setFromMatrixPosition(o.matrixWorld)},pA=new T.Vector3(),pB=new T.Vector3(),pC=new T.Vector3()
+let traidos=[]
+// Quien va en el barco baja a hablar si estás en tierra
+function acercar(o){if(!E.pie||o.parent!==barca)return;const de=foco&&!foco.zoom?atan2(foco.x-E.x,foco.z-E.z):cara;for(const [a,r] of [[.95,1],[-.95,1],[1.5,1],[-1.5,1],[2.3,1.1],[-2.3,1.1]]){const x=E.x+sin(de+a)*r,z=E.z+cos(de+a)*r;if(!pisable(x,z)||traidos.some(q=>hypot(q[0].position.x-x,q[0].position.z-z)<.7)||foco&&hypot(foco.x-x,foco.z-z)<.75)continue
+  traidos.push([o,o.position.clone(),o.rotation.y]);scene.add(o);o.scale.multiplyScalar(1/.84);o.position.set(x,SUELO,z);return}}
+function soltar(){if(girado){girado[0].rotation.y=girado[1];girado=null}for(const [o,p,r] of traidos)if(remeros.includes(o)){barca.add(o);o.position.copy(p);o.rotation.y=r;o.scale.multiplyScalar(.84)}else scene.remove(o);traidos=[];if(cine&&!cine.planos){const p=pos();recoger();mira.set(p.x,.8,p.z);zoom*=.82;panel=0}}
+function quienHabla(){const q=hablante||'',n=q.split(' · ').pop();if(q.startsWith('Tú'))return E.pie?yo:barca.getObjectByName('tim');const r=remeros.find(o=>NOM[o.quien]===n);if(r)return acercar(r),r
+  if(/Cazador|padre|Lobo$/.test(n)&&!gente.padre.visible&&caza.o.visible)return capitan;if(/padre|El Lobo|Cazador/.test(n)&&gente.padre.visible)return gente.padre;const g=foco&&[...Object.values(gente),...VECINOS.map(v=>v.g)].find(g=>g.position===foco);if(g&&g.visible)return g;return Object.entries(gente).find(([k,g])=>g.visible&&n.toLowerCase().startsWith(k)&&hypot(g.position.x-pos().x,g.position.z-pos().z)<14)?.[1]||null}
+const despejado=(x,z,u,v)=>{const d=hypot(u-x,v-z),n=Math.ceil(d/.25);for(let i=0;i<n;i++){const a=x+(u-x)*i/n,b=z+(v-z)*i/n;if(pared(a,b)||i<n-2&&solidos.some(([p,q,r])=>hypot(p-a,q-b)<r+.15))return false}return true}
+// ¿Hay alguien entre la cámara y quien habla?
+const estorba=(x,z,o)=>[yo,capitan,...Object.values(gente),...remeros,barca.getObjectByName('tim')].some(g=>{if(g===o||!g?.visible||!E.pie&&g===yo)return false;cabeza(g,pC);const X=pA.x-x,Z=pA.z-z,u=clamp(((pC.x-x)*X+(pC.z-z)*Z)/(X*X+Z*Z),0,1);return u>0&&u<.97&&hypot(x+X*u-pC.x,z+Z*u-pC.z)<.36})
+let toma=null,girado=null
+function encuadrar(){ // elige dónde va la cámara para esta frase
+  const o=quienHabla(),p=pos(),otro=o===yo||o?.name==='tim'?foco||(E.pie?null:remeros[0]&&cabeza(remeros[0],pC)):E.pie?yo.position:cabeza(barca.getObjectByName('tim'),pC)
+  if(!o||foco?.zoom&&!/Tú/.test(hablante)&&o!==capitan){const c=foco||{x:p.x,z:p.z},r=foco?.zoom?foco.zoom*1.9:E.pie?5:6+E.nivel*1.6;return{x:c.x,z:c.z,y:foco?.zoom?2.4:1.3,a:(foco?.zoom?atan2(p.x-c.x,p.z-c.z):E.bh+PI/2+1)+.35,r,h:foco?.zoom?1.7:2}}
+  cabeza(o,pA);const e=o.scale.y||1,barco=!E.pie&&o!==capitan,alto=pA.y+(barco?.95:1.12)*(barco?.84:1)*(o.quien==='nilo'||hablante==='Nilo'?.86:1.02),D=otro?atan2(otro.x-pA.x,otro.z-pA.z):o.rotation.y
+  if(o===capitan)return{x:pA.x,z:pA.z,y:alto,a:caza.a+PI/2+.7,r:3.4,h:alto+1.1}
+  if(barco){const s=E.bh;let b=null;for(const k of [1.15,-1.15,.6,-.6,1.75,-1.75]){const a=s+PI/2+k,q=abs(wrap(a-D,PI*2))*.7+abs(k)*.1+(estorba(pA.x+sin(a)*2.9,pA.z+cos(a)*2.9,o)?4:0);if(!b||q<b[0])b=[q,a]}return{gira:o,x:pA.x,z:pA.z,y:alto-.12,a:b[1],r:2.9+E.nivel*.35,h:alto+.32}}
+  for(const r of [2.5,1.9,1.4])for(const k of [.5,-.5,.95,-.95,1.4,-1.4,.1,2,-2])if(despejado(pA.x+sin(D+k)*r,pA.z+cos(D+k)*r,pA.x,pA.z)&&!estorba(pA.x+sin(D+k)*r,pA.z+cos(D+k)*r,o))return{x:pA.x,z:pA.z,y:alto-.08,a:D+k,r,h:alto+.12}
+  return{x:pA.x,z:pA.z,y:alto,a:PI/4,r:5,h:4.2}}
+function platica(dt){
+  if(!cine){cine={foco:3};sombraM.visible=false;if(E.pie&&foco&&!foco.zoom)cara=atan2(foco.x-E.x,foco.z-E.z);toma=null}
+  const cl=hablante+'|'+(foco?.x??'');if(!toma||toma.cl!==cl&&modo==='habla')toma={...encuadrar(),cl,t:0}
+  const q=toma,as=innerWidth/innerHeight;q.t+=dt;const r=q.r*(1-(calm?0:.07*suave(q.t/7))),a=q.a+(calm?0:sin(q.t*.25)*.05);ojoC.set(q.x+sin(a)*r,max(q.h,.9),q.z+cos(a)*r);veC.set(q.x,q.y,q.z);// A bordo, quien habla se vuelve hacia nosotros
+  if(girado&&girado[0]!==q.gira){girado[0].rotation.y=girado[1];girado=null}if(q.gira){girado||=[q.gira,q.gira.rotation.y];q.gira.rotation.y=q.a-.5-barca.rotation.y}
+  for(const [o] of traidos){const g=foco||pos();o.rotation.y=atan2(g.x-o.position.x,g.z-o.position.z)}
+  mira.set(q.x,.8,q.z);const H=$('box').offsetHeight,W=innerWidth,A=innerHeight,alto=max(.35,(A-H)/A),f=40*PI/180;Object.assign(camC,{fov:min(80,2*Math.atan(Math.tan(f/2)*max(1,.62/as*.8)/alto)*180/PI),aspect:as});camC.setViewOffset(W,A,0,H/2,W,A)
+  camC.position.copy(ojoC);camC.lookAt(veC);camC.updateProjectionMatrix();camC.updateMatrixWorld();cine.foco=ojoC.distanceTo(veC);aro.visible=false;cercanas(mira.x,mira.z);luzCine(E.hora,.6,1.3)}
+
+// ---------- Decisiones que pesan y finales
+let tMarca=0
+function marca(){const m=$('marca');m.hidden=true;void m.offsetWidth;m.hidden=false;clearTimeout(tMarca);tMarca=setTimeout(()=>m.hidden=true,3600)}
+const FINALES={celda:'La celda',collar:'El collar',trono:'El trono',entera:'La Manada entera',aullido:'El último aullido',separados:'Cada quien por su lado',farol:'Un farol encendido'},KEYF='manada-finales'
+const finalesVistos=()=>{try{const l=JSON.parse(localStorage.getItem(KEYF));return Array.isArray(l)?l.filter(k=>FINALES[k]):[]}catch{return[]}}
+function anotarFinal(id){const l=finalesVistos();if(!l.includes(id))l.push(id);try{localStorage.setItem(KEYF,JSON.stringify(l))}catch{}return l.length}
+const tituloFinal=(id,n)=>'«'+FINALES[id]+'». Llevas '+n+' de '+Object.keys(FINALES).length+' finales. Lo que elijas cambia cómo termina.'
+const otraVez=()=>nuevaPartida(null),alMenuP=()=>ola2(null,()=>{finBatalla();caza.modo=0;alerta=0;abrirMenu(4)})
+// Un final que llega antes de tiempo: se puede volver al momento de decidir
+async function finTemprano(id,volver){marca();await cinta(id);foco=null;const r=await di('Fin',tituloFinal(id,anotarFinal(id)),['Volver a la decisión','Empezar otra historia','Menú principal']);if(!r)return volver();sigue();return r===1?otraVez():alMenuP()}
+const AUSENTES={yo:'Hay un farol rojo en el muelle. Se enciende todas las noches, y nadie dice quién lo hace.',nilo:'Hay un farol pequeño en el muelle, con el nombre de Nilo. Se enciende todas las noches.',berta:'Hay un farol en el muelle, con el nombre de Berta. Debajo, siempre, alguien deja un plato de sopa.',vera:'Hay un farol en el muelle, con el nombre de Vera. Ninguna puerta del puerto se cierra con llave.',simon:'Hay un farol en el muelle, con el nombre de Simón. Un cangrejo duerme al lado.',bruna:'Hay un farol en el muelle, con el nombre de Bruna. En invierno, en el norte, arden otros tres.'}
+const FALTAS={pio:'Falta el viejo Pío. Hubo tiempo de volver por él, y no volvimos.',libro:'Faltan cuarenta y ocho nombres. Los quemé yo.',salcedo:'Falta una cuerda en el agua: la que no le tiramos a Salcedo.'}
+const faltas=()=>[E.pio===2&&'pio',E.libro===3&&'libro',E.salcedo===2&&'salcedo'].filter(Boolean),ausentes=()=>Object.keys(AUSENTES).filter(k=>E.perdidos[k])
+const cualFinal=()=>E.avante===3?'separados':E.avante===2?'aullido':faltas().length||ausentes().length?'farol':'entera'
+const RUEDA=(t,dt)=>{const l=[...manada().filter(k=>k!=='yo'),...(E.avante===2?[]:['padre']),'alma'];junta(...l.map((k,i)=>[k,PUERTO_C[0]+sin(i*6.28/l.length)*1.7,PUERTO_C[1]+cos(i*6.28/l.length)*1.7,i*360/l.length+180,['habla','','saluda'][i%3]]))(t,dt);if(!E.perdidos.yo||E.jefe!=='yo'){yo.visible=true}}
+const MUELLE_F={en:[13.6,3.05,40],hora:.93,o:[30,4.2,1.5,10,3.4,1.6],m:[1.9]}
+const ULTIMOS={
+ entera:['maravilla',{d:7,en:PUERTO_C,hora:.72,o:[60,7.5,2,20,6,1.6],m:[1.1],tras:RUEDA,dicen:['No faltó nadie. Treinta sillas no alcanzaron, y hubo que cenar en el suelo.']},{d:8,en:[83.4,50.4],hora:.8,faro:1,foco:22,o:[25,17,1.4,0,24,2.4],m:[4.4],dicen:['Si alguna vez huyes de algo, busca una luz en la costa. Siempre dejamos una encendida.']}],
+ aullido:['triste',{d:8,en:'loba',hora:.9,o:[35,15,1.2,10,12,1.8],m:[3],pasa2:lobaEn(66,70,20,1.4),tras:verLoba,dicen:['Nadie volvió a ver La Loba. Pero en las noches de tormenta, delante del primer barco, siempre va otro.']},{d:7,en:[83.4,50.4],hora:.93,faro:1,foco:22,o:[25,17,1.4,0,24,2.4],m:[4.4],dicen:['El faro sigue encendido. Así sabrá volver.']}],
+ separados:['triste',{d:7,en:PUERTO_C,hora:.76,o:[20,8,1.6,50,11,2.6],m:[1],tras(){for(const k in gente)gente[k].visible=false;PLAZA.forEach((g,i)=>g.visible=i<1);lilaH.visible=VECINOS[2].g.visible=false},dicen:['El puerto sigue en pie, medio vacío. Cada quien se salvó como pudo.']},{d:7,en:'barco',hora:.76,o:[165,9,2,175,16,4],m:[1.4],dicen:['A veces pasa una vela a lo lejos. Nadie saluda.']}],
+ farol:['recuerdo',{d:6,en:PUERTO_C,hora:.76,o:[60,7.5,2,20,6,1.6],m:[1.1],tras:RUEDA,dicen:['Somos Manada. También por los que faltan.']},{d:7,...MUELLE_F,dicen:['Por eso, todas las noches, dejamos una luz encendida.']}]}
+async function epilogo(){foco=null;const id=cualFinal(),l={...leal(),bruna:E.lealtadBruna||2},[tema,...u]=ULTIMOS[id],p=[]
+  p.push([,{d:7,en:[226,148],hora:.4,o:[20,14,2,5,10,1.7],m:[1.8]},{d:7,en:[12.6,3,30],hora:.4,o:[15,3.2,1.2,-15,2.6,1.1],m:[.8]},{d:7,en:'barco',hora:.76,o:[90,6,1.2,120,9,1.8],m:[.5]}][E.capucha])
+  Object.assign(p[0],{negro:'entra',dicen:['Años después.',CAPUCHA[E.capucha]]});let i=0
+  for(const k of ['nilo','berta','vera','simon','bruna'])if(E[k]===2&&!E.perdidos[k]&&k!==E.jefe){const n=i++;p.push({en:[8.4,1.6,20],hora:.4+n*.06,o:[n%2?25:-25,3.1,1.35,n%2?-5:5,2.7,1.3],m:[k==='nilo'?.95:1.15],abre:34,tras(t,dt){for(const q in gente)gente[q].visible=false;PLAZA.forEach((g,j)=>g.visible=hypot(g.position.x-8.4,g.position.z-1.6)>2);junta([k,8.4,1.6,20,l[k]>1?'habla':''])(t,dt)},dicen:[DESTINO[k][l[k]>1?1:0]]})}
+  for(const k of ausentes())p.push({...MUELLE_F,dicen:[AUSENTES[k]]});for(const k of faltas())p.push({...MUELLE_F,o:[-20,4.4,1.4,-5,3.6,1.6],dicen:[FALTAS[k]]})
+  p.push({en:[217,225],hora:.4,o:[20,22,2.6,5,17,2.2],m:[1.6],dicen:[LIBRO[E.libro||1]]})
+  await cinta([tema,...p,...u],()=>{E.hora=.72;E.capucha===2&&(lilaH.visible=true);E.cap=50;pasarDiario()})
+  const r=await di('Fin',tituloFinal(id,anotarFinal(id)),['Seguir navegando','Empezar otra historia']);sigue();if(r)return otraVez();aviso('El mar es tuyo. En el Refugio, el lobo de piedra recuerda otros finales.',9000)}
+// Todo lo que lee la voz: lo usan herramientas/voces.js y la prueba. Con otra persona al mando cambian algunas palabras, y eso también se graba
+function narrado(){const s=new Set(),pon=t=>{s.add(t);s.add(LOBOS.reduce((s,[a,b])=>s.replaceAll(a,b),t))};for(const c of [COMIENZO,...Object.values(CINTAS),...Object.values(ULTIMOS)])for(const p of c)for(const l of p.dicen||[])if(typeof l==='string')pon(l);else if(!l[1])s.add(l[2])
+  for(const o of [CAPUCHA,LIBRO,Object.values(AUSENTES),Object.values(FALTAS),Object.values(DESTINO).flat(),['Años después.']])o.forEach(pon)
+  for(const f of [vigilar,caer,despedir,finManada,atraparPuerto,paso456,pasoNiebla,pasoMarea,perderActos,perder456])for(const [,q] of String(f).matchAll(/telon\((.*?)(?:\(\)=>|null)/g))for(const [,x] of q.matchAll(/'([^']{25,})'/g))pon(x)
+  return[...s]}

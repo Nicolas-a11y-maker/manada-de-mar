@@ -57,9 +57,11 @@ function atras(){if(!pagina)return false;if(pagina==='pausa')seguir();else vuelv
 const textoVer=s=>$('ver').textContent='Versión '+VERSION.name+(s?' · '+s:''),chk=t=>{textoBuscar=t;if($('chk'))$('chk').textContent=t};textoVer()
 window.manadaUpdate=v=>{if(v){$('up').hidden=false;$('un').textContent='Hay una versión nueva: '+v.name;$('ub').textContent='Actualizar';$('ub').disabled=false;chk('Hay una nueva: '+v.name+'. Está en el menú principal')}else{chk('Tienes la última versión');textoBuscar='Buscar actualización'}}
 window.manadaError=s=>{chk('Buscar actualización');$('ub').disabled=false;$('ub').textContent='Reintentar';textoVer(s)}
-window.manadaAtras=()=>{if(ocupado)return true;if(cine){cine.fin(false);return true}if(editando()){dejarHud();return true}if(pagina)return atras();if(modo==='juego'){pausa();return true}return modo!=='menu'}
+window.manadaAtras=()=>{if(ocupado)return true;if(cine?.fin){cine.fin(false);return true}if(editando()){dejarHud();return true}if(pagina)return atras();if(modo==='juego'){pausa();return true}return modo!=='menu'}
 $('ub').onclick=()=>{guardar();$('ub').disabled=true;$('ub').textContent='Descargando…';App.instalar()}
 addEventListener('resize',()=>{parar();talla();dibujar()});addEventListener('pagehide',guardar)
 document.addEventListener('visibilitychange',()=>{if(document.hidden){guardar();if(modo==='juego')pausa();Son.dormir()}else sonido()})
 girar();armarBarca();ponerCalidad(AJ.calidad);abrirMenu(calm?4:0);if(App)sonido()
 requestAnimationFrame(n=>{ant=n;cuadro(n);App?.listo();if(App)App.buscar()})
+// La voz pesa: se carga cuando el menú ya se ve. Si falla, las escenas siguen con su texto
+{const s=document.createElement('script');s.src='voces.js';document.body.append(s)}

@@ -48,14 +48,14 @@ const COMIENZO=[
  {d:6,hora:.93,abre:30,dentro:1,negro:'sale',cam:[CASA_(.62,.86,1.7),CASA_(.52,.88,1.55)],ve:[CASA_(-.44,.92,.2)],dicen:[[.5,'Tu padre','Mientras el faro esté encendido, sabré volver.','padre']],
   pasa(t,dt,c){pon3(c.a.padre,CASA.x-.46,CASA.z+.2,.85);andar(c.a.padre,0,dt,'rodilla');c.a.criaC.visible=c.gorro.visible=false}},
  // El muelle: se va
- {d:6.2,hora:.95,abre:38,faro:1,negro:'entra',mira:[17,4],cam:[[24.5,1.15,7.6],[23.4,1.3,7]],ve:[[16.4,1.15,4],[17.6,1.15,4]],dicen:[[1,'','Esa noche se fue al mar.']],
+ {d:6.2,tema:'triste',hora:.95,abre:38,faro:1,negro:'entra',mira:[17,4],cam:[[24.5,1.15,7.6],[23.4,1.3,7]],ve:[[16.4,1.15,4],[17.6,1.15,4]],dicen:[[1,'','Esa noche se fue al mar.']],
   pasa(t,dt,c){camina(c.a.lejos,[12.4,4],[18.2,4.1],1.25,t,dt);if(camina(c.a.criaC,[10.8,3.7],[16.2,3.75],1.2,t,dt))c.a.criaC.rotation.y=1.5}},
  {d:11.5,hora:.95,abre:34,faro:1,foco:9,mira:[21,6],negro:'sale',cam:[[16.1,1.5,3],[16.3,1.42,3.05]],ve:[[26,2.1,9.2],[26,2.2,9.4]],dicen:[[.8,'','Yo me quedé mirando la luz.'],[6.6,'','Y entonces, el faro se apagó.']],
   pasa(t,dt,c){const b=c.barca,v=1.35;vel=v;remando=1;b.a=-.6;b.x=21.4+cos(b.a)*v*t;b.z=6.3-sin(b.a)*v*t;pon3(c.a.criaC,18.7,4.25,atan2(b.x-18.7,b.z-4.25),SUELO-.06);andar(c.a.criaC,0,dt,t>.6&&t<4.4?'saluda':'')
    // Titila y se apaga
    c.faro=t<5?1:t<5.9?(sin(t*31)>.1?1:.25):0;if(t>5.9&&!c.p.off){c.p.off=1;suena('fallo')}}},
  // Diez años después: la misma calle
- {d:7.6,hora:.05,abre:40,negro:'entra',mira:[-4,2],cam:[[-1,.95,3.5],[-.9,1.25,3.2]],ve:[[-4,1.1,2]],sigue:'heroe',relleno:1,dicen:[[1,'','Diez años después, la capucha ya me queda bien.']],
+ {d:7.6,tema:'misterio',hora:.05,abre:40,negro:'entra',mira:[-4,2],cam:[[-1,.95,3.5],[-.9,1.25,3.2]],ve:[[-4,1.1,2]],sigue:'heroe',relleno:1,dicen:[[1,'','Diez años después, la capucha ya me queda bien.']],
   pasa(t,dt,c){if(camina(c.a.heroe,[-9.4,2.1],[-3.2,2.1],1.15,t,dt))c.a.heroe.rotation.y=1.2}},
  {d:6,hora:.05,abre:42,relleno:1,tema:'sigilo',mira:[-2,1],cam:[[-.9,1.15,4.4],[-1,1.2,3.9]],ve:[[-2.1,1.15,-1],[-2.1,1.25,.6]],dicen:[[.9,'Guardia','¡El gobernador ha muerto! ¡Busquen la capucha roja!','g1']],
   pasa(t,dt,c){if(!c.p.off){c.p.off=1;suena('campana');suena('alerta')}camina(c.a.g1,[-2.3,-5.4],[-2.1,.9],3.3,t,dt,'antorcha');camina(c.a.g2,[-1.5,-8.4],[-1.4,-1],3.1,t,dt,'antorcha');c.luz=c.a.g1.position}},
@@ -70,32 +70,38 @@ function pelicula(planos,volver){return new Promise(ok=>{
   const real=E,g=new T.Group(),a={};scene.add(g);for(const k in REPARTO){a[k]=muneco({...REPARTO[k],fino:1},g);a[k].visible=false}
   const casa=new Build(SUELO);casaDentro(casa);const cg=casa.done(g),go=new Build();for(const m of capa3('capucha',1,1.3))go.piel(m,ROPA.c);const gorro=new T.Group(),gm=go.done(gorro);gm.position.y=-1.4*.47;gm.scale.setScalar(.47);g.add(gorro);gorro.visible=false
   const luz=new T.Sprite(new T.SpriteMaterial({map:luzT,color:'#ffc36a',transparent:true,depthWrite:false,blending:T.AdditiveBlending}));luz.position.set(83.4,SUELO+6.2,50.4);g.add(luz)
-  E=nuevo();armarBarca();E=real;gris=0;$('menu').hidden=$('ver').hidden=$('hud').hidden=$('box').hidden=$('toast').hidden=true;cuerpo.remove('hundir');menu.ajustes=0;parar();modo='cine'
-  cine={planos,i:-1,t:0,p:{d:0},a,g,cg,gorro,destello:luz,faro:0,barca:{x:17.6,z:6.3,a:0},foco:5,tema:'noche',dice:null,
-    fin(vista){if(!cine)return;cine=null;scene.remove(g);g.traverse(o=>{o.geometry?.dispose();if(o.isSprite)o.material.dispose();o.skeleton?.dispose?.()});cielo3.visible=false;marO.visible=true;marO.scale.setScalar(1);faroG.scale.setScalar(1);sol.castShadow=cal>0;vel=remando=0;lento=nf=0;E=real;gente.tomas.visible=bruma.visible=true;$('cine').hidden=true
+  E=nuevo();armarBarca();E=real;gris=0;Son.callar();$('menu').hidden=$('ver').hidden=$('hud').hidden=$('box').hidden=$('toast').hidden=true;cuerpo.remove('hundir');menu.ajustes=0;parar();modo='cine'
+  cine={planos,i:-1,t:0,p:{d:0},a,g,cg,gorro,destello:luz,faro:0,barca:{x:17.6,z:6.3,a:0},foco:5,tema:'recuerdo',dice:null,
+    fin(vista){if(!cine)return;scene.remove(g);g.traverse(o=>{o.geometry?.dispose();if(o.isSprite)o.material.dispose();o.skeleton?.dispose?.()});marO.visible=true;faroG.scale.setScalar(1);sol.castShadow=cal>0;E=real;recoger();gente.tomas.visible=bruma.visible=true
       if(volver)ola2(null,()=>{armarBarca();abrirMenu(4)});else{armarBarca();cara=.95;const p=pos();mira.set(p.x,.8,p.z);zoom=7*(innerWidth/innerHeight<.8?1.25:innerHeight<500?.82:1);panel=0;modo='telon';colocar();cielo();ambiente(0);vigilar(0);apuntar(innerWidth/innerHeight)}ok(vista)}}
   $('cine').hidden=false;otroPlano(cine);cuadroCine(0)})}
-function otroPlano(c){const p=c.planos[++c.i];if(!p)return c.fin(true);c.p={...p,cc:curva(p.cam),cv:curva(p.ve)};c.t=0;c.luz=null;c.barca={x:17.6,z:6.3,a:0};c.faro=p.faro||0;c.tema=p.tema||'noche';for(const k in c.a){c.a[k].visible=false;c.a[k].dice=0;c.a[k].pose=undefined;c.a[k].de=null}c.gorro.visible=false;c.dice=null;$('sub').textContent=$('quien').textContent='';$('cine').className=p.sube?'abre':''}
+// Al terminar cualquier escena, la cámara de siempre recupera lo suyo
+function recoger(){cine=null;sombraM.visible=barca.visible=true;Son.callar();cielo3.visible=false;marO.scale.setScalar(1);vel=remando=0;lento=nf=0;camC.clearViewOffset();$('cine').hidden=true}
+// Cada frase espera a que acabe la anterior, y el plano dura lo que dure la voz
+function preparar(p){let f=0;p.dicen=(p.dicen||[]).map(l=>{const [s,q,x0,k]=typeof l==='string'?[.8,'',l]:l,x=cine?.vivo?adapta(x0):x0,t0=max(s,f),d=q?x.length/21+.5:Son.dura(x);f=t0+d+.45;return[t0,q,x,k,d]});p.d=max(p.d||0,f+(p.negro==='sale'?.7:.2));return p}
+function otroPlano(c){const q=c.planos[++c.i];if(!q)return c.fin(true);const p=c.p=preparar({...q});if(p.cam)Object.assign(p,{cc:curva(p.cam),cv:curva(p.ve)});c.t=0;c.luz=null;c.barca=c.vivo?null:{x:17.6,z:6.3,a:0};c.faro=p.faro||0;if(p.tema&&p.tema!==c.tema||!c.i){c.tema=p.tema||c.tema;Son.forzar(c.tema)}for(const k in c.a){c.a[k].visible=false;c.a[k].dice=0;c.a[k].pose=undefined;c.a[k].de=null}if(c.gorro)c.gorro.visible=false;c.dice=null;$('sub').textContent=$('quien').textContent='';$('cine').className=p.sube?'abre':''}
 const ojoC=new T.Vector3(),veC=new T.Vector3(),ISO=new T.Vector3(60,50,60).normalize(),SOBRE=new T.Vector3(.1,1.9,-.35),dir0=new T.Vector3()
 function cuadroCine(dt){
   const c=cine,p=c.p,real=E,as=innerWidth/innerHeight;c.t+=dt;const t=c.t;if(t>=p.d){otroPlano(c);return cine&&cuadroCine(0)}
-  const k=t/p.d,s=calm?1:p.cam.length>2?suave(k)*.55+k*.45:k;p.cc.getPoint(s,ojoC);p.cv.getPoint(s,veC);p.pasa?.(t,dt,c);if(p.sigue){const q=c.a[p.sigue].position;veC.set(q.x,veC.y,q.z)}
+  const k=t/p.d,s=calm?1:p.cam?.length>2?suave(k)*.55+k*.45:k;if(p.cc){p.cc.getPoint(s,ojoC);p.cv.getPoint(s,veC)}p.pasa?.(t,dt,c);if(p.sigue){const q=c.a[p.sigue].position;veC.set(q.x,veC.y,q.z)}
   // Lo que dicen: el texto sale completo, y la boca y la voz van a su paso
-  const l=[...(p.dicen||[])].reverse().find(q=>t>=q[0]);if(l){const n=floor((t-l[0])*21);if(c.dice!==l){c.dice=l;$('quien').textContent=l[1];$('sub').textContent=l[2];c.n=-1}
-    const habla=n<l[2].length;if(l[1]&&habla&&n!==c.n)Son.hablar(l[3]==='criaC'?'Niño':l[1],l[2],n);c.n=n;if(l[3])c.a[l[3]].dice=habla?1:0}
+  const l=[...(p.dicen||[])].reverse().find(q=>t>=q[0]);if(l){const n=floor((t-l[0])*21);if(c.dice!==l){c.dice=l;$('quien').textContent=l[1];$('sub').textContent=l[2];$('sub').className=l[2].length>105?'largo':'';c.n=-1;if(!l[1])Son.narrar(l[2])}
+    const habla=n<l[2].length;if(l[1]&&habla&&n!==c.n)Son.hablar(l[3]==='criaC'?'Niño':l[1],l[2],n);c.n=n;const g=c.a[l[3]]||gente[l[3]];if(g)g.dice=habla?1:0}
   $('negro').style.opacity=max(p.negro==='entra'?1-t/.9:0,p.negro==='sale'?1-(p.d-t)/.8:0)
   // Durante el cuadro, el estado es el de la escena; tu partida no se toca
-  E={...nuevo(),hora:p.hora,bx:c.barca.x,bz:c.barca.z,bh:c.barca.a,pie:p.sube&&k>.5?1:0};if(E.pie){c.a.heroe.visible=false;cara=.95}const dn=p.dentro;if(p.mira)mira.set(p.mira[0],.8,p.mira[1]);else if(dn)mira.set(CASA.x,.8,CASA.z);else mira.set(ojoC.x+(veC.x-ojoC.x)*.5,.8,ojoC.z+(veC.z-ojoC.z)*.5)
-  colocar(dt);barca.getObjectByName('tim').visible=!!c.barca.a;gente.tomas.visible=bruma.visible=false;if(p.rondas)vigilar(dt);else for(const q of [...RONDAS,...LANCHAS])q.o.visible=q.c.visible=false
-  cielo();ambiente(dt);Son.cuadro(dt);cercanas(mira.x,mira.z);E=real
+  const dn=p.dentro;if(c.vivo)enVivo(c,p,t,s,real);else{E={...nuevo(),hora:p.hora,bx:c.barca.x,bz:c.barca.z,bh:c.barca.a,pie:p.sube&&k>.5?1:0};if(E.pie){c.a.heroe.visible=false;cara=.95}}if(p.mira)mira.set(p.mira[0],.8,p.mira[1]);else if(dn)mira.set(CASA.x,.8,CASA.z);else mira.set(ojoC.x+(veC.x-ojoC.x)*.5,.8,ojoC.z+(veC.z-ojoC.z)*.5)
+  colocar(dt);if(!c.vivo){barca.getObjectByName('tim').visible=!!c.barca.a;gente.tomas.visible=bruma.visible=false}if(p.rondas)vigilar(dt);else for(const q of [...RONDAS,...LANCHAS])q.o.visible=q.c.visible=false
+  cielo();ambiente(dt);p.tras?.(t,dt,c);Son.cuadro(dt);cercanas(mira.x,mira.z);const hr=E.hora;E=real
   // Cámara
   let abre=as<1?min(68,Math.atan(Math.tan(p.abre*PI/360)*.9/max(as,.42)*.72)*360/PI):p.abre*1.2
   if(p.sube){const Z=7*(as<.8?1.25:innerHeight<500?.82:1),u=calm?1:suave(k*1.12),f0=Math.tan(abre*PI/360),q=calm?1:suave((k-.12)/.8);dir0.copy(ojoC).sub(veC);const S=dir0.length()*f0;dir0.normalize();ojoC.copy(dir0).multiplyScalar((1-u)**2).addScaledVector(SOBRE,2*u*(1-u)).addScaledVector(ISO,u*u).normalize();veC.lerp(va.set(IN[0],.8,IN[1]),u);const f=f0*(.05/f0)**q;abre=Math.atan(f)*360/PI;ojoC.multiplyScalar(S*(Z/S)**(calm?1:suave((k-.1)/.86))/f).add(veC)}
   Object.assign(camC,{fov:abre,aspect:as});camC.position.copy(ojoC);camC.lookAt(veC);camC.updateProjectionMatrix();camC.updateMatrixWorld();c.foco=p.foco||ojoC.distanceTo(veC)
+  c.destello.visible=c.faro>0;{const e=(8+sin(reloj*1.2)*.8)*c.faro*min(1,ojoC.distanceTo(c.destello.position)/22);c.destello.scale.setScalar(max(.01,e))}if(c.faro){faroG.visible=true;hazM.opacity=.34*c.faro}
+  if(c.vivo)return luzCine(hr,.6,1)
   // Luz, cielo y mar de cine
-  const n=noche(p.hora),U=cielo3.material.uniforms;U.a.value.set('#ff9d6e').lerp(c3.set('#4b78b8'),n);U.b.value.set('#3a4f8f').lerp(c4.set('#0c1a3c'),n);U.n.value=n;mar.uCi2.value.copy(U.a.value).multiplyScalar(.82);cielo3.position.copy(ojoC);cielo3.visible=!dn;scene.background.copy(U.a.value);marO.visible=!dn;marO.scale.setScalar(p.sube&&k>.6?1:3);marO.scale.y=1
+  luzCine(p.hora);cielo3.visible=!dn;marO.visible=!dn;marO.scale.setScalar(p.sube&&k>.6?1:3);marO.scale.y=1
   marO.position.set(round(mira.x/CEL)*CEL,0,round(mira.z/CEL)*CEL);sol.position.set(mira.x+sx,sy,mira.z+sz);sol.target.position.set(mira.x,0,mira.z)
-  faroG.visible=c.faro>0;faroG.scale.set(2.6,1,1);hazM.opacity=.34*c.faro;c.destello.visible=c.faro>0;{const e=(8+sin(reloj*1.2)*.8)*c.faro*min(1,ojoC.distanceTo(c.destello.position)/22);c.destello.scale.setScalar(max(.01,e))}c.cg.visible=!!dn
+  faroG.visible=c.faro>0;faroG.scale.set(2.6,1,1);hazM.opacity=.34*c.faro;c.cg.visible=!!dn
   if(dn){sol.castShadow=false;sol.intensity=.1;hemi.intensity=.34;hemi.color.set('#ffd9b0');hemi.groundColor.set('#6a4a3a');luces.forEach(q=>q.intensity=0);const v=1+sin(reloj*9)*.05+sin(reloj*23)*.03;luces[0].position.set(CASA.x-2.1,SUELO+.8,CASA.z+.9);luces[0].distance=9;luces[0].intensity=1.25*v;luces[1].position.set(CASA.x+1.6,SUELO+1.9,CASA.z+2.1);luces[1].distance=8;luces[1].intensity=.75
     if(Math.random()<dt*14)chispa(CASA.x-2.5,SUELO+.5,CASA.z+.3+Math.random()*.3-.15,Math.random()*.2,.9+Math.random()*.6,Math.random()*.2-.1,.9,.03,'#ffb347',0,1);if(Math.random()<dt*3)suena('chispa',null,null,.5)}
   else{sol.castShadow=cal>0
@@ -103,5 +109,10 @@ function cuadroCine(dt){
     const b=p.sube?.5+.5*suave((k-.45)*2):.5;luces.forEach(q=>q.intensity*=b);charcoM.uniforms.uN.value*=b;if(p.relleno){luces[0].position.set(ojoC.x,min(ojoC.y,2)+.4,ojoC.z);luces[0].distance=6;luces[0].intensity=.5*(p.sube?1-suave(k*2):1)}
     if(c.luz){luces[1].position.set(c.luz.x+.3,2.2,c.luz.z+.6);luces[1].distance=9;luces[1].intensity=.45}}
 }
-const saltarCine=()=>cine?.fin(false)
-$('salta').onclick=saltarCine;addEventListener('keydown',e=>{if(cine&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();saltarCine()}},true)
+// El cielo que se ve de frente. b baja faroles y ventanas, que de cerca queman; r enciende una luz suave junto a la cámara para ver las caras
+const DIA=[['#ff9d6e','#3a4f8f'],['#bfe3ef','#4f93c9'],['#8fa3b0','#5d7384']]
+function luzCine(h,b,r){const n=noche(h),d=suave((min(h-.27,.72-h))/.08),U=cielo3.material.uniforms;U.a.value.set(DIA[0][0]).lerp(c3.set(DIA[1][0]),d).lerp(c3.set(DIA[2][0]),gris*.8).lerp(c3.set('#4b78b8'),n);U.b.value.set(DIA[0][1]).lerp(c4.set(DIA[1][1]),d).lerp(c4.set(DIA[2][1]),gris*.8).lerp(c4.set('#0c1a3c'),n);U.n.value=n*(1-gris);mar.uCi2.value.copy(U.a.value).multiplyScalar(.82);cielo3.position.copy(ojoC);cielo3.visible=true;scene.background.copy(U.a.value)
+  if(!b)return;marO.scale.set(3,1,3);marO.position.set(round(mira.x/CEL)*CEL,-mareaV,round(mira.z/CEL)*CEL);sol.position.set(mira.x+sx,sy,mira.z+sz);sol.target.position.set(mira.x,0,mira.z);luces.forEach(q=>q.intensity*=b);charcoM.uniforms.uN.value*=b
+  luces[0].position.set(ojoC.x,min(ojoC.y,2.4)+1.1,ojoC.z);luces[0].distance=max(6,ojoC.distanceTo(veC)*1.9);luces[0].intensity=r*(.22+.36*n)}
+const saltarCine=()=>cine?.fin?.(false)
+$('salta').onclick=saltarCine;addEventListener('keydown',e=>{if(cine?.fin&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();saltarCine()}},true)

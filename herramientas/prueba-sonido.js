@@ -7,5 +7,7 @@ const {chromium}=require('playwright'),path=require('path'),assert=require('asse
     // Voces: cada personaje suena distinto; la música de cada lugar suena y no satura
     for(const k in Son.VOZ){const u=await dibuja(1,()=>Son.hablar(k,'aaaa',0));if(!(u.pico>.02))mal.push('voz de '+k)}
     for(const k in Son.TEMAS){if(Son.TEMAS[k].f.some(f=>f.replace(/ /g,'').length!==Son.TEMAS[k].n*2))mal.push('frase mal medida en '+k)}
+    // La voz que cuenta: cada grabación se abre, dura lo que dice y se oye
+    while(typeof VOCES==='undefined')await new Promise(r=>setTimeout(r,20));const c=new OfflineAudioContext(1,48000,48000);for(const [t,[d,s]] of Object.entries(VOCES)){const u=await c.decodeAudioData(Uint8Array.from(atob(s),q=>q.charCodeAt()).buffer),x=u.getChannelData(0);let e=0;for(const v of x)e+=v*v;e=Math.sqrt(e/x.length);if(Math.abs(u.duration-d)>.15||!(e>.03&&e<.2))mal.push('voz '+u.duration+' '+e+' '+t)}
     return{mal,n:todos.length}})
   console.log(r.n+' sonidos distintos');assert.deepEqual(r.mal,[]);assert.deepEqual(err,[]);console.log('Todo bien');await b.close()})().catch(e=>{console.error('FALLO',e.message);process.exit(1)})

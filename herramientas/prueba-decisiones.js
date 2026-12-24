@@ -1,0 +1,27 @@
+// Las decisiones cambian la historia, los siete finales se alcanzan y cada frase contada tiene su voz. Uso: node herramientas/prueba-decisiones.js
+const {chromium}=require('playwright'),path=require('path'),assert=require('assert')
+;(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']}),err=[]
+const abre=async s=>{const p=await(await b.newContext({viewport:{width:390,height:800}})).newPage();p.on('pageerror',e=>err.push(e.stack||e.message));await p.addInitScript(s=>{window.requestAnimationFrame=()=>0;if(s&&!localStorage.getItem('manada-1'))localStorage.setItem('manada-1',JSON.stringify(s))},s);await p.goto('file://'+path.resolve(__dirname,'../juego/index.html'));await p.waitForFunction(()=>typeof VOCES!=='undefined')
+  await p.evaluate(()=>{window.vistas=[];window.dichas=[];const r=rodar;setInterval(()=>{if(cine?.vivo)for(let i=0;i<60&&cine?.vivo;i++){cuadroCine(.5);const t=$('sub').textContent;if(t&&!dichas.includes(t))dichas.push(t)}else if(cine&&modo==='habla')camara(.05)},10)
+    // Contesta: si hay una opción que empieza como alguna de la lista, esa; si no, la primera
+    window.contesta=async(lista,fin)=>{for(let i=0;i<2500&&!fin();i++){const o=[...$('opts').children];if(modo==='habla'&&o.length){const v=o.find(q=>lista.some(t=>q.textContent.startsWith(t)));if(v)vistas.push(v.textContent);(v||o[0]).click()}await new Promise(r=>setTimeout(r,8))}if(!fin())throw Error('no termina: '+hablante+' '+$('say').textContent)}
+    window.pon=s=>{cuerpo.remove('nombre');E={...nuevo(),intro:1,cap:9,nivel:2,nilo:2,berta:2,vera:2,simon:2,bruna:2,lobo:1,fin:2,lealtadNilo:2,lealtadBerta:2,lealtadVera:2,lealtadSimon:2,...s};armarBarca();modo='juego'}});return p}
+const VIEJA={cap:24,x:0,z:0,bx:152,bz:61,bh:0,pie:0,vida:90,comida:80,agua:75,casco:100,nc:1,na:1,nm:1,nivel:2,hora:.4,dia:31,nilo:2,berta:2,tomas:1,cazador:0,pescados:0,mapa:4,intro:1,jefe:'nilo',perdidos:{yo:1},vera:2,simon:2,bruna:2,lobo:1}
+await Promise.all([
+ (async()=>{const p=await abre(VIEJA),r=await p.evaluate(()=>{const l=narrado();return{n:l.length,sin:l.filter(t=>!(VOCES[t]?.[0]>.5)),viejo:[E.carpa,E.avante,E.herido,E.jefe,cualFinal()]}});assert(r.n>100);assert.deepEqual(r.sin,[],'frases sin voz: correr herramientas/voces.js');assert.deepEqual(r.viejo,[0,0,0,'nilo','farol'])})(),
+ (async()=>{ // Los tres finales que llegan antes: se puede volver y la partida sigue igual
+  const p=await abre();for(const [f,s,pide] of [['celda',{cap:13,x:228,z:151,pie:1,bx:226,bz:163},'hPadre'],['collar',{cap:24,bx:150,bz:62,pie:0,aliados:1},'hOferta'],['trono',{cap:27,x:9.6,z:3.4,pie:1,bx:17.2,bz:6.7},'hValdes']]){
+   const r=await p.evaluate(async([f,s,pide])=>{pon(s);let n=0;dichas=[];const malo={celda:'Que me lleven',collar:'Firmar',trono:'Fuera de mi silla'}[f];(0,eval)(pide)();await contesta([malo],()=>finalesVistos().includes(f)&&hablante==='Fin'&&modo==='habla'&&$('opts').children.length);const t=$('say').textContent,cap=E.cap;$('opts').children[0].click();await contesta(['Te perdono','Romper','Que el puerto'],()=>modo==='juego'&&(E.cap!==cap||E.oferta||E.juicio));return{t,cap,igual:cap===s.cap,sin:dichas.filter(q=>!VOCES[q]),n:dichas.length}},[f,s,pide])
+   assert(r.igual,f+' cambió la partida');assert(r.n>1&&!r.sin.length,'sin voz '+r.sin);console.log(r.t)}})(),
+ (async()=>{ // Los cuatro finales completos, según lo que se hizo por el camino
+  const p=await abre();for(const [f,s] of [['entera',{avante:1,libro:2,salcedo:1,pio:1}],['aullido',{avante:2,libro:1}],['separados',{avante:3,libro:1}],['farol',{avante:1,libro:3,pio:2,salcedo:2,perdidos:{simon:1}}]]){
+   const r=await p.evaluate(async([s])=>{pon({cap:39,pie:1,x:9.6,z:3.4,bx:17.2,bz:6.7,juicio:3,...s});dichas=[];const n=finalesVistos().length;hDespues();await contesta(['Dársela'],()=>finalesVistos().length>n&&modo==='habla'&&hablante==='Fin'&&$('opts').children.length);const l=finalesVistos().at(-1);$('opts').children[0].click();await new Promise(r=>setTimeout(r,100));return{l,sin:dichas.filter(q=>!VOCES[q]),d:dichas,modo,cap:E.cap}},[s])
+   assert.equal(r.l,f);assert.deepEqual(r.sin,[]);assert.equal(r.cap,50);assert.equal(r.modo,'juego');assert(f!=='farol'||['pio','libro','Simón'].every((k,i)=>r.d.some(t=>t.includes(['Pío','quemé','Simón'][i]))),r.d.join('|'));console.log(f,r.d.length,'frases')}})(),
+ (async()=>{ // Lo que se elige se nota después
+  const p=await abre(),r=await p.evaluate(async()=>{const o={},barcos=()=>bat.e.length,espera_=f=>contesta([],f)
+   const lucha=async s=>{finBatalla();pon({cap:13,pie:0,bx:226,bz:166,...s});empezarBatalla();await espera_(()=>modo==='juego');const n=[bat.e.length,0];bat.aliada=0;bat.e[0].x=caza.x+8;bat.e[0].z=caza.z;for(let i=0;i<400&&modo==='juego'&&bat.on;i++){E.casco=E.vida=100;batalla(.05);n[1]=Math.max(n[1],bat.aliada)}finBatalla();return n}
+   o.sin=await lucha({fin:2,carpa:2});o.carpa=await lucha({fin:2,carpa:1});o.herido=await lucha({fin:2,carpa:2,herido:1})
+   for(const [k,s] of [['acepta','Sí'],['no','No,']]){pon({cap:9,pie:1,x:161.6,z:50.2,bx:165,bz:59});hPepito();await contesta([s],()=>modo==='juego');o[k]=E.carpa}
+   pon({cap:10,pie:0,bx:150,bz:66});return o})
+  console.log(JSON.stringify(r));assert.equal(r.carpa[0],r.sin[0]+1,'la carpa no trae otro barco');assert(r.herido[1]>r.sin[1],'el padre herido pelea igual');assert.deepEqual([r.acepta,r.no],[1,2])})()])
+assert.deepEqual(err,[]);console.log('Todo bien');await b.close()})().catch(e=>{console.error('FALLO',e.message);process.exit(1)})

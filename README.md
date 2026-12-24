@@ -47,3 +47,4 @@ El APK necesita `aapt apksigner zipalign android-sdk-platform-23 dalvik-exchange
 - 0.4 · Menú de entrada animado, ajustes, pausa nueva, y se juega en vertical o en horizontal.
 - 0.9 · Escena de cine al comenzar, personajes que mueven la boca y parpadean, y la historia sin letreros de actos.
 - 1.0 · Todo rehecho sin formas de bolas y cajas: personajes modelados, casas con tejas, palmeras con hojas y luz del faro suave.
+- 1.1 · Una voz cuenta la historia, música en cada escena, 40 escenas de cine, decisiones que cambian el juego y siete finales. Todo con formas más naturales.

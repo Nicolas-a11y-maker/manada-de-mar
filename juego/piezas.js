@@ -35,7 +35,13 @@ function vivo(o){const m=new T.MeshPhongMaterial({vertexColors:true,side:T.Doubl
 #endif`)};return m}
 const solid=vivo(),solidH=vivo({skinning:true}),glow=new T.MeshBasicMaterial({vertexColors:true}),glowH=new T.MeshBasicMaterial({vertexColors:true,skinning:true}),vidrio=new T.MeshBasicMaterial({vertexColors:true})
 const cache={},pr=(k,f)=>cache[k]||(cache[k]=f().toNonIndexed())
-const BX=()=>pr('b',()=>new T.BoxGeometry(1,1,1)),CY=(a=1,b=1,n=10)=>pr(`c${a}_${b}_${n}`,()=>new T.CylinderGeometry(a,b,1,n)),SP=(n=12)=>pr('s'+n,()=>new T.SphereGeometry(1,n,max(6,n*.6|0))),IC=(d=0)=>pr('i'+d,()=>new T.IcosahedronGeometry(1,d))
+const BX=()=>pr('b',()=>new T.BoxGeometry(1,1,1)),CY=(a=1,b=1,n=10)=>{const g=pr(`c${a}_${b}_${n}`,()=>a?new T.CylinderGeometry(a,b,1,n<5?6:n<12?n+3:n):torno([[b,-.5],[b*.64,-.06],[b*.3,.32],[b*.1,.46],[0,.5]],max(8,n)));g.cy=[a,b,n];return g},SP=(n=12)=>pr('s'+n,()=>new T.SphereGeometry(1,n<7?8:n+4,n<7?6:n*.7+1|0)),IC=()=>rocaG(2)
+const torno=(p,n)=>new T.LatheGeometry(p.map(q=>new T.Vector2(...q)),n)
+// Un tronco o un barril con el canto redondeado
+const cilB=(g,sx,sy)=>{const [a,b,n]=g.cy,r=min(.045,min(sx,sy)*.24),u=(r/sx).toFixed(2)*1,v=(r/sy).toFixed(2)*1;return pr(`cb${a}_${b}_${n}_${u}_${v}`,()=>sinArea(torno([[0,-.5],[b-u,-.5],[b-u,-.5],[b,-.5+v],[a,.5-v],[a-u,.5],[a-u,.5],[0,.5]],max(12,n))))}
+const sinArea=g0=>{const g=g0.toNonIndexed(),p=g.attributes.position,n=g.attributes.normal,P=[],N=[],A=new T.Vector3,B=new T.Vector3,C=new T.Vector3;for(let i=0;i<p.count;i+=3){A.fromBufferAttribute(p,i);B.fromBufferAttribute(p,i+1).sub(A);C.fromBufferAttribute(p,i+2).sub(A);if(B.cross(C).length()>1e-7)for(let j=i;j<i+3;j++){P.push(p.getX(j),p.getY(j),p.getZ(j));N.push(n.getX(j),n.getY(j),n.getZ(j))}}const o=new T.BufferGeometry();o.setAttribute('position',new T.Float32BufferAttribute(P,3));o.setAttribute('normal',new T.Float32BufferAttribute(N,3));o.toNonIndexed=()=>o;return o}
+// Una hoja de pasto: fina, y doblada por la punta
+const brizna=()=>pr('br',()=>{const t=[],E=k=>[[.62*k*k,k-.5,-.8*(1-k)*(.5+k)],[.62*k*k,k-.5,.8*(1-k)*(.5+k)]];for(let i=0;i<3;i++){const [a,b]=E(i/3),[c,d]=E((i+1)/3);t.push(...a,...b,...d);if(i<2)t.push(...a,...d,...c)}const g=mallaT(t),n=g.attributes.normal;for(let i=0;i<n.count;i++)n.setXYZ(i,.2,.9,.2);return g})
 // Una caja con los bordes gastados: casi nada en la vida real tiene filo
 const cajas3={};function cajaB(w,h,d){const m=min(w,h,d),r=min(.045,m*.3),K=w.toFixed(2)+'_'+h.toFixed(2)+'_'+d.toFixed(2);return cajas3[K]||=(()=>{const S=[w,h,d],P=[],N=[],q=[.5-r/w,.5-r/h,.5-r/d]
   const V=(s,e)=>s.map((v,i)=>v*(i===e?.5:q[i])),cara=(l,n)=>{const [a,b,c]=l.map(v=>v[0]),u=[0,1,2].map(i=>(b[i]-a[i])*S[i]),v=[0,1,2].map(i=>(c[i]-a[i])*S[i]),k=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];if(k[0]*n[0]+k[1]*n[1]+k[2]*n[2]<0)l=[l[0],l[2],l[1]];for(const [p,e] of l){P.push(...p);const t=[0,0,0];t[e[0]]=e[1]*S[e[0]];N.push(...t)}}
@@ -43,6 +49,12 @@ const cajas3={};function cajaB(w,h,d){const m=min(w,h,d),r=min(.045,m*.3),K=w.to
     for(const u of[-1,1]){const p2=(v,E)=>{const t=[0,0,0];t[e]=s;t[a]=u;t[b]=v;return[V(t,E),[E,E===e?s:u]]},n=[0,0,0];n[e]=s;n[a]=u;cara([p2(-1,e),p2(1,e),p2(1,a)],n);cara([p2(-1,e),p2(1,a),p2(-1,a)],n)}}
   for(const x of[-1,1])for(const y of[-1,1])for(const z of[-1,1]){const t=[x,y,z];cara([0,1,2].map(e=>[V(t,e),[e,t[e]]]),t)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));return g})()}
+// Una pieza grande no es una tabla perfecta: cantos redondos de verdad y caras con un poco de panza
+function cajaC(w,h,d){const K='C'+w.toFixed(2)+'_'+h.toFixed(2)+'_'+d.toFixed(2);return cajas3[K]||=(()=>{const S=[w,h,d],m=min(w,h,d),r=min(.1,m*.2),t=[],R=S.map(s=>{const o=[-s/2,-s/2+r],n=clamp(round((s-2*r)/.95),1,3);for(let i=1;i<=n;i++)o.push(-s/2+r+(s-2*r)*i/n);return[...o,s/2]})
+  const P=p=>{const q=p.map((v,i)=>clamp(v,-S[i]/2+r,S[i]/2-r)),n=p.map((v,i)=>v-q[i]),l=hypot(...n)||1,k=r+(sin(p[0]*3.1+p[1]*2.3+w*7)+sin(p[2]*3.7-p[1]*2.9+d*5)+sin(p[0]*2.1-p[2]*2.6+h*3))*min(.011,m*.02)-.012;return q.map((v,i)=>(v+n[i]/l*k)/S[i])}
+  for(let e=0;e<3;e++)for(const s of[-1,1]){const a=(e+1)%3,b=(e+2)%3,V=(i,j)=>{const p=[0,0,0];p[e]=s*S[e]/2;p[a]=R[a][i];p[b]=R[b][j];return P(p)};for(let i=0;i<R[a].length-1;i++)for(let j=0;j<R[b].length-1;j++){const A=V(i,j),B=V(i+1,j),C=V(i+1,j+1),E=V(i,j+1);s>0?t.push(...A,...B,...C,...A,...C,...E):t.push(...A,...C,...B,...A,...E,...C)}}
+  // Las normales se calculan a tamaño real y se guardan para la caja de lado 1
+  const real_=mallaT(t.map((v,i)=>v*S[i%3])),g=suaviza(real_),n=g.attributes.normal,p=g.attributes.position;for(let i=0;i<p.count;i++){p.setXYZ(i,t[i*3],t[i*3+1],t[i*3+2]);n.setXYZ(i,n.getX(i)*w,n.getY(i)*h,n.getZ(i)*d)}return g})()}
 // Lo que se construye en tierra queda un poco torcido, como hecho a mano. Abajo no se mueve: por donde se camina es igual
 const tuerce=(v,y0)=>{const k=suave((v.y-y0-.1)/1.1),{x,y,z}=v;v.x+=k*(.05*sin(y*1.6+z*1.3+x*.5)+.028*sin(z*2.7+y*2.3));v.z+=k*(.05*sin(y*1.4+x*1.2-z*.6)+.028*sin(x*2.5-y*2.1));v.y+=k*.035*sin(x*1.9+z*1.6);return v}
 // Las puntas repetidas se guardan una sola vez: misma forma, menos trabajo para la tarjeta gráfica
@@ -56,8 +68,8 @@ class Build{
   constructor(base=0){this.q=[0,1,2].map(()=>[[],[],[],[]]);this.o=new T.Object3D();this.x=this.y=this.z=this.r=0;this.s=1;this.h=0;this.base=base;this.liso=0}
   at(x=0,y=0,z=0,r=0,s=1){Object.assign(this,{x,y,z,r,s});return this}
   add(g,col,x,y,z,sx=1,sy=sx,sz=sx,rx=0,ry=0,rz=0,lit=0){
-    if(lit===1&&g.parameters?.radiusTop===0)g=LLAMA()
-    if(g===BX()&&lit!==2&&min(sx,sy,sz)>.12&&max(sx,sy,sz)>.3)g=cajaB(sx,sy,sz)
+    if(lit===1&&g.cy?.[0]===0)g=LLAMA()
+    if(g===BX()&&lit!==2){const m=min(sx,sy,sz),M=max(sx,sy,sz);if(m>.26&&M>.5&&M<5)g=cajaC(sx,sy,sz);else if(m>.07&&M>.3)g=cajaB(sx,sy,sz)}else if(g.cy&&g.cy[0]&&!lit&&min(sx,sz)>.1&&sy>.08)g=cilB(g,min(sx,sz),sy)
     const o=this.o;o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.scale.set(sx,sy,sz);o.updateMatrix();const m=o.matrix.clone();o.position.set(this.x,this.y,this.z);o.rotation.set(0,this.r,0);o.scale.setScalar(this.s);o.updateMatrix();m.premultiply(o.matrix)
     const nm=new T.Matrix3().getNormalMatrix(m),v=new T.Vector3,a=g.attributes.position,n=g.attributes.normal,gc=g.attributes.color,c=new T.Color(col),q=this.q[+lit]
     for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(m);if(this.base===SUELO)tuerce(v,SUELO);q[0].push(v.x,v.y,v.z);const y=v.y;v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize();q[1].push(v.x,v.y,v.z)
@@ -66,7 +78,7 @@ class Build{
       // Lo que apoya en el suelo no se ve por debajo: fuera
       if(i%3===2&&this.base===SUELO&&v.y<-.9&&abs(y-SUELO)<.08&&[2,5,8].every(e=>abs(q[0][q[0].length-e]-SUELO)<.08)){q[0].length-=9;q[1].length-=9;q[2].length-=9;q[3].length-=3}}return this}
   box(c,x,y,z,w,h,d,ry=0,rz=0,lit){return this.add(BX(),c,x,y+h/2,z,w,h,d,0,ry,rz,lit)}
-  lit(c,x,y,z,w,h=w,d=w){const g=max(w,h,d)<2.2*min(w,h,d);return g?this.add(SP(12),c,x,y,z,w*.56,h*.56,d*.56,0,0,0,1):this.add(BX(),c,x,y,z,w,h,d,0,0,0,1)}
+  lit(c,x,y,z,w,h=w,d=w){const g=max(w,h,d)<2.2*min(w,h,d);if(g&&h<.46&&w<.41){const li=this.liso;this.liso=1;for(let i=0;i<4;i++)this.add(CY(1,1,5),'#3a3038',x+cos(i*PI/2+.78)*w*.5,y,z+sin(i*PI/2+.78)*w*.5,.016,h*1.15,.016);this.add(CY(1,1,10),'#3a3038',x,y-h*.58,z,w*.58,.03,w*.58).add(CY(.3,1,10),'#3a3038',x,y+h*.66,z,w*.62,h*.24,w*.62);this.liso=li}return g?this.add(SP(12),c,x,y,z,w*.42,h*.52,w*.42,0,0,0,1):this.add(BX(),c,x,y,z,w,h,d,0,0,0,1)}
   // Piel esculpida (figuras.js): va en la misma malla, con el peso de sus huesos
   piel(m,col){(this.pieles||=[]).push([m,col,[this.x,this.y,this.z,this.r,this.s]]);return this}
   sumarPieles(q,ix,w,I){const [P,N,C]=q,c=new T.Color();for(const [m,col,[x,y,z,r,s]] of this.pieles){const n0=P.length/3,co=cos(r),si=sin(r);c.set(col);for(let i=0;i<m.K.length;i++){const a=m.P[i*3]*s,e=m.P[i*3+1]*s+y,d=m.P[i*3+2]*s,u=m.N[i*3],v=m.N[i*3+2],k=(.64+.36*suave((e-this.base)/1.15))*(m.N[i*3+1]<-.4?.8:1)*m.K[i];P.push(a*co+d*si+x,e,-a*si+d*co+z);N.push(u*co+v*si,m.N[i*3+1],-u*si+v*co);C.push(c.r*k,c.g*k,c.b*k)}
@@ -103,8 +115,7 @@ function andar(g,v,dt,pose){const h=g.h,t=luzU.uT.value+g.id0*1.7,o=g.v+=(min(1,
 }
 // ---------- Animales
 const H_AVE=[[-1,0,0,0],[0,.03,.05,.09],[1,.03,.05,.42],[0,.03,.05,-.09],[3,.03,.05,-.42]]
-function ave(){const b=new Build();b.liso=1;b.add(SP(12),'#ffffff',0,0,0,.29,.125,.125).add(SP(10),'#ffffff',.27,.075,0,.1,.09,.085).add(CY(0,1,6),'#ff9d3c',.41,.06,0,.034,.14,.028,0,0,-PI/2).add(SP(8),'#c3cedf',-.32,.01,0,.17,.025,.1);for(const s of[-1,1])b.add(SP(5),D,.32,.1,s*.06,.018)
-  ;[1,-1].forEach((s,i)=>{b.h=1+i*2;b.add(SP(10),'#eef3fa',.02,.055,s*.25,.14,.028,.2);b.h=2+i*2;b.add(SP(10),'#d5deeb',-.02,.055,s*.56,.105,.022,.2).add(SP(8),'#38425e',-.05,.055,s*.74,.055,.018,.11)});const g=b.done(scene,H_AVE);g.f=rnd(g.id)*9;return g}
+function ave(){const b=new Build();b.liso=1;b.piel(pieza('ave'),'#ffffff');b.add(CY(0,1,8),'#ff9d3c',.41,.06,0,.034,.14,.028,0,0,-PI/2);for(const s of[-1,1])b.add(SP(8),D,.32,.1,s*.06,.018);const g=b.done(scene,H_AVE);g.f=rnd(g.id)*9;return g}
 function volar(g,dt){const t=luzU.uT.value,bate=suave(sin(t*.55+g.f)*1.6+.4);g.w=(g.w||0)+dt*(6+5*bate);const a=sin(g.w)*.62*bate+.16,b=sin(g.w-.9)*.55*bate-.14;g.h[1].rotation.x=-a;g.h[2].rotation.x=-b;g.h[3].rotation.x=a;g.h[4].rotation.x=b;g.h[0].position.y=-sin(g.w)*.04*bate}
 const PECES=[['#ff8f3f','#ffe1a8','#e4572e'],['#3fa7d6','#d7f2ff','#1f5f9a'],['#ffc857','#fff4cf','#e08a2a'],['#e4576e','#ffd6d6','#a32638']],H_PEZ=[[-1,0,0,0],[0,-.1,0,0],[1,-.32,0,0]]
 function pescado(b,c){const [a,p,f]=c;b.add(SP(12),a,.1,.01,0,.3,.17,.1).add(SP(10),p,.1,-.05,0,.265,.12,.092).add(SP(6),'#ffffff',.29,.045,.066,.036).add(SP(6),'#ffffff',.29,.045,-.066,.036).add(SP(6),D,.302,.047,.088,.021).add(SP(6),D,.302,.047,-.088,.021);b.add(SP(8),f,.05,.16,0,.15,.08,.014,0,0,-.25);for(const s of[-1,1])b.add(SP(6),f,.12,-.06,s*.11,.09,.014,.055,s*.5,s*.6,-.3);for(let i=0;i<3;i++)b.add(SP(8),f,.12-i*.1,.03,0,.018,.12-i*.012,.1-i*.01)
@@ -113,28 +124,33 @@ function pez3(c,p=scene){const b=new Build();b.liso=1;pescado(b,c);return b.done
 const colear=(g,t,k=1)=>{g.h[0].rotation.y=sin(t)*.13*k;g.h[1].rotation.y=sin(t-1)*.42*k;g.h[2].rotation.y=sin(t-1.9)*.65*k}
 // Lobezno blanco. Huesos: cuerpo, cabeza, 4 patas, cola
 const H_LOBO=[[-1,0,.34,0],[0,.27,.44,0],[0,.2,.3,.1],[0,.2,.3,-.1],[0,-.22,.3,.1],[0,-.22,.3,-.1],[0,-.32,.42,0]]
-function lobito(){const b=new Build(),c='#eef3fb',g='#b9c6dc';b.add(SP(12),c,0,.38,0,.33,.17,.155).add(SP(10),g,-.02,.45,0,.28,.11,.12).add(SP(10),c,.22,.42,0,.16,.17,.15);b.h=1;b.add(SP(12),c,.4,.55,0,.15,.14,.14).add(SP(8),c,.54,.51,0,.1,.06,.065).add(SP(5),D,.635,.525,0,.028);for(const s of[-1,1])b.add(CY(0,1,5),g,.36,.71,s*.08,.05,.14,.04).add(SP(5),D,.505,.585,s*.07,.022)
-  ;[[.2,.1],[.2,-.1],[-.22,.1],[-.22,-.1]].forEach(([x,z],i)=>{b.h=2+i;b.add(CY(1,.75,7),c,x,.17,z,.055,.32,.055).add(SP(6),g,x+.02,.03,z,.06,.035,.05)});b.h=6;b.add(SP(8),c,-.44,.46,0,.17,.075,.075,0,0,-.4).add(SP(6),g,-.56,.51,0,.08,.05,.05);b.h=0;const o=b.done(scene,H_LOBO);o.f=0;o.v=0;return o}
+function lobito(){const b=new Build(),c='#eef3fb';b.piel(pieza('lobito'),c);b.h=1;b.add(SP(8),D,.632,.523,0,.026,.022,.026);for(const s of[-1,1])b.add(SP(8),D,.507,.592,s*.068,.02,.024,.014);b.h=0;const o=b.done(scene,H_LOBO);o.f=0;o.v=0;return o}
 function trotar(g,v,dt){const o=g.v+=(min(1,v/3)-g.v)*min(1,dt*8),t=luzU.uT.value;g.f+=dt*(v?6+v*3:0);const s=sin(g.f);[1,-1,-1,1].forEach((k,i)=>g.h[2+i].rotation.z=k*s*.75*o);g.h[0].position.y=g.h[0].y0+abs(cos(g.f))*.05*o;g.h[6].rotation.y=sin(t*(o>.2?11:7))*.5;g.h[1].rotation.z=sin(t*.9)*.1;g.h[1].rotation.y=sin(t*.5)*.4*(1-o)}
 // ---------- Barcos
 const mallaT=t=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(t,3));g.computeVertexNormals();return g}
 function hull(L,Wd,H){ // casco: tres tablones de costado, borda y cubierta
-  const pts=[],N=14;for(let i=0;i<=N;i++){const u=i/N;pts.push([-L/2+L*u,Wd/2*(u<.5?.82+.18*u*2:cos((u-.5)*PI))])}
+  const pts=[],N=22;for(let i=0;i<=N;i++){const u=i/N;pts.push([-L/2+L*u,Wd/2*(u<.5?.82+.18*u*2:cos((u-.5)*PI))])}
   const loop=[...pts,...pts.slice(0,-1).reverse().map(([x,z])=>[x,-z])],sheer=x=>.22*H*(2*x/L)**2+(x>0?.25*H*(2*x/L)**3:0),ring=(s,y,sh)=>loop.map(([x,z])=>[x*s+(s<1?-L*.03:0),y+sheer(x)*(sh||0),z*s])
-  const band=(a,b)=>{const t=[];a.forEach((p,i)=>{const j=(i+1)%a.length;t.push(...p,...a[j],...b[i],...a[j],...b[j],...b[i])});return mallaT(t)},cap=r=>{const t=[];r.forEach((p,i)=>t.push(-L*.1,r[4][1],0,...p,...r[(i+1)%r.length]));return mallaT(t)}
+  const band=(a,b)=>{const t=[];a.forEach((p,i)=>{const j=(i+1)%a.length;t.push(...p,...a[j],...b[i],...a[j],...b[j],...b[i])});return suaviza(mallaT(t))}
+  // El costado son tablas montadas una sobre otra, con la panza curva
+  const F=[[-.55,.7,0],[-.24,.84,0],[.04,.915,0],[.28,.955,.1],[.5,.98,.45],[.72,.995,.75],[.93,1.005,1]],tabla=i=>{const [y0,s0,h0]=F[i],[y1,s1,h1]=F[i+1];return[band(ring(s0+.022,H*y0,h0),ring(s1+.002,H*(y1+.015),h1)),...(i?[band(ring(s0-.01,H*(y0+.01),h0),ring(s0+.022,H*y0,h0))]:[])]},cap=r=>{const t=[];r.forEach((p,i)=>t.push(-L*.1,r[4][1],0,...p,...r[(i+1)%r.length]));return mallaT(t)}
   const v=ring(.9,H,1),d=ring(.9,H*.72)
-  return{low:band(ring(.72,-H*.55),ring(.93,H*.28)),up:band(ring(.95,H*.26,.1),ring(.985,H*.62,.6)),up2:band(ring(1,H*.6,.6),ring(1.01,H*.93,1)),rim:band(ring(1.04,H*.92,1),ring(1.04,H*1.03,1)),rim2:band(ring(1.04,H*1.03,1),ring(.9,H*1.03,1)),inn:band(v,d),deck:cap(d),y:H*.72}}
-const sail=(w,h,bulge)=>{const g=new T.PlaneGeometry(w,h,6,8),p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i)/h,x=p.getX(i)/w;p.setXYZ(i,bulge*cos(y*PI)*(1-1.6*x*x),p.getY(i)+(y<-.4?.06*h*(1-4*x*x):0),p.getX(i))}const f=g.toNonIndexed();f.computeVertexNormals();return f}
+  return{tablas:[0,1,2,3,4,5].map(tabla),rim:band(ring(1.035,H*.91,1),ring(1.055,H*1.0,1)),rim2:band(ring(1.055,H*1.0,1),ring(1.02,H*1.05,1)),rim3:band(ring(1.02,H*1.05,1),ring(.9,H*1.04,1)),inn:band(v,d),deck:cap(d),y:H*.72}}
+const sail=(w,h,bulge)=>{const g=new T.PlaneGeometry(w,h,10,10),p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i)/h,x=p.getX(i)/w;p.setXYZ(i,bulge*cos(y*PI)*(1-1.6*x*x),p.getY(i)+(y<-.4?.06*h*(1-4*x*x):0),p.getX(i)*(1-.05*cos(y*PI)))}g.computeVertexNormals();return g.toNonIndexed()}
+// Una bandera al viento
+const bandera=()=>pr('bandera',()=>{const g=new T.PlaneGeometry(1,1,10,3),p=g.attributes.position;for(let i=0;i<p.count;i++){const k=.5-p.getX(i);p.setXYZ(i,-k,p.getY(i)*(1-.22*k)+.12*sin(k*5.2)*k,.13*sin(k*7.5)*(.25+k))}g.computeVertexNormals();return g})
 const ARR=new T.Vector3(0,1,0),cabo=(b,x,y,z,u,v,w,r=.018,c='#3a2a24')=>{const d=new T.Vector3(u-x,v-y,w-z),l=d.length(),e=new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(ARR,d.normalize()));return b.add(CY(1,1,4),c,(x+u)/2,(y+v)/2,(z+w)/2,r,l,r,e.x,e.y,e.z)}
-function ship(b,L,o={}){const Wd=o.w||L*.36,H=o.h||L*.17,q=hull(L,Wd,H),c=o.c||[WK,WD,WL,'#d99a5b'];b.add(q.low,c[0],0,0,0).add(q.up,c[1],0,0,0).add(q.up2,tono2(c[1],1.18),0,0,0).add(q.rim,c[2],0,0,0).add(q.rim2,c[2],0,0,0).add(q.inn,c[1],0,0,0).add(q.deck,c[3],0,0,0)
+function ship(b,L,o={}){const Wd=o.w||L*.36,H=o.h||L*.17,q=hull(L,Wd,H),c=o.c||[WK,WD,WL,'#d99a5b'];q.tablas.forEach((l,i)=>l.forEach((g,e)=>b.add(g,e?c[0]:i<3?tono2(c[0],[.86,1,.92][i]):tono2(c[1],[1,.88,1.12][i-3]),0,0,0)));b.add(q.rim3,c[2],0,0,0).add(q.rim,c[2],0,0,0).add(q.rim2,c[2],0,0,0).add(q.inn,c[1],0,0,0).add(q.deck,c[3],0,0,0)
   const y=q.y,masts=o.masts||[0],mh=o.mh||L*.72,sc=o.sail||CR
   for(let i=-3;i<=3;i++)b.box(tono2(c[3],i%2?.8:.9),-L*.07,y+.004,i*Wd*.105,L*(.72-abs(i)*.05),.012,.025)
   if(o.cabin!==0){const cl=L*.2,ch=H*.95,X=-L*.37;b.box(c[1],X,y,0,cl,ch,Wd*.72).box(c[2],X,y+ch,0,cl*1.12,.1,Wd*.82).box(c[0],X,y+ch+.1,0,cl*.95,.05,Wd*.66);for(const s of[-1,1]){b.lit('#ffd27a',X,y+ch*.55,s*Wd*.362,cl*.35,ch*.35,.04).box(c[2],X,y+ch*.32,s*Wd*.365,cl*.45,.05,.06);for(const k of[-1,1])b.box(c[2],X+k*cl*.46,y,s*Wd*.36,.08,ch,.08)}b.lit('#ffd27a',X+cl/2,y+ch*.5,0,.04,ch*.5,Wd*.16)}
   for(const m of masts){const k=m===0||masts.length===1?1:.82,h=mh*k,w=Wd*1.25*k,S=sail(w*.95,h*.52,L*.07);b.add(CY(.7,1,9),WK,m*L,y+h/2,0,L*.014,h,L*.014);b.add(CY(1,1,7),WK,m*L,y+h*.88,0,.06,w,.06,PI/2);b.add(CY(1,1,7),WK,m*L,y+h*.35,0,.06,w,.06,PI/2);b.add(S,sc,m*L+.05,y+h*.6,0);if(o.stripe)for(const s of[-.3,0,.3])b.add(sail(w*.13,h*.52,L*.07*(1-1.6*s*s)),o.stripe,m*L+.07,y+h*.6,s*w)
     for(const s of[-1,1]){cabo(b,m*L,y+h*.9,0,m*L-L*.09,H,s*Wd*.47);cabo(b,m*L,y+h*.9,0,m*L+L*.07,H,s*Wd*.47)}
-    if(o.nest!==0&&m===masts[0])b.add(CY(1,.75,10),WD,m*L,y+h*.95,0,L*.045,L*.05,L*.045).add(CY(1,1,10),WL,m*L,y+h*.95+L*.025,0,L*.049,.04,L*.049);b.box(o.flag||'#e4572e',m*L-.2,y+h*1.02,0,.4,.36,.035).box(o.flag||'#e4572e',m*L-.52,y+h*1.02+.05,0,.28,.26,.03,.2)}
+    if(o.nest!==0&&m===masts[0])b.add(CY(1,.75,10),WD,m*L,y+h*.95,0,L*.045,L*.05,L*.045).add(CY(1,1,10),WL,m*L,y+h*.95+L*.025,0,L*.049,.04,L*.049);b.add(bandera(),o.flag||'#e4572e',m*L,y+h*1.02+.18,0,.74,.4,.8)}
   if(masts.length)cabo(b,L*.6,H*1.55,0,masts[0]*L,y+mh*.85,0);b.add(CY(.6,1,7),WK,L*.53,H*1.4,0,.05,L*.24,.05,0,0,-1.27);if(o.guns)for(let i=0;i<o.guns;i++)for(const s of[-1,1])b.add(CY(.8,1,9),'#2b2f42',-L*.26+i*L*.1,H*.62,s*Wd*.47,.1,.5,.1,PI/2*s).box(c[0],-L*.26+i*L*.1,H*.42,s*Wd*.475,.28,.28,.05);return y}
-const barrel=(b,x,y,z,s=.3)=>{b.add(CY(1,.86,12),WL,x,y+s*1.5,z,s*.76,s,s*.76).add(CY(.86,1,12),WL,x,y+s*.5,z,s*.76,s,s*.76);for(const k of[.35,1,1.65])b.add(CY(1,1,12),'#4a4f63',x,y+s*k,z,s*(k===1?.78:.73),s*.13,s*(k===1?.78:.73));return b.add(CY(1,1,12),WD,x,y+s*2.01,z,s*.58,.02,s*.58)}
+// Duelas con panza, una junto a otra, y aros de hierro
+const duelas=()=>pr('duelas',()=>{const N=14,F=[0,.25,.75,1.25,1.75,2],R=y=>.64+.135*(1-(y-1)**2),t=[],c=[];for(let i=0;i<N;i++)for(let j=0;j<5;j++){const V=(u,y)=>{const a=(i+u)/N*PI*2,r=R(y)*(u===.5?1.02:.985);return[cos(a)*r,y,sin(a)*r]},q=.86+rnd(i*7)*.28;for(const u of[0,.5]){const A=V(u,F[j]),B=V(u+.5,F[j]),C=V(u+.5,F[j+1]),D_=V(u,F[j+1]);t.push(...A,...D_,...C,...A,...C,...B);for(const s of u?[1,1,.7,1,.7,.7]:[.7,.7,1,.7,1,1])c.push(q*s,q*s,q*s)}}const g=suaviza(mallaT(t));g.setAttribute('color',new T.Float32BufferAttribute(c,3));return g})
+const barrel=(b,x,y,z,s=.3)=>{b.add(duelas(),WL,x,y,z,s);for(const [k,r] of[[.3,.742],[.72,.785],[1.28,.785],[1.7,.742]])b.add(CY(1,1,14),'#4a4f63',x,y+s*k,z,s*r,s*.1,s*r);return b.add(CY(1,1,14),WD,x,y+s*1.93,z,s*.62,.02,s*.62)}
 const crate=(b,x,y,z,s=.5,r=0)=>{b.box(WL,x,y,z,s*.94,s*.96,s*.94,r);const co=cos(r),si=sin(r);for(const k of[0,.84])b.box(WD,x,y+s*k,z,s*1.02,s*.15,s*1.02,r);for(const u of[-1,1])for(const v of[-1,1])b.box(WD,x+(u*co+v*si)*s*.45,y,z+(-u*si+v*co)*s*.45,s*.13,s*.98,s*.13,r);return b}
 // ---------- Casas. Cada ventana se apunta en VENTANAS para que su luz caiga en la calle y en el agua
 const VENTANAS=[]
