@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Manada de mar</title>
-<meta name="claude:search" content="Juego de supervivencia y piratas en español con vista isométrica de maqueta. Acto 1: escapas de noche de un puerto lleno de guardias, remas, buscas agua y comida, pescas, reclutas tripulación, mejoras la barca y huyes de un barco de velas negras. Mundo abierto en el mar, historia con decisiones, joystick táctil o teclado.">
+<meta name="claude:search" content="Juego de supervivencia y piratas en español con vista isométrica de maqueta. Tres actos: escapas de noche de un puerto, sobrevives, pescas, reclutas tripulación, comercias, robas un mapa, liberas una tortuga gigante, cruzas una tormenta y peleas con cañones. Tiene tres finales. Mundo abierto en el mar, historia con decisiones, joystick táctil o teclado.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <style>
 @font-face{font-family:Pirata;src:url(letras/pirata.woff2)}
@@ -24,8 +24,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #bv i{background:#e4572e}#ba i{background:#58b9d6}#bb i{background:#c07a45}
 .low{animation:low 1s infinite alternate}@keyframes low{to{background:#8e2b1c}}
 #inv{position:absolute;right:12px;top:calc(var(--st) + 62px);display:grid;gap:6px;justify-items:end}
-#inv button,#wood{background:#0e1a2ee6;min-height:44px;padding:6px 12px;border-radius:8px;font:800 16px/1 Alegreya,sans-serif;display:flex;align-items:center;gap:6px}
-#wood{min-height:34px}
+#inv button,#wood,#oro{background:#0e1a2ee6;min-height:44px;padding:6px 12px;border-radius:8px;font:800 16px/1 Alegreya,sans-serif;display:flex;align-items:center;gap:6px}
+#wood,#oro{min-height:34px}#oro{color:var(--gold)}
 #pause{position:absolute;right:12px;top:var(--st);width:48px;padding:12px;background:#0e1a2ee6}
 #goal{position:absolute;left:12px;top:calc(var(--st) + 124px);max-width:min(62vw,300px);display:flex;align-items:center;gap:8px;background:var(--gold);color:var(--ink);border-radius:8px;padding:7px 11px;font:800 15px/1.15 Alegreya,sans-serif}
 #goal svg{width:20px;height:20px;flex:none}
@@ -59,7 +59,7 @@ h1{font:400 clamp(52px,15vw,96px)/.95 Pirata,serif;color:var(--gold);margin:0 0 
 <div id="hud" hidden>
 <div id="bars"><div class="bar" id="bv"><span>Vida</span><div><i></i></div></div><div class="bar" id="bc"><span>Comida</span><div><i></i></div></div><div class="bar" id="ba"><span>Agua</span><div><i></i></div></div><div class="bar" id="bb"><span>Barco</span><div><i></i></div></div></div>
 <button id="pause" aria-label="Pausa"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg></button>
-<div id="inv"><button id="eat">Comer · <span id="nc">0</span></button><button id="drink">Beber · <span id="na">0</span></button><div id="wood">Madera · <span id="nm">0</span></div></div>
+<div id="inv"><button id="eat">Comer · <span id="nc">0</span></button><button id="drink">Beber · <span id="na">0</span></button><div id="wood">Madera · <span id="nm">0</span></div><div id="oro" hidden>Monedas · <span id="no">0</span></div></div>
 <div id="goal"><svg id="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 19-8-5-8 5z" fill="currentColor"/></svg><span id="gt"></span></div>
 <div id="eye" role="status" hidden>¡Te están viendo!<div><i></i></div></div>
 <div id="fish" hidden>Toca «Tirar» cuando la marca pase por lo amarillo<div><b id="fz"></b><b id="fm"></b></div></div>
@@ -72,5 +72,5 @@ h1{font:400 clamp(52px,15vw,96px)/.95 Pirata,serif;color:var(--gold);margin:0 0 
 <div class="up" id="up" hidden><p id="un"></p><button id="ub">Actualizar</button></div>
 <div class="row"><button class="go" id="play">Empezar</button><button id="snd" aria-pressed="true">Sonido: sí</button><button id="fresh" hidden>Partida nueva</button><button id="chk" hidden>Buscar actualización</button></div>
 <p class="ver" id="ver"></p></div>
-<script src="three.min.js"></script><script src="version.js"></script><script src="piezas.js"></script><script src="mundo.js"></script><script src="juego.js"></script>
+<script src="three.min.js"></script><script src="version.js"></script><script src="piezas.js"></script><script src="mundo.js"></script><script src="juego.js"></script><script src="actos.js"></script>
 </body></html>
