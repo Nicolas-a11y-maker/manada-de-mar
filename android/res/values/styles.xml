@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="mar">#14213D</color>
+    <style name="Mar" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/mar</item>
+        <item name="android:statusBarColor">@color/mar</item>
+        <item name="android:navigationBarColor">@color/mar</item>
+    </style>
+</resources>

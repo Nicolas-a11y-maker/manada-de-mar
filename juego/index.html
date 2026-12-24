@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Manada de mar</title>
+<meta name="claude:search" content="Juego de supervivencia y piratas en español con vista isométrica de maqueta. Acto 1: escapas de noche de un puerto lleno de guardias, remas, buscas agua y comida, pescas, reclutas tripulación, mejoras la barca y huyes de un barco de velas negras. Mundo abierto en el mar, historia con decisiones, joystick táctil o teclado.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<style>
+@font-face{font-family:Pirata;src:url(letras/pirata.woff2)}
+@font-face{font-family:Alegreya;font-weight:500;src:url(letras/alegreya-500.woff2)}
+@font-face{font-family:Alegreya;font-weight:800;src:url(letras/alegreya-800.woff2)}
+:root{color-scheme:dark;--ink:#0e1a2e;--mid:#27395c;--paper:#fdf0d5;--gold:#ffc857;--red:#c4411b;--st:max(12px,env(safe-area-inset-top,0px));--sb:max(20px,env(safe-area-inset-bottom,0px))}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:#14213d;color:var(--paper);font:500 18px/1.35 Alegreya,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+[hidden]{display:none!important}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:800 18px/1.15 Alegreya,sans-serif;color:var(--paper);border:0;border-radius:10px;min-height:48px;padding:10px 18px;background:var(--mid);cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#hud{position:fixed;inset:0;pointer-events:none}
+#hud button{pointer-events:auto}
+#bars{position:absolute;left:12px;top:var(--st);display:grid;gap:6px;width:min(46vw,190px)}
+.bar{display:flex;align-items:center;gap:8px;background:#0e1a2ee6;border-radius:8px;padding:5px 9px;font:800 14px/1 Alegreya,sans-serif}
+.bar span{width:44px}.bar div{flex:1;height:9px;background:#27395c;border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;transform-origin:left;background:var(--gold)}
+#bv i{background:#e4572e}#ba i{background:#58b9d6}#bb i{background:#c07a45}
+.low{animation:low 1s infinite alternate}@keyframes low{to{background:#8e2b1c}}
+#inv{position:absolute;right:12px;top:calc(var(--st) + 62px);display:grid;gap:6px;justify-items:end}
+#inv button,#wood{background:#0e1a2ee6;min-height:44px;padding:6px 12px;border-radius:8px;font:800 16px/1 Alegreya,sans-serif;display:flex;align-items:center;gap:6px}
+#wood{min-height:34px}
+#pause{position:absolute;right:12px;top:var(--st);width:48px;padding:12px;background:#0e1a2ee6}
+#goal{position:absolute;left:12px;top:calc(var(--st) + 124px);max-width:min(62vw,300px);display:flex;align-items:center;gap:8px;background:var(--gold);color:var(--ink);border-radius:8px;padding:7px 11px;font:800 15px/1.15 Alegreya,sans-serif}
+#goal svg{width:20px;height:20px;flex:none}
+#act{position:absolute;right:20px;bottom:calc(var(--sb) + 12px);min-width:112px;min-height:76px;max-width:46vw;background:var(--red);border-radius:16px;font-size:19px}
+#stick{position:absolute;width:116px;height:116px;margin:-58px;border-radius:50%;background:#fdf0d533}
+#stick i{position:absolute;inset:34px;border-radius:50%;background:var(--paper)}
+#toast{position:absolute;z-index:1;left:16px;right:16px;bottom:calc(var(--sb) + 112px);margin:auto;width:fit-content;max-width:440px;background:var(--paper);color:var(--ink);border-radius:10px;padding:11px 17px;text-align:center;font-weight:800}
+#eye{position:absolute;left:50%;top:40%;width:150px;margin-left:-75px;text-align:center;font:800 16px/1.2 Alegreya,sans-serif;background:#0e1a2ee6;border-radius:8px;padding:8px}
+#eye div{height:10px;margin-top:6px;background:var(--mid);border-radius:5px;overflow:hidden}#eye i{display:block;height:100%;background:var(--red);transform-origin:left}
+#fish{position:absolute;left:24px;right:24px;margin:auto;max-width:380px;bottom:calc(var(--sb) + 118px);background:#0e1a2ef2;border-radius:12px;padding:14px;text-align:center;font-weight:800}
+#fish div{position:relative;height:30px;margin-top:10px;background:#2aa7b0;border-radius:8px;overflow:hidden}
+#fz{position:absolute;top:0;bottom:0;background:var(--gold)}#fm{position:absolute;top:0;bottom:0;left:0;width:6px;margin-left:-3px;background:var(--red)}
+#box{position:fixed;inset:auto 0 0;z-index:3;background:#0e1a2ef5;padding:18px max(18px,calc(50vw - 340px)) calc(var(--sb) + 4px);max-height:74%;overflow:auto}
+#who{font:400 30px/1 Pirata,serif;color:var(--gold);margin:0 0 6px}
+#say{margin:0 0 14px;font-size:20px;min-height:54px}
+#opts{display:grid;gap:8px}#opts button{text-align:left;background:var(--mid)}
+#fade{position:fixed;inset:0;z-index:2;background:#0a1222;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;opacity:0;pointer-events:none;transition:opacity .7s}
+#fade.on{opacity:1;pointer-events:auto}
+#fade h2{font:400 clamp(40px,11vw,72px)/1 Pirata,serif;color:var(--gold);margin:0 0 12px}#fade p{max-width:34ch;margin:0;font-size:20px}
+.panel{position:fixed;z-index:4;inset:auto 0 0;background:#0e1a2ef5;padding:22px max(20px,calc(50vw - 340px)) calc(var(--sb) + 8px);max-height:92%;overflow:auto}
+h1{font:400 clamp(52px,15vw,96px)/.95 Pirata,serif;color:var(--gold);margin:0 0 8px}
+.panel p{margin:0 0 14px;max-width:56ch}
+.panel .row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.go{background:var(--red)}
+.up{background:var(--gold);color:var(--ink);border-radius:10px;padding:12px 14px;margin-bottom:14px}.up p{margin:0 0 10px;font-weight:800}
+.up button{background:var(--ink)}
+.ver{font-size:15px;opacity:.85;margin:0!important}
+@media(prefers-reduced-motion:reduce){.low{animation:none;background:#8e2b1c}#fade{transition:none}}
+</style></head><body>
+<canvas id="cv" aria-label="El mar y las islas, en maqueta"></canvas>
+<div id="hud" hidden>
+<div id="bars"><div class="bar" id="bv"><span>Vida</span><div><i></i></div></div><div class="bar" id="bc"><span>Comida</span><div><i></i></div></div><div class="bar" id="ba"><span>Agua</span><div><i></i></div></div><div class="bar" id="bb"><span>Barco</span><div><i></i></div></div></div>
+<button id="pause" aria-label="Pausa"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg></button>
+<div id="inv"><button id="eat">Comer · <span id="nc">0</span></button><button id="drink">Beber · <span id="na">0</span></button><div id="wood">Madera · <span id="nm">0</span></div></div>
+<div id="goal"><svg id="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 19-8-5-8 5z" fill="currentColor"/></svg><span id="gt"></span></div>
+<div id="eye" role="status" hidden>¡Te están viendo!<div><i></i></div></div>
+<div id="fish" hidden>Toca «Tirar» cuando la marca pase por lo amarillo<div><b id="fz"></b><b id="fm"></b></div></div>
+<div id="toast" role="status" hidden></div>
+<div id="stick" hidden><i></i></div>
+<button id="act" hidden></button></div>
+<div id="box" role="dialog" aria-label="Conversación" hidden><p id="who"></p><p id="say" aria-live="polite"></p><div id="opts"></div></div>
+<div id="fade" role="status"><h2 id="ft"></h2><p id="fp"></p></div>
+<div class="panel" id="menu"><h1>Manada de mar</h1><p id="mt">Te culpan de matar al gobernador. No fuiste tú. Escapa, sobrevive y encuentra a los tuyos.</p>
+<div class="up" id="up" hidden><p id="un"></p><button id="ub">Actualizar</button></div>
+<div class="row"><button class="go" id="play">Empezar</button><button id="snd" aria-pressed="true">Sonido: sí</button><button id="fresh" hidden>Partida nueva</button><button id="chk" hidden>Buscar actualización</button></div>
+<p class="ver" id="ver"></p></div>
+<script src="three.min.js"></script><script src="version.js"></script><script src="piezas.js"></script><script src="mundo.js"></script><script src="juego.js"></script>
+</body></html>

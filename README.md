@@ -1,0 +1,28 @@
+# Manada de mar
+
+Juego de supervivencia y piratas, en maqueta isométrica. Te culpan de matar al gobernador: escapa, sobrevive y encuentra a los tuyos.
+
+**Instalar en Android:** descarga [ManadaDeMar.apk](https://raw.githubusercontent.com/Nicolas-a11y-maker/manada-de-mar/main/ManadaDeMar.apk) y ábrelo. Después el juego se actualiza desde su propio menú, sin perder la partida. Este repositorio debe seguir siendo público para que eso funcione.
+
+## Qué hay aquí
+
+| Archivo | Qué es |
+|---|---|
+| `juego/mundo.js` | El puerto (un dibujo hecho con letras), las islas, las rocas, el mar y la luz |
+| `juego/juego.js` | Reglas, historia, tripulación, guardias, el Cazador y controles |
+| `juego/piezas.js` | Las piezas de la maqueta: personas, barcos, casas, palmeras |
+| `android/` | La app que muestra el juego y baja las versiones nuevas |
+| `herramientas/prueba.js` | Juega el acto entero y avisa si algo quedó imposible |
+| `herramientas/publicar.sh` | Prepara una versión nueva |
+
+## Sacar una versión
+
+1. Sube `code` y `name` en `juego/version.js`.
+2. `node herramientas/prueba.js`
+3. `bash herramientas/publicar.sh "Qué hay de nuevo"` y sube los cambios a `main`.
+
+El APK necesita `aapt apksigner zipalign android-sdk-platform-23 dalvik-exchange` y la llave en `android/clave/` (`manada.keystore` y `clave.txt`). La llave no está aquí a propósito. Sin ella se pueden seguir sacando actualizaciones del juego; solo hace falta para cambiar la app misma.
+
+## Versiones
+
+- 0.1 · Acto 1, La huida.
