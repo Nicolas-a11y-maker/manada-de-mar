@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Manada de mar</title>
-<meta name="claude:search" content="Juego de supervivencia y piratas en español con vista isométrica de maqueta. Tres actos: escapas de noche de un puerto, sobrevives, pescas, reclutas tripulación, comercias, robas un mapa, liberas una tortuga gigante, cruzas una tormenta y peleas con cañones. Tiene tres finales. Mundo abierto en el mar, historia con decisiones, joystick táctil o teclado.">
+<meta name="claude:search" content="Juego de supervivencia y piratas en español con vista isométrica de maqueta. Seis actos: escapas de noche de un puerto, sobrevives, pescas, reclutas tripulación, robas un mapa, cruzas una tormenta, rompes el hielo del norte, evacúas un volcán y vuelves para liberar el puerto. Si cae el capitán, otro hereda la capucha. Mundo abierto en el mar, historia con decisiones, joystick táctil o teclado.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <style>
 @font-face{font-family:Pirata;src:url(letras/pirata.woff2)}
@@ -21,7 +21,13 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .bar{display:flex;align-items:center;gap:8px;background:#0e1a2ee6;border-radius:8px;padding:5px 9px;font:800 14px/1 Alegreya,sans-serif}
 .bar span{width:44px}.bar div{flex:1;height:9px;background:#27395c;border-radius:5px;overflow:hidden}
 .bar i{display:block;height:100%;transform-origin:left;background:var(--gold)}
-#bv i{background:#e4572e}#ba i{background:#58b9d6}#bb i{background:#c07a45}
+#bv i{background:#e4572e}#ba i{background:#58b9d6}#bb i{background:#c07a45}#bf i{background:#ff9f45}
+/* Volumen: borde de luz arriba y sombra abajo, como madera pintada */
+.bar,#inv button,#wood,#oro,#pause{box-shadow:inset 0 1px 0 #ffffff24,inset 0 -2px 0 #00000059,0 3px 7px #0007;background:linear-gradient(#1c2d4dee,#0c1628ee)!important}.bar.low{background:#8e2b1c!important}
+.bar div{box-shadow:inset 0 2px 3px #0008}.bar i{box-shadow:inset 0 2px 0 #ffffff59,inset 0 -2px 0 #0003}
+#act{box-shadow:inset 0 2px 0 #ffffff4d,inset 0 -5px 0 #0004,0 5px 12px #0008}#act:active{transform:translateY(3px);box-shadow:inset 0 2px 0 #ffffff33,inset 0 -2px 0 #0004,0 2px 5px #0008}
+#goal{box-shadow:inset 0 1px 0 #fff8,inset 0 -2px 0 #0003,0 3px 8px #0006}
+.cinco #goal{margin-top:30px}
 .low{animation:low 1s infinite alternate}@keyframes low{to{background:#8e2b1c}}
 #inv{position:absolute;right:calc(var(--sr) + 12px);top:calc(var(--st) + 62px);display:grid;gap:6px;justify-items:end}
 #inv button,#wood,#oro{background:#0e1a2ee6;min-height:44px;padding:6px 12px;border-radius:8px;font:800 16px/1 Alegreya,sans-serif;display:flex;align-items:center;gap:6px}
@@ -50,7 +56,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .ola{position:fixed;left:0;right:0;top:0;height:calc(100% + 170px);pointer-events:none;transform:translateY(calc(100vh + 70px));transition:transform 1s cubic-bezier(.5,0,.2,1)}
 .ola i{position:absolute;inset:0 -480px 0 0;animation:deriva var(--v) linear infinite}
 .ola i::before{content:"";position:absolute;inset:0 0 auto;height:44px;background:var(--c) 0 0/480px 44px repeat-x;-webkit-mask:var(--m) 0 0/480px 44px repeat-x;mask:var(--m) 0 0/480px 44px repeat-x}
-.ola i::after{content:"";position:absolute;inset:43px 0 0;background:var(--c)}
+.ola i::after{content:"";position:absolute;inset:43px 0 0;background:linear-gradient(#0000,#00000047 420px),var(--c)}
 .ola b{position:absolute;inset:0 -480px 0 0;height:44px;background:#dff3f5;-webkit-mask:var(--m) 0 0/480px 44px repeat-x;mask:var(--m) 0 0/480px 44px repeat-x;transform:translateY(-5px);opacity:var(--e);animation:deriva2 var(--v) linear infinite}
 :root{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 44' preserveAspectRatio='none'%3E%3Cpath d='M0 26C30 26 50 4 84 4S136 30 168 30 214 10 246 10 300 34 332 34 380 14 408 14 450 26 480 26V44H0Z'/%3E%3C/svg%3E")}
 @keyframes deriva{to{transform:translateX(-480px)}}@keyframes deriva2{from{transform:translate(0,-5px)}to{transform:translate(-480px,-5px)}}
@@ -81,7 +87,7 @@ h1 i{display:inline-block;font-style:normal;color:#22304f;opacity:0;transform:tr
 #perg{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:var(--st) 14px var(--sb);background:#0a122299;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .5s}
 #perg.on{opacity:1;visibility:visible;transition:opacity .3s}
 #rollo{position:relative;width:min(100%,430px);color:#2a1a14}
-#hoja{background:#f3dfb4;margin:0 14px;padding:36px 22px 34px;max-height:calc(100vh - 70px);overflow:auto;clip-path:inset(50% 0);transition:clip-path .55s cubic-bezier(.6,0,.2,1)}
+#hoja{background:radial-gradient(ellipse at 50% 45%,#f9ebc8,#eed6a4 78%,#d9b878);margin:0 14px;padding:36px 22px 34px;max-height:calc(100vh - 70px);overflow:auto;clip-path:inset(50% 0);transition:clip-path .55s cubic-bezier(.6,0,.2,1)}
 #perg.on #hoja{clip-path:inset(0)}
 .palo{position:absolute;left:0;right:0;height:24px;border-radius:12px;background:linear-gradient(#c07a45,#8a4b2f 70%);z-index:1;transition:top .55s cubic-bezier(.6,0,.2,1)}.palo::before,.palo::after{content:"";position:absolute;top:-4px;width:15px;height:32px;border-radius:6px;background:#4b2a22}.palo::before{left:-3px}.palo::after{right:-3px}
 .palo{top:calc(50% - 24px)}.palo+.palo{top:50%}#perg.on .palo{top:-8px}#perg.on .palo+.palo{top:calc(100% - 16px)}
@@ -92,6 +98,7 @@ h1 i{display:inline-block;font-style:normal;color:#22304f;opacity:0;transform:tr
 #hoja input{width:100%;height:32px;accent-color:#c4411b;margin:0}
 #hoja fieldset{border:0;margin:6px 0 0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}#hoja legend{font-weight:800;padding:0 0 6px}
 #hoja fieldset button{margin:0;padding:8px 4px;font-size:16px;background:#e0c48d;color:#2a1a14}#hoja fieldset button[aria-pressed=true]{background:#27395c;color:#fff6e0}
+#hoja .pagina{font-size:21px;line-height:1.45;min-height:8.7em;margin:0;text-align:left;text-wrap:pretty}#hoja .firma{font-weight:800;color:#8e2b1c;margin:0 0 10px}#hoja .cuenta{font-size:15px;margin:8px 0 0}#hoja .pasar{display:grid;grid-template-columns:1fr 1fr;gap:8px}#hoja button:disabled{opacity:.4;cursor:default}
 #hoja button:focus-visible{outline-color:#27395c}
 /* ---------- Teléfono acostado */
 @media(orientation:landscape) and (max-height:560px){
@@ -102,13 +109,13 @@ h1 i{display:inline-block;font-style:normal;color:#22304f;opacity:0;transform:tr
 #rollo{width:min(100%,640px)}#hoja{padding:28px 24px 26px;max-height:calc(100vh - 44px)}#hoja h2{font-size:34px;margin-bottom:6px}#hoja .dos{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
 #box{padding-top:12px;max-height:64%}#who{font-size:25px;margin:0 0 2px}#say{font-size:18px;min-height:26px;margin-bottom:10px}#opts{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 #toast{bottom:calc(var(--sb) + 4px);max-width:min(440px,calc(100vw - 340px))}#fish{bottom:calc(var(--sb) + 6px)}
-#bars{grid-template-columns:1fr 1fr;width:min(48vw,350px)}#goal{top:calc(var(--st) + 66px)}
+#hoja .pagina{min-height:5.8em;font-size:18px}.cinco #goal{margin-top:30px}#bars{grid-template-columns:1fr 1fr;width:min(48vw,350px)}#goal{top:calc(var(--st) + 66px)}
 #inv{display:flex;top:var(--st);right:calc(var(--sr) + 68px)}#inv button,#wood,#oro{min-height:48px;font-size:15px;padding:6px 9px}}
 @media(prefers-reduced-motion:reduce){.low{animation:none;background:#8e2b1c}#fade{transition:none}.ola,.tabla,#hoja,.palo,h1 i,.up,#ver,#perg,h1{transition:none!important}.ola i,.ola b,.tabla>div,.luz h1 i{animation:none}}
 </style></head><body>
 <canvas id="cv" aria-label="El mar y las islas, en maqueta"></canvas>
 <div id="hud" hidden>
-<div id="bars"><div class="bar" id="bv"><span>Vida</span><div><i></i></div></div><div class="bar" id="bc"><span>Comida</span><div><i></i></div></div><div class="bar" id="ba"><span>Agua</span><div><i></i></div></div><div class="bar" id="bb"><span>Barco</span><div><i></i></div></div></div>
+<div id="bars"><div class="bar" id="bv"><span>Vida</span><div><i></i></div></div><div class="bar" id="bc"><span>Comida</span><div><i></i></div></div><div class="bar" id="ba"><span>Agua</span><div><i></i></div></div><div class="bar" id="bb"><span>Barco</span><div><i></i></div></div><div class="bar" id="bf" hidden><span>Calor</span><div><i></i></div></div></div>
 <button id="pause" aria-label="Pausa"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg></button>
 <div id="inv"><button id="eat">Comer · <span id="nc">0</span></button><button id="drink">Beber · <span id="na">0</span></button><div id="wood">Madera · <span id="nm">0</span></div><div id="oro" hidden>Monedas · <span id="no">0</span></div></div>
 <div id="goal"><svg id="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 19-8-5-8 5z" fill="currentColor"/></svg><span id="gt"></span></div>
@@ -126,5 +133,5 @@ h1 i{display:inline-block;font-style:normal;color:#22304f;opacity:0;transform:tr
 <div class="ola" id="o2"><b></b><i></i></div><div class="ola" id="o3"><b></b><i></i></div>
 <p id="ver"></p>
 <div id="perg" role="dialog" aria-modal="true" aria-label="Pergamino"><div id="rollo"><div class="palo"></div><div class="palo"></div><div id="hoja"></div></div></div>
-<script src="three.min.js"></script><script src="version.js"></script><script src="piezas.js"></script><script src="mundo.js"></script><script src="juego.js"></script><script src="actos.js"></script><script src="menu.js"></script>
+<script src="three.min.js"></script><script src="version.js"></script><script src="piezas.js"></script><script src="mundo.js"></script><script src="graficos.js"></script><script src="juego.js"></script><script src="actos.js"></script><script src="relevo.js"></script><script src="actos456.js"></script><script src="menu.js"></script>
 </body></html>

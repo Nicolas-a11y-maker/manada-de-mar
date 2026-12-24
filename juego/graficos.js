@@ -1,0 +1,66 @@
+'use strict'
+// Los cuatro niveles de gráficos, los reflejos del agua, las luces de las ventanas, las chispas y el acabado de la imagen
+const NIVELES=['Bajo','Medio','Alto','Súper alto'],N2=ren.capabilities.isWebGL2
+let cal=2,rt=null
+const lienzo=(n,f)=>{const c=document.createElement('canvas');c.width=c.height=n;f(c.getContext('2d'),n);return new T.CanvasTexture(c)}
+const suaveT=lienzo(64,(g,n)=>{const d=g.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);d.addColorStop(0,'#fff');d.addColorStop(.35,'#ffffff88');d.addColorStop(1,'#fff0');g.fillStyle=d;g.fillRect(0,0,n,n)})
+
+// ---------- La luz que sale de cada ventana: cae en el suelo con la forma de sus cristales
+const charcoM=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-2,uniforms:{uN:{value:0}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'uniform float uN;varying vec2 u;void main(){float b=.03+u.y*.17,x=abs(u.x-.5)*2.;float a=smoothstep(1.,1.-b*2.6,x)*pow(1.-u.y,1.35)*smoothstep(0.,.06,u.y);a*=1.-.5*(1.-smoothstep(.0,.07+u.y*.12,abs(u.x-.5)))*(1.-u.y);a*=1.-.4*(1.-smoothstep(.0,.05,abs(u.y-.34)));gl_FragColor=vec4(vec3(1.,.66,.27)*a*uN*.8,1.);}'})
+{const p=[],u=[],y=SUELO+.075;for(const [x,,z,X,w,h] of VENTANAS){const l=1.1+h*.85,a=w*.62,b=w*1.25,o=.06;const q=X?[[x+o,z+a],[x+o,z-a],[x+l,z-b],[x+l,z+b]]:[[x-a,z+o],[x+a,z+o],[x+b,z+l],[x-b,z+l]],t=[[0,0],[1,0],[1,1],[0,1]];for(const i of[0,2,1,0,3,2]){p.push(q[i][0],y,q[i][1]);u.push(...t[i])}}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));var charcos=new T.Mesh(g,charcoM);charcos.frustumCulled=false;charcoM.side=T.DoubleSide;scene.add(charcos)}
+// Halo de faroles y fogatas
+const haloM=new T.PointsMaterial({map:suaveT,color:'#ff9f45',transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,size:60,sizeAttenuation:false})
+{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(FAROLES.filter(f=>f[3]!==0).flatMap(f=>f.slice(0,3)),3));var halos=new T.Points(g,haloM);halos.frustumCulled=false;scene.add(halos)}
+// Luces que se ven en el agua: faroles y ventanas cerca de la costa
+const REFLEJOS=[...FAROLES.map(([x,y,z])=>[x,y,z,1]),...VENTANAS.map(([x,y,z,X])=>[x+(X?.1:0),y,z+(X?0:.1),.6])].filter(([x,,z])=>agua(x,z)>-5)
+
+// ---------- Chispas: gotas, humo, brasas, nieve. Un solo dibujo para todas
+const NP=320,parts=Array.from({length:NP},()=>({t:9,d:1})),paG=new T.BufferGeometry(),paP=new Float32Array(NP*3),paC=new Float32Array(NP*4),paS=new Float32Array(NP);paG.setAttribute('position',new T.BufferAttribute(paP,3));paG.setAttribute('col',new T.BufferAttribute(paC,4));paG.setAttribute('tam',new T.BufferAttribute(paS,1))
+const paM=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{m:{value:suaveT},k:{value:1}},vertexShader:'attribute vec4 col;attribute float tam;uniform float k;varying vec4 c;void main(){c=col;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=tam*k;}',fragmentShader:'uniform sampler2D m;varying vec4 c;void main(){float a=texture2D(m,gl_PointCoord).a;a=smoothstep(.12,.5,a);gl_FragColor=vec4(c.rgb,c.a*a);}'})
+const chispas=new T.Points(paG,paM);chispas.frustumCulled=false;chispas.renderOrder=4;scene.add(chispas);let ip=0;const pc=new T.Color()
+function chispa(x,y,z,vx,vy,vz,d,tam,c,g=9,a=1,crece=0){if(!cal&&ip%2){ip++;return}const q=parts[ip++%NP];pc.set(c);Object.assign(q,{x,y,z,vx,vy,vz,d,tam,g,a,crece,t:0,r:pc.r,v:pc.g,b:pc.b})}
+function salpica(x,z,n=14,f=1,y=ola(x,z)){for(let i=0;i<n;i++){const a=Math.random()*PI*2,v=(.5+Math.random()*1.3)*f;chispa(x+cos(a)*.15,y+.05,z+sin(a)*.15,cos(a)*v,(2+Math.random()*2.6)*f,sin(a)*v,.5+Math.random()*.4,(.09+Math.random()*.12)*(.7+f*.3),i%3?'#dff6fa':'#ffffff',9.5,.95)}onda(x,z,f)}
+function moverChispas(dt){parts.forEach((q,i)=>{const v=q.t<q.d;if(v){q.t+=dt;q.vy-=q.g*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;const k=min(1,q.t/q.d);paP.set([q.x,q.y,q.z],i*3);paC.set([q.r,q.v,q.b,q.a*(1-k*k)],i*4);paS[i]=q.tam*(1+q.crece*k)}else paS[i]=0});for(const k of['position','col','tam'])paG.attributes[k].needsUpdate=true}
+const ondG=new T.RingGeometry(.82,1,30);ondG.rotateX(-PI/2);const ondas=Array.from({length:12},()=>{const o=new T.Mesh(ondG,new T.MeshBasicMaterial({color:'#e9fbff',transparent:true,depthWrite:false}));o.visible=false;scene.add(o);return{o,t:9,f:1}});let io=0
+const onda=(x,z,f=1)=>{const q=ondas[io++%12];q.t=0;q.f=f;q.o.position.set(x,0,z)}
+
+// ---------- Acabado: sombra en los rincones, resplandor de las luces, color y efecto de miniatura
+const pantalla=new T.Scene(),camP=new T.OrthographicCamera(-1,1,1,-1,0,1),triG=new T.BufferGeometry();triG.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));const tri=new T.Mesh(triG);tri.frustumCulled=false;pantalla.add(tri)
+const pasada=(u,f)=>new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:u,vertexShader:'varying vec2 u;void main(){u=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 u;'+f})
+const v2=()=>({value:new T.Vector2()}),tx0=()=>({value:null})
+const brilloM=pasada({t:tx0(),p:v2(),k:{value:.7}},'uniform sampler2D t;uniform vec2 p;uniform float k;void main(){vec3 c=vec3(0);for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,i==0||i==2?-1.:1.);vec3 q=texture2D(t,u+o*p).rgb;float l=max(q.r,q.g);c+=q*smoothstep(k,k+.22,l);}gl_FragColor=vec4(c*.25,1.);}')
+const borraM=pasada({t:tx0(),p:v2()},'uniform sampler2D t;uniform vec2 p;void main(){gl_FragColor=texture2D(t,u)*.227+(texture2D(t,u+p*1.385)+texture2D(t,u-p*1.385))*.316+(texture2D(t,u+p*3.231)+texture2D(t,u-p*3.231))*.0703;}')
+const copiaM=pasada({t:tx0(),p:v2()},'uniform sampler2D t;uniform vec2 p;void main(){gl_FragColor=(texture2D(t,u+p*vec2(1,1))+texture2D(t,u+p*vec2(-1,1))+texture2D(t,u+p*vec2(1,-1))+texture2D(t,u-p))*.25;}')
+const finalM=pasada({t:tx0(),d:tx0(),b:tx0(),s:tx0(),p:v2(),r:{value:1},f:{value:.5},mi:{value:0},no:{value:0}},`uniform sampler2D t,d,b,s;uniform vec2 p;uniform float r,f,mi,no;
+float z(vec2 q){return texture2D(d,q).r*500.;}
+float par(float c,vec2 o){float a=z(u+o),e=z(u-o),k=c-(a+e)*.5;return clamp(k*2.2,0.,1.)*(1.-smoothstep(.12,.75,abs(a-e)*.5+k));}
+void main(){vec3 c=texture2D(t,u).rgb;float q=z(u),o=0.;
+for(int i=0;i<PARES;i++){float a=float(i)*2.399,l=(.3+.7*fract(float(i)*.618))*r;o+=par(q,vec2(cos(a),sin(a))*l*p);}
+c*=1.-min(.55,o/float(PARES)*1.9);
+float m=smoothstep(.27,.55,abs(u.y-.5))*mi;c=mix(c,texture2D(s,u).rgb,m);
+c+=texture2D(b,u).rgb*f;
+float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.13);c=mix(c,c*c*(3.-2.*c),.24);c*=mix(vec3(.965,.985,1.05),vec3(1.035,1.008,.965),smoothstep(.15,.8,l));
+vec2 w=u-.5;c*=1.-dot(w,w)*.42;gl_FragColor=vec4(c,1.);}`);finalM.defines={PARES:7}
+const alvo=(w,h)=>new T.WebGLRenderTarget(max(1,w|0),max(1,h|0),{depthBuffer:false})
+function armarAcabado(){if(rt){for(const k in rt)rt[k].dispose();rt.a.depthTexture?.dispose();rt=null}if(cal<2||!N2)return;const v=ren.getDrawingBufferSize(new T.Vector2()),w=v.x,h=v.y,a=new T.WebGLMultisampleRenderTarget(w,h,{minFilter:T.LinearFilter,magFilter:T.LinearFilter});a.samples=4;a.depthTexture=new T.DepthTexture(w,h,T.UnsignedIntType);a.depthTexture.minFilter=a.depthTexture.magFilter=T.NearestFilter
+  rt={a,b1:alvo(w/4,h/4),b2:alvo(w/4,h/4)};if(cal>2){rt.s1=alvo(w/2,h/2);rt.s2=alvo(w/2,h/2);rt.r=new T.WebGLRenderTarget(w/2|0,h/2|0);mar.uRe.value=rt.r.texture}}
+function pinta(m,a){tri.material=m;ren.setRenderTarget(a);ren.render(pantalla,camP)}
+const camR=new T.OrthographicCamera(-1,1,1,-1,.1,500),SESGO=new T.Matrix4().set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1)
+function reflejar(){ // el mundo visto desde debajo del agua, para el reflejo del nivel más alto
+  camR.position.set(cam.position.x,-cam.position.y,cam.position.z);Object.assign(camR,{left:cam.left,right:cam.right,top:-cam.bottom,bottom:-cam.top});camR.updateProjectionMatrix();camR.lookAt(mira.x,-mira.y,mira.z);camR.updateMatrixWorld();mar.uRM.value.multiplyMatrices(SESGO,camR.projectionMatrix).multiply(camR.matrixWorldInverse)
+  const oculta=[marO,charcos,halos,chispas,bruma,aro],v=oculta.map(o=>o.visible),b=scene.background;oculta.forEach(o=>o.visible=false);scene.background=null;luzU.uCorte.value=.02;ren.setClearColor(0,0);ren.shadowMap.autoUpdate=false;ren.setRenderTarget(rt.r);ren.clear();ren.render(scene,camR);luzU.uCorte.value=-99;ren.shadowMap.autoUpdate=true;scene.background=b;oculta.forEach((o,i)=>o.visible=v[i])}
+function dibujar(){
+  const px=ren.getPixelRatio()*innerHeight/(2*zoom);paM.uniforms.k.value=px;haloM.size=px*2.9
+  if(!rt){ren.setRenderTarget(null);ren.render(scene,cam);return}
+  const {a,b1,b2,s1,s2}=rt,w=a.width,h=a.height;if(cal>2)reflejar();ren.setRenderTarget(a);ren.render(scene,cam);const n=noche(horaV)
+  brilloM.uniforms.t.value=a.texture;brilloM.uniforms.p.value.set(1/w,1/h);brilloM.uniforms.k.value=.93-n*.3;pinta(brilloM,b1);for(let i=1;i<3;i++){borraM.uniforms.t.value=b1.texture;borraM.uniforms.p.value.set(4*i/w,0);pinta(borraM,b2);borraM.uniforms.t.value=b2.texture;borraM.uniforms.p.value.set(0,4*i/h);pinta(borraM,b1)}
+  if(s1){copiaM.uniforms.t.value=a.texture;copiaM.uniforms.p.value.set(1/w,1/h);pinta(copiaM,s1);borraM.uniforms.t.value=s1.texture;borraM.uniforms.p.value.set(1.6/w,0);pinta(borraM,s2);borraM.uniforms.t.value=s2.texture;borraM.uniforms.p.value.set(0,1.6/h);pinta(borraM,s1)}
+  const f=finalM.uniforms;f.t.value=a.texture;f.d.value=a.depthTexture;f.b.value=b1.texture;f.s.value=s1?.texture||b1.texture;f.p.value.set(1/w,1/h);f.r.value=min(34,px*.32);f.f.value=.16+n*.42;f.mi.value=s1&&modo!=='habla'?.8:0;pinta(finalM,null)
+}
+// ---------- Cambiar de nivel
+const MAXR=()=>min(devicePixelRatio||1,[1,1.5,1.75,2][cal])
+function ponerCalidad(n){cal=N2?n:min(n,1);for(const m of MATS){m.defines.NIVEL=cal;m.needsUpdate=true}marM.defines.NIVEL=cal;marM.flatShading=!cal;marM.needsUpdate=true;finalM.defines.PARES=cal>2?14:7;finalM.needsUpdate=true
+  luces.forEach((l,i)=>l.visible=i<[3,4,6,8][cal]);const s=[512,1024,2048,4096][cal];sol.castShadow=cal>0;if(sol.shadow.mapSize.x!==s){sol.shadow.mapSize.set(s,s);sol.shadow.map?.dispose();sol.shadow.map=null}
+  ratio=MAXR();nf=lento=0;talla()}

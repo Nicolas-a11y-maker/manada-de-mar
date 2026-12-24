@@ -1,7 +1,7 @@
 {
-  "code": 3,
-  "name": "0.4",
+  "code": 4,
+  "name": "0.5",
   "appMinima": 1,
-  "sha256": "08fae7f76749b76869e5cf32c5b72c492f0b44992aadffc8a7088899a3f3fb99",
-  "notas": "Menú nuevo con animaciones, ajustes, y ahora se juega en horizontal o vertical."
+  "sha256": "2e486a67bedb8ebb45ad192f30841cc30a1cbfc88d7f506c98d803943287665c",
+  "notas": "Actos 4, 5 y 6. Si cae el capitán, otro hereda la capucha y tienes un día para rescatarlo. Diario de la Manada. Cuatro niveles de gráficos, con luces que se reflejan. Los barcos ya no atraviesan islas."
 }

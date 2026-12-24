@@ -9,18 +9,21 @@ Juego de supervivencia y piratas, en maqueta isométrica. Te culpan de matar al 
 | Archivo | Qué es |
 |---|---|
 | `juego/mundo.js` | El puerto (un dibujo hecho con letras), las islas, las rocas, el mar y la luz |
+| `juego/graficos.js` | Los 4 niveles de gráficos: sombras, reflejos, luces de ventana, brillos |
 | `juego/juego.js` | Reglas, historia, tripulación, guardias, el Cazador y controles |
 | `juego/actos.js` | Actos 2 y 3: personajes, pedazos del mapa, tormenta, batalla y finales |
 | `juego/menu.js` | Menú de entrada, pausa, ajustes y actualizaciones |
 | `juego/piezas.js` | Las piezas de la maqueta: personas, barcos, casas, palmeras |
 | `android/` | La app que muestra el juego y baja las versiones nuevas |
+| `juego/relevo.js` | La capucha heredada, el rescate y el diario |
+| `juego/actos456.js` | Actos 4, 5 y 6 |
 | `herramientas/prueba.js` | Juega el acto entero y avisa si algo quedó imposible |
 | `herramientas/publicar.sh` | Prepara una versión nueva |
 
 ## Sacar una versión
 
 1. Sube `code` y `name` en `juego/version.js`.
-2. `node herramientas/prueba.js`, y `ACTO=2 FIN=1 node herramientas/prueba.js` para los actos 2 y 3 (`FIN` de 1 a 3)
+2. `node herramientas/prueba.js`, y `ACTO=2 FIN=1 node herramientas/prueba.js` para los actos 2 y 3 (`FIN` de 1 a 3). `ACTO=4` prueba los actos 4 a 6 (`JEFE=nilo` con la capucha heredada) y `ACTO=4 RELEVO=1` prueba caer, rescatar y despedirse
 3. `bash herramientas/publicar.sh "Qué hay de nuevo"` y sube los cambios a `main`.
 
 El APK necesita `aapt apksigner zipalign android-sdk-platform-23 dalvik-exchange` y la llave en `android/clave/` (`manada.keystore` y `clave.txt`). La llave no está aquí a propósito. Sin ella se pueden seguir sacando actualizaciones del juego; solo hace falta para cambiar la app misma.
@@ -29,4 +32,5 @@ El APK necesita `aapt apksigner zipalign android-sdk-platform-23 dalvik-exchange
 
 - 0.1 · Acto 1, La huida.
 - 0.3 · Acto 2, Buscar, y acto 3, La verdad: cuatro lugares nuevos, comercio, goleta, batalla y tres finales.
+- 0.5 · Actos 4, 5 y 6, capucha heredada, rescate, diario y 4 niveles de gráficos. Los barcos ya no atraviesan islas.
 - 0.4 · Menú de entrada animado, ajustes, pausa nueva, y se juega en vertical o en horizontal.
