@@ -1,0 +1,67 @@
+'use strict'
+// Menú de entrada, pausa, ajustes y actualizaciones
+const cuerpo=document.body.classList,menu={t:0,ajustes:0,a:.9,pasos:0}
+{let n=0;$('titulo').innerHTML='Manada de mar'.split(' ').map(p=>'<span aria-hidden="true">'+[...p].map(l=>`<i style="--n:${n++}">${l}</i>`).join('')+'</span>').join(' ')}
+const acto=()=>E.cap<9?1:E.cap<11?2:3
+function resumen(){$('tc').hidden=!hay;$('mt').textContent='Día '+E.dia+' · Acto '+acto()+(E.finales?' · '+nFinales()+' de 3 finales':'')}
+// La entrada: atardece, se enciende el faro, se ilumina el título y suben las tablas. Tocar la pantalla la adelanta.
+const PASOS=[[.7,()=>cuerpo.add('nombre')],[2.7,()=>{cuerpo.add('luz');[220,277,330,440].forEach((f,i)=>tono(f,1.6,.07,f,i*.09))}],[3.2,()=>{cuerpo.add('flota');oleaje(.5)}]]
+function avanzar(){while(menu.pasos<PASOS.length&&menu.t>=PASOS[menu.pasos][0])PASOS[menu.pasos++][1]()}
+function abrirMenu(t){modo='menu';menu.t=t;menu.pasos=0;menu.a=.35;cuerpo.remove('nombre','luz','hundir');resumen();$('menu').hidden=false;$('ver').hidden=false;$('hud').hidden=true;$('box').hidden=true
+  mira.set(ESCENA.x+4,.8,ESCENA.z+8);zoom=t?12:4.6;panel=0;cercanas(ESCENA.x,ESCENA.z);avanzar()}
+const suave=k=>{k=clamp(k,0,1);return k*k*(3-2*k)}
+// El menú usa las mismas piezas del juego: por un momento, el estado es el de la escena
+function escenaMenu(dt){
+  menu.t+=dt;menu.a-=dt*.07;avanzar();const {x,z}=ESCENA,t=menu.t,real=E,luz=suave((t-2.6)/.7),r=9.6,a=menu.a
+  E={...real,cap:luz>0?8:6,pie:0,cazador:1,finales:0,tortuga:0,bx:x+cos(a)*r+1,bz:z+sin(a)*r+1,bh:-a+PI/2,hora:.755+.14*suave((t-.6)/2.3)}
+  const b=a*.7+2.6;caza.x=x+cos(b)*18;caza.z=z+sin(b)*18;caza.a=-b-PI/2
+  faroG.position.set(x-.6,SUELO+6.2,z-.6);colocar();cielo();ambiente(dt);capitan.visible=true;luces[3].position.set(x+1.4,5.5,z+1.8);luces[3].intensity=luz*1.5
+  const as=innerWidth/innerHeight,ap=as>1&&innerHeight<=560,cerca=t<1.5,aj=menu.ajustes;va.set(cerca?E.bx:x+(ap?1:1.6),aj?5:cerca?.8:2.2,cerca?E.bz:z+(ap?1:1.6));E=real
+  const k=1-Math.exp(-dt*(cerca?6:1.7)),zz=cerca?4.6:aj?7.5:ap?8.6:as<.8?16:11.5;mira.lerp(va,k);zoom+=(zz-zoom)*(1-Math.exp(-dt*1.5));panel+=((cerca||aj?0:ap?.12:as<.8?.05:.17)*zoom-panel)*k;menu.lado=(menu.lado||0)+((ap&&!cerca&&!aj?.26:0)-(menu.lado||0))*k;apuntar(as,menu.lado)
+}
+// ---------- Transición: la ola cubre todo, cambia la escena detrás y baja
+function oleaje(v=1){if(!ac)return;const n=ac.sampleRate*1.8,bf=ac.createBuffer(1,n,ac.sampleRate),d=bf.getChannelData(0);let q=0;for(let i=0;i<n;i++){q=q*.9+(Math.random()*2-1)*.1;d[i]=q*sin(i/n*PI)**1.5*2.4}const s=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter(),t=ac.currentTime;s.buffer=bf;f.type='lowpass';f.frequency.setValueAtTime(400,t);f.frequency.linearRampToValueAtTime(2600,t+.8);f.frequency.linearRampToValueAtTime(300,t+1.7);g.gain.value=v;s.connect(f);f.connect(g);g.connect(volF);s.start()}
+function salpicar(b){if(calm)return;const r=b.getBoundingClientRect();for(let i=0;i<16;i++){const g=document.createElement('span'),dx=(i/15-.5)*r.width*1.5;g.className='gota';g.style.left=r.left+r.width*(.1+.8*i/15)+'px';g.style.top=r.top+r.height*.6+'px';document.body.append(g);g.animate([{transform:'translate(0,0) scale(.4)'},{transform:`translate(${dx*.5}px,${-70-rnd(i)*80}px) scale(${.8+rnd(i+3)})`,offset:.45,easing:'cubic-bezier(.4,0,1,1)'},{transform:`translate(${dx}px,70px) scale(.3)`}],{duration:620+rnd(i+7)*260,easing:'cubic-bezier(0,.6,.6,1)'}).onfinish=()=>g.remove()}
+  b.animate([{transform:'none'},{transform:'translateY(9px) scale(.95)'},{transform:'translateY(-7px) scale(1.04)'},{transform:'none'}],{duration:380,easing:'ease-out'})}
+let ocupado=false
+async function ola2(boton,cambio){if(ocupado)return;ocupado=true;sonido();parar();if(boton){salpicar(boton);tono(196,.18,.12,392);await espera(240)}oleaje();cuerpo.add('tapa');await espera(1230);cuerpo.remove('flota');cerrar();cambio();await espera(120);cuerpo.remove('tapa');await espera(650);ocupado=false}
+function entrarAlJuego(){menu.ajustes=0;cuerpo.remove('hundir');$('menu').hidden=$('ver').hidden=true;faroG.position.set(83.4,SUELO+6.2,50.4);armarBarca();caza.modo=0;caza.perd=0;caza.i=0;caza.frio=6;[caza.x,caza.z]=E.cap===7?[66,38]:E.cap>=9?[184,72]:[112,20];if(E.cap===7)caza.modo=1;modo='telon';hay=true;const p=pos();vigilar(0);mira.set(p.x,.8,p.z);zoom=E.pie?7:9.5;panel=0;cercanas(p.x,p.z)}
+async function jugar(boton){await ola2(boton,entrarAlJuego);if(modo!=='telon')return;$('hud').hidden=false;modo='juego';hud();guardar()
+  if(E.cap===0&&!E.intro){E.intro=1;await charla([['Guardia','¡El gobernador ha muerto! ¡Cierren el puerto! ¡Busquen la capucha roja!'],[YO,'La capucha roja es la mía. Y yo no he hecho nada.'],[YO,'Hay una barca en el muelle. Si esquivo las antorchas, llego.']]);sigue();aviso(matchMedia('(pointer:coarse)').matches?'Arrastra el dedo para moverte. No pises la luz de los guardias.':'Muévete con WASD. No pises la luz de los guardias.',7000)}else retomar()}
+function nuevaPartida(b){finBatalla();E=nuevo();alerta=vel=gris=cara=0;tor.i=0;tor.salva=0;jugar(b)}
+
+// ---------- El pergamino: pausa, ajustes y confirmaciones
+let pagina=null,vuelve=null
+const boton=(t,fn,c='')=>{const b=document.createElement('button');b.textContent=t;b.className=c;b.onclick=()=>{tono(330,.08,.06);fn(b)};return b}
+function hoja(p,titulo,...n){pagina=p;const h=document.createElement('h2');h.textContent=titulo;$('hoja').replaceChildren(h,...n);$('perg').setAttribute('aria-label',titulo);$('perg').classList.add('on');$('hoja').scrollTop=0;n.find(q=>q.tagName==='BUTTON')?.focus({preventScroll:true})}
+function cerrar(){pagina=null;$('perg').classList.remove('on')}
+const parrafo=t=>{const p=document.createElement('p');p.textContent=t;return p}
+function pausa(){if(modo!=='juego'||ocupado)return;guardar();modo='pausa';parar();$('hud').hidden=true;hoja('pausa','Pausa',parrafo('Día '+E.dia+' · Acto '+acto()+'. Tu partida se guarda sola.'),boton('Seguir',seguir,'go'),boton('Ajustes',()=>verAjustes(()=>{modo='juego';pausa()})),boton('Menú principal',()=>ola2(null,()=>{finBatalla();caza.modo=0;alerta=0;abrirMenu(4)})))}
+function seguir(){cerrar();$('hud').hidden=false;modo='juego';hud()}
+const grabar=()=>{try{localStorage.setItem('manada-ajustes',JSON.stringify(AJ))}catch{}}
+function deslizar(t,k){const l=document.createElement('label'),i=document.createElement('input');l.append(t,i);Object.assign(i,{type:'range',min:0,max:10,value:AJ[k]});i.oninput=()=>{AJ[k]=+i.value;volumen();grabar()};i.onchange=()=>tono(440,.15,.12);return l}
+function elegir(t,k,ops,fn){const f=document.createElement('fieldset'),l=document.createElement('legend');l.textContent=t;f.append(l);ops.forEach((o,i)=>{const b=boton(o,()=>{AJ[k]=i;[...f.querySelectorAll('button')].forEach((q,j)=>q.setAttribute('aria-pressed',i===j));grabar();fn()});b.setAttribute('aria-pressed',AJ[k]===i);f.append(b)});return f}
+const girar=()=>App?.girar?.(AJ.giro),calidad=()=>{ratio=min(devicePixelRatio||1,AJ.ligero?1:1.75);sol.castShadow=!AJ.ligero;nf=lento=0;talla()}
+let textoBuscar='Buscar actualización'
+function verAjustes(v){vuelve=v;const d=document.createElement('div');d.className='dos';d.append(deslizar('Música','musica'),deslizar('Efectos','efectos'));const n=[d],d2=d.cloneNode();n.push(d2)
+  if(App?.girar)d2.append(elegir('Pantalla','giro',['Automática','Vertical','Horizontal'],girar));d2.append(elegir('Gráficos','ligero',['Bonitos','Ligeros'],calidad));if(App&&!App.girar)n.push(parrafo('Para jugar acostado, activa el giro automático de tu teléfono.'))
+  if(App){const b=boton(textoBuscar,()=>{b.textContent=textoBuscar='Buscando…';App.buscar()});b.id='chk';n.push(b)}n.push(boton('Volver',()=>vuelve(),'go'));hoja('ajustes','Ajustes',...n)}
+const alMenu=()=>{cerrar();menu.ajustes=0;cuerpo.remove('hundir');cuerpo.add('flota')}
+async function hundir(b,fn){if(ocupado)return;ocupado=true;sonido();salpicar(b);tono(196,.18,.12,294);await espera(220);cuerpo.add('hundir');oleaje(.4);menu.ajustes=1;await espera(450);fn();ocupado=false}
+$('play').onclick=e=>jugar(e.currentTarget);$('pause').onclick=pausa;$('ajustes').onclick=e=>hundir(e.currentTarget,()=>verAjustes(alMenu))
+$('fresh').onclick=e=>{const b=e.currentTarget;if(!hay)return nuevaPartida(b);hundir(b,()=>{vuelve=alMenu;hoja('nueva','Nueva partida',parrafo('Vas por el día '+E.dia+', en el acto '+acto()+'. Si empiezas otra vez, esa historia se borra.'),boton('Conservar mi partida',alMenu,'go'),boton('Borrar y empezar',()=>nuevaPartida(null)))})}
+$('cv').addEventListener('pointerdown',()=>{if(modo==='menu'&&menu.t<3.2){sonido();menu.t=3.2;avanzar()}});$('menu').addEventListener('pointerdown',()=>{if(modo==='menu'&&menu.t<3.2){sonido();menu.t=3.2;avanzar()}})
+addEventListener('keydown',e=>{if(e.key==='Escape'&&pagina&&!ocupado&&!e.defaultPrevented){e.preventDefault();e.stopImmediatePropagation();atras()}},true)
+function atras(){if(!pagina)return false;if(pagina==='pausa')seguir();else vuelve();return true}
+
+// ---------- Actualizaciones. La app de Android llama aquí con {name,notas} si hay versión nueva, o null si no la hay.
+const textoVer=s=>$('ver').textContent='Versión '+VERSION.name+(s?' · '+s:''),chk=t=>{textoBuscar=t;if($('chk'))$('chk').textContent=t};textoVer()
+window.manadaUpdate=v=>{if(v){$('up').hidden=false;$('un').textContent='Hay una versión nueva: '+v.name;$('ub').textContent='Actualizar';$('ub').disabled=false;chk('Hay una nueva: '+v.name+'. Está en el menú principal')}else{chk('Tienes la última versión');textoBuscar='Buscar actualización'}}
+window.manadaError=s=>{chk('Buscar actualización');$('ub').disabled=false;$('ub').textContent='Reintentar';textoVer(s)}
+window.manadaAtras=()=>{if(ocupado)return true;if(pagina)return atras();if(modo==='juego'){pausa();return true}return modo!=='menu'}
+$('ub').onclick=()=>{guardar();$('ub').disabled=true;$('ub').textContent='Descargando…';App.instalar()}
+addEventListener('resize',()=>{parar();talla();ren.render(scene,cam)});addEventListener('pagehide',guardar)
+document.addEventListener('visibilitychange',()=>{if(document.hidden){guardar();if(modo==='juego')pausa();ac?.suspend()}else ac?.resume()})
+if(AJ.ligero)sol.castShadow=false
+girar();armarBarca();abrirMenu(calm?4:0);talla();if(App)sonido()
+requestAnimationFrame(n=>{ant=n;cuadro(n);App?.listo();if(App)App.buscar()})

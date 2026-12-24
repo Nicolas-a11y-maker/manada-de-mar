@@ -3,6 +3,7 @@ package com.manada.mar;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.ActivityInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -107,6 +108,13 @@ public class MainActivity extends Activity {
     class Puente {
         // El juego dibujó su primera imagen: esta versión funciona.
         @JavascriptInterface public void listo() { pref.edit().putInt("fallos", 0).apply(); }
+
+        // 0: gira con el teléfono, 1: siempre vertical, 2: siempre horizontal
+        @JavascriptInterface public void girar(final int modo) {
+            runOnUiThread(new Runnable() { public void run() {
+                setRequestedOrientation(modo == 1 ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT : modo == 2 ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR);
+            } });
+        }
 
         @JavascriptInterface public void buscar() {
             new Thread() { public void run() {

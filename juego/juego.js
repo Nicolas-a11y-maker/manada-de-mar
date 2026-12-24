@@ -5,7 +5,7 @@ const KEY='manada-1',CLAVES=['cap','x','z','bx','bz','bh','pie','vida','comida',
 const nuevo=()=>({cap:0,x:-9.8,z:-8,bx:17.6,bz:6.3,bh:0,pie:1,vida:100,comida:80,agua:75,casco:100,nc:0,na:0,nm:0,nivel:0,hora:.05,dia:1,nilo:0,berta:0,tomas:0,cazador:0,pescados:0,mapa:0,oro:0,p2:0,p3:0,p4:0,vera:0,simon:0,cosme:0,fiebre:0,toque:0,redes:0,tortuga:0,rescate:0,fin:0,finales:0,tomadas:{}})
 let E=nuevo(),hay=false
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&CLAVES.every(k=>Number.isFinite(d[k]))){E={...nuevo(),...d,tomadas:d.tomadas||{}};const n=nuevo();for(const k in n)if(k!=='tomadas'&&!Number.isFinite(E[k]))E[k]=n[k];hay=true}}catch{}
-const guardar=()=>{try{localStorage.setItem(KEY,JSON.stringify(E))}catch{}}
+const guardar=()=>{if(modo!=='menu')try{localStorage.setItem(KEY,JSON.stringify(E))}catch{}}
 
 // ---------- Personajes y barcos
 const mk=f=>{const b=new Build();f(b);return b.done(scene)},sombraM=new T.MeshBasicMaterial({color:'#e4572e',depthFunc:T.GreaterDepth,depthWrite:false})
@@ -45,12 +45,14 @@ const aroG=new T.RingGeometry(.55,.72,24);aroG.rotateX(-PI/2);const aro=new T.Me
 const NL=170,llP=new Float32Array(NL*6),llG=new T.BufferGeometry();llG.setAttribute('position',new T.BufferAttribute(llP,3));const lluvia=new T.LineSegments(llG,new T.LineBasicMaterial({color:'#cfe2ee',transparent:true,opacity:.5}));lluvia.frustumCulled=false;scene.add(lluvia)
 
 // ---------- Sonido, todo generado
-let ac=null,vol,mudo=false,prox=0,nota=0
-function sonido(){if(ac){ac.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A;vol=ac.createGain();vol.gain.value=mudo?0:.6;vol.connect(ac.destination)
-  const n=ac.sampleRate*4,bf=ac.createBuffer(1,n,ac.sampleRate),d=bf.getChannelData(0);let v=0;for(let i=0;i<n;i++){v=v*.97+(Math.random()*2-1)*.03;d[i]=v*3*min(1,i/8000,(n-i)/8000)}const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();s.buffer=bf;s.loop=true;f.type='lowpass';f.frequency.value=600;g.gain.value=.3;l.frequency.value=.13;lg.gain.value=.14;l.connect(lg);lg.connect(g.gain);s.connect(f);f.connect(g);g.connect(vol);s.start();l.start()}
-function tono(fr,d=.25,v=.12,to=fr,at=0,type='triangle'){if(!ac)return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(fr,t);o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(vol);o.start(t);o.stop(t+d)}
+let ac=null,vol,volM,volF,canal,prox=0,nota=0
+const AJ={musica:7,efectos:8,giro:0,ligero:0};try{const d=JSON.parse(localStorage.getItem('manada-ajustes'));for(const k in AJ)if(Number.isInteger(d?.[k])&&d[k]>=0&&d[k]<=10)AJ[k]=d[k]}catch{}
+const volumen=()=>{if(ac){volM.gain.value=(AJ.musica/7)**1.6;volF.gain.value=(AJ.efectos/8)**1.6}}
+function sonido(){if(ac){ac.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A;vol=ac.createGain();vol.gain.value=.6;vol.connect(ac.destination);[volM,volF]=[0,0].map(()=>{const g=ac.createGain();g.connect(vol);return g});canal=volF;volumen()
+  const n=ac.sampleRate*4,bf=ac.createBuffer(1,n,ac.sampleRate),d=bf.getChannelData(0);let v=0;for(let i=0;i<n;i++){v=v*.97+(Math.random()*2-1)*.03;d[i]=v*3*min(1,i/8000,(n-i)/8000)}const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();s.buffer=bf;s.loop=true;f.type='lowpass';f.frequency.value=600;g.gain.value=.3;l.frequency.value=.13;lg.gain.value=.14;l.connect(lg);lg.connect(g.gain);s.connect(f);f.connect(g);g.connect(volF);s.start();l.start()}
+function tono(fr,d=.25,v=.12,to=fr,at=0,type='triangle'){if(!ac)return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(fr,t);o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(canal);o.start(t);o.stop(t+d)}
 const MEL=[57,0,60,62,64,0,62,60,57,0,55,57,0,0,52,0,57,0,60,62,64,0,67,65,64,0,62,0,57,0,0,0],BAJO=[45,45,41,41,43,43,40,40]
-function musica(){if(!ac||ac.currentTime<prox)return;const p=peligro(),paso=p?.17:.3,hz=m=>440*2**((m-69)/12);prox=ac.currentTime+paso;const m=MEL[nota%32];if(m&&(p||floor(nota/32)%2===0))tono(hz(m),.5,.05);if(nota%4===0)tono(hz(BAJO[floor(nota/4)%8]),paso*4,.07);if(p&&nota%2===0)tono(90,.12,.14,45,0,'sine');nota++}
+function musica(){if(!ac||ac.currentTime<prox)return;const p=peligro(),paso=p?.17:.3,hz=m=>440*2**((m-69)/12);prox=ac.currentTime+paso;canal=volM;const m=MEL[nota%32];if(m&&(p||floor(nota/32)%2===0))tono(hz(m),.5,.05);if(nota%4===0)tono(hz(BAJO[floor(nota/4)%8]),paso*4,.07);if(p&&nota%2===0)tono(90,.12,.14,45,0,'sine');nota++;canal=volF}
 const bien=()=>[440,554,659].forEach((f,i)=>tono(f,.3,.09,f,i*.07))
 
 // ---------- Mensajes y diálogos
@@ -111,7 +113,7 @@ function vela(){if(E.nm<6)return;E.nm-=6;E.nivel=1;armarBarca();bien();telon('Ah
 // ---------- Pesca
 let pez=null
 function pescar(q){tino(30-min(8,E.pescados),ok=>{if(ok){E.nc++;E.pescados++;q.q--;if(!q.q)q.esp=80;bien();aviso(q.q?'¡Lo tienes! +1 comida':'¡Lo tienes! +1 comida. El banco se aleja')}else{tono(150,.2,.1,80);aviso('Se escapó. Prueba otra vez')}})}
-function tino(w,fin){modo='pesca';parar();vel=0;pez={fin,t:0,a:12+Math.random()*(76-w),w,v:.55+Math.random()*.25};$('fz').style.left=pez.a+'%';$('fz').style.width=w+'%';$('fish').hidden=false;$('act').hidden=false;$('act').textContent='Tirar'}
+function tino(w,fin){$('toast').hidden=true;modo='pesca';parar();vel=0;pez={fin,t:0,a:12+Math.random()*(76-w),w,v:.55+Math.random()*.25};$('fz').style.left=pez.a+'%';$('fz').style.width=w+'%';$('fish').hidden=false;$('act').hidden=false;$('act').textContent='Tirar'}
 function tirar(){if(!pez||pez.t<.25)return;const m=pez.m,ok=m>=pez.a&&m<=pez.a+pez.w,fin=pez.fin;pez=null;$('fish').hidden=true;modo='juego';fin(ok);hud();guardar()}
 
 // ---------- Historia
@@ -213,12 +215,15 @@ function ambiente(dt){
   for(const [k,g] of Object.entries(gente)){const d=hypot(E.x-g.position.x,E.z-g.position.z);if(E.pie&&d<7)g.rotation.y+=wrap(atan2(E.x-g.position.x,E.z-g.position.z)-g.rotation.y,PI*2)*min(1,dt*5);g.position.y=SUELO+abs(sin(reloj*2.2+k.length))*.04}
 }
 const apagado=new T.MeshLambertMaterial({color:'#6a5040'})
-let ant=0,lento=0,nf=0,tg=0,ratio=min(devicePixelRatio||1,1.75)
+let ant=0,lento=0,nf=0,tg=0,ratio=min(devicePixelRatio||1,AJ.ligero?1:1.75)
 function talla(){ren.setPixelRatio(ratio);ren.setSize(innerWidth,innerHeight,false)}
 function camara(dt){
-  const p=pos(),as=innerWidth/innerHeight,h=modo==='habla',mn=modo==='menu';if(foco&&h)va.set((foco.x+p.x)/2,min(3,foco.y+.7),(foco.z+p.z)/2);else if(E.pie||mn)va.set(p.x,.8,p.z);else va.set(p.x+cos(E.bh)*vel*.45,.8,p.z-sin(E.bh)*vel*.45)
-  const q=1-Math.exp(-dt*4);mira.lerp(va,q);const z=(h?(foco?.zoom||(foco===faroG.position?8:4.6)):mn?9:E.pie?7:bat.on?13:peligro()?11.5:9.5+E.nivel*.4)*(as<.8?1.25:1);zoom+=(z-zoom)*(1-Math.exp(-dt*2.5));const pn=h?$('box').offsetHeight:mn?$('menu').offsetHeight:0;panel+=(pn/innerHeight*zoom-panel)*q
-  Object.assign(cam,{left:-zoom*as,right:zoom*as,top:zoom-panel,bottom:-zoom-panel});cam.updateProjectionMatrix();tiembla=max(0,tiembla-dt);const s=calm?0:tiembla*.35;cam.position.set(mira.x+60+sin(reloj*70)*s,mira.y+50,mira.z+60+sin(reloj*83)*s);cam.lookAt(mira.x+sin(reloj*70)*s,mira.y,mira.z+sin(reloj*83)*s)
+  const p=pos(),as=innerWidth/innerHeight,h=modo==='habla';if(foco&&h)va.set((foco.x+p.x)/2,min(3,foco.y+.7),(foco.z+p.z)/2);else if(E.pie)va.set(p.x,.8,p.z);else va.set(p.x+cos(E.bh)*vel*.45,.8,p.z-sin(E.bh)*vel*.45)
+  const q=1-Math.exp(-dt*4);mira.lerp(va,q);const z=(h?(foco?.zoom||(foco===faroG.position?8:4.6)):E.pie?7:bat.on?13:peligro()?11.5:9.5+E.nivel*.4)*(as<.8?1.25:innerHeight<500?.82:1);zoom+=(z-zoom)*(1-Math.exp(-dt*2.5));const pn=h?$('box').offsetHeight:0;panel+=(pn/innerHeight*zoom-panel)*q
+  tiembla=max(0,tiembla-dt);apuntar(as)
+}
+function apuntar(as,lado=0){
+  Object.assign(cam,{left:(-1-lado)*zoom*as,right:(1-lado)*zoom*as,top:zoom-panel,bottom:-zoom-panel});cam.updateProjectionMatrix();const s=calm?0:tiembla*.35;cam.position.set(mira.x+60+sin(reloj*70)*s,mira.y+50,mira.z+60+sin(reloj*83)*s);cam.lookAt(mira.x+sin(reloj*70)*s,mira.y,mira.z+sin(reloj*83)*s)
   sol.position.set(mira.x-14,34,mira.z+20);sol.target.position.set(mira.x,0,mira.z);if(nf%15===0||modo==='telon')cercanas(mira.x,mira.z);marO.position.set(round(mira.x/CEL)*CEL,0,round(mira.z/CEL)*CEL)
 }
 function simular(dt){ // reglas del juego, sin dibujar
@@ -228,26 +233,10 @@ function cuadro(n){
   requestAnimationFrame(cuadro);const raw=(n-ant)/1000,dt=min(.05,raw);ant=n;reloj+=dt;mar.uT.value=reloj
   if(modo==='juego'){simular(dt);acc=buscar();$('act').hidden=!acc;if(acc)$('act').textContent=acc.t
     const [t,x,z]=meta(),p=pos();if($('gt').textContent!==t)$('gt').textContent=t;$('arrow').style.display=isNaN(x)?'none':'';const a=x-p.x,b=z-p.z;$('arrow').style.transform=`rotate(${atan2((a-b)*.707,-(a+b)*.707*.51)}rad)`;aro.visible=!!acc&&acc.fn!==bajar;if(acc)aro.position.set(acc.x,E.pie?SUELO+.1:.35,acc.z);aro.scale.setScalar(1+sin(reloj*5)*.1);if((tg+=dt)>.25){tg=0;hud()}if(floor(reloj/6)!==floor((reloj-dt)/6))guardar()}
-  else{aro.visible=false;if(modo==='pesca'){pez.t+=dt;const u=(pez.t*pez.v)%2;pez.m=(u<1?u:2-u)*100;$('fm').style.left=pez.m+'%'}if(modo!=='pausa')vigilar(modo==='menu'||modo==='habla'?dt:0)}
-  colocar();cielo();ambiente(dt);camara(dt);musica()
+  else{aro.visible=false;if(modo==='pesca'){pez.t+=dt;const u=(pez.t*pez.v)%2;pez.m=(u<1?u:2-u)*100;$('fm').style.left=pez.m+'%'}if(modo==='habla')vigilar(dt)}
+  if(modo==='menu')escenaMenu(min(.15,raw));else{colocar();cielo();ambiente(dt);camara(dt)}musica()
   // Si el móvil va justo, baja la resolución antes que los fotogramas. Va antes de dibujar: cambiar el tamaño borra el lienzo.
   if(raw<.2){lento+=raw;if(++nf===90){if(lento/nf>.026){if(ratio>.9){ratio=max(.9,ratio*.8);talla()}else if(sol.castShadow){sol.castShadow=false}}nf=lento=0}}
   ren.render(scene,cam)
 }
 
-// ---------- Menú, pausa y actualizaciones
-function pausa(){if(modo!=='juego')return;guardar();modo='pausa';parar();$('hud').hidden=true;$('menu').hidden=false;$('mt').textContent='Día '+E.dia+'. Tu partida se guarda sola.';$('play').textContent='Seguir';$('fresh').hidden=false}
-function empezar(){sonido();$('menu').hidden=true;$('hud').hidden=false;const p=modo==='pausa';modo='juego';hud();if(!p&&E.cap===0&&!E.intro){E.intro=1;foco=null;charla([['Guardia','¡El gobernador ha muerto! ¡Cierren el puerto! ¡Busquen la capucha roja!'],[YO,'La capucha roja es la mía. Y yo no he hecho nada.'],[YO,'Hay una barca en el muelle. Si esquivo las antorchas, llego.']]).then(()=>{sigue();aviso(matchMedia('(pointer:coarse)').matches?'Arrastra el dedo para moverte. No pises la luz de los guardias.':'Muévete con WASD. No pises la luz de los guardias.',7000)})}
-  else if(!p)retomar()}
-$('play').onclick=empezar;$('pause').onclick=pausa
-$('snd').onclick=()=>{mudo=!mudo;if(vol)vol.gain.value=mudo?0:.6;$('snd').textContent='Sonido: '+(mudo?'no':'sí');$('snd').setAttribute('aria-pressed',!mudo)}
-let seguro=false;$('fresh').onclick=()=>{if(!seguro){seguro=true;$('fresh').textContent='¿Borrar esta partida? Toca otra vez';setTimeout(()=>{seguro=false;$('fresh').textContent='Partida nueva'},4000);return}seguro=false;$('fresh').textContent='Partida nueva';E=nuevo();alerta=vel=gris=0;finBatalla();Object.assign(caza,{x:112,z:20,modo:0,frio:0,i:0});armarBarca();guardar();colocar();mira.set(E.x,.8,E.z);modo='menu';empezar()}
-if(hay){$('play').textContent='Continuar';$('fresh').hidden=false;$('mt').textContent='Día '+E.dia+'. La manada te espera.'+(E.finales?' Finales vistos: '+nFinales()+' de 3.':'')}
-$('ver').textContent='Versión '+VERSION.name+' · Actos 1, 2 y 3'
-// La app de Android llama aquí con {name,notas} si hay versión nueva, o null si no la hay.
-window.manadaUpdate=v=>{if(v){$('up').hidden=false;$('un').textContent='Hay una versión nueva: '+v.name+'. '+(v.notas||'');$('ub').textContent='Actualizar';$('ub').disabled=false;$('chk').hidden=true}else{$('chk').textContent='Tienes la última versión'}}
-window.manadaError=s=>{$('chk').textContent='Buscar actualización';$('ub').disabled=false;$('ub').textContent='Reintentar';$('ver').textContent='Versión '+VERSION.name+' · '+s}
-window.manadaAtras=()=>{if(modo==='juego'){pausa();return true}return false}
-if(App){$('chk').hidden=false;$('chk').onclick=()=>{$('chk').textContent='Buscando…';App.buscar()};$('ub').onclick=()=>{guardar();$('ub').disabled=true;$('ub').textContent='Descargando…';App.instalar()}}
-addEventListener('resize',()=>{talla();ren.render(scene,cam)});addEventListener('pagehide',guardar)
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(modo!=='menu')guardar();if(modo==='juego')pausa();ac?.suspend()}else ac?.resume()})

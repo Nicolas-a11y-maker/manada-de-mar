@@ -11,6 +11,7 @@ Juego de supervivencia y piratas, en maqueta isométrica. Te culpan de matar al 
 | `juego/mundo.js` | El puerto (un dibujo hecho con letras), las islas, las rocas, el mar y la luz |
 | `juego/juego.js` | Reglas, historia, tripulación, guardias, el Cazador y controles |
 | `juego/actos.js` | Actos 2 y 3: personajes, pedazos del mapa, tormenta, batalla y finales |
+| `juego/menu.js` | Menú de entrada, pausa, ajustes y actualizaciones |
 | `juego/piezas.js` | Las piezas de la maqueta: personas, barcos, casas, palmeras |
 | `android/` | La app que muestra el juego y baja las versiones nuevas |
 | `herramientas/prueba.js` | Juega el acto entero y avisa si algo quedó imposible |
@@ -28,3 +29,4 @@ El APK necesita `aapt apksigner zipalign android-sdk-platform-23 dalvik-exchange
 
 - 0.1 · Acto 1, La huida.
 - 0.3 · Acto 2, Buscar, y acto 3, La verdad: cuatro lugares nuevos, comercio, goleta, batalla y tres finales.
+- 0.4 · Menú de entrada animado, ajustes, pausa nueva, y se juega en vertical o en horizontal.

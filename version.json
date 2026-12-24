@@ -1,7 +1,7 @@
 {
-  "code": 2,
-  "name": "0.3",
+  "code": 3,
+  "name": "0.4",
   "appMinima": 1,
-  "sha256": "f3d789cc1fc86cc7d90ad5bdee9e2afdbcd28bed869bc196ca99377353d82530",
-  "notas": "Actos 2 y 3: puerto nuevo, tortuga gigante, tormenta, batallas y tres finales."
+  "sha256": "08fae7f76749b76869e5cf32c5b72c492f0b44992aadffc8a7088899a3f3fb99",
+  "notas": "Menú nuevo con animaciones, ajustes, y ahora se juega en horizontal o vertical."
 }

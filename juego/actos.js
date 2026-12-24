@@ -148,4 +148,3 @@ function ambienteActos(dt){
   for(const q of tiros){const v=q.t<q.d,k=min(1,q.t/q.d);q.b.visible=v&&!q.rayo;q.r.visible=v;if(v){q.b.position.set(q.x0+(q.x-q.x0)*k,1.4+sin(k*PI)*4-k,q.z0+(q.z-q.z0)*k);q.r.position.y=ola(q.x,q.z)+.25;q.r.scale.setScalar(2.6-k*.8)}}
   relampago=max(0,relampago-dt);rayoG.visible=relampago>.15;if(relampago>0&&!calm)hemi.intensity+=relampago*2
 }
-armarBarca();colocar();mira.set(pos().x,.8,pos().z);talla();requestAnimationFrame(n=>{ant=n;cuadro(n);App?.listo();if(App)App.buscar()})
