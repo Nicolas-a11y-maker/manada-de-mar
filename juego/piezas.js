@@ -34,6 +34,8 @@ function vivo(o){const m=new T.MeshPhongMaterial({vertexColors:true,side:T.Doubl
   // Relieve suave: la misma veta levanta un poco la superficie, para que nada parezca plástico liso
   {vec3 X=dFdx(vViewPosition),Y=dFdy(vViewPosition),R1=cross(Y,normal),R2=cross(normal,X);float dt=dot(X,R1);vec3 G=sign(dt)*(dFdx(rl)*R1+dFdy(rl)*R2)*uRl;normal=normalize(abs(dt)*normal-G);}
 #endif`:'').replace('#include <envmap_fragment>',`
+  // De noche nada iluminado brilla más que la luz que lo ilumina: lo muy claro se dobla con suavidad y guarda su color, sin quemarse de blanco
+  {float mx=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b)),te=.5+.34*(1.-exp((.5-mx)/.34));if(mx>.5)outgoingLight*=mix(te/mx,1.,uNu);}
 #if NIVEL>0
   float bo=1.-clamp(normal.z,0.,1.);outgoingLight+=uCi*diffuseColor.rgb*bo*bo*bo*.55;
 #endif

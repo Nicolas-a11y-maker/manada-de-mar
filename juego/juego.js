@@ -51,7 +51,7 @@ const luzG_=new T.PlaneGeometry(1,1);luzG_.rotateX(-PI/2);const luzM_=new T.Mesh
 const lancha=()=>mk(b=>{const y=ship(b,3.6,{w:1.4,h:.6,cabin:0,masts:[],c:['#1c2238','#3d5a98','#8fa1c2','#c9a06a']});person(b,-.9,y,0,PI/2,{h:'guard',c:'#3d5a98',s:.62});b.box(WK,1.3,y,0,.08,1.5,.08).lit('#ffe08a',1.3,y+1.6,0,.36,.42,.36)})
 const LANCHAS=[[[21,-6],[30,2],[24,10]],[[36,14],[27,20],[33,5]]].map((p,i)=>({p,i:0,x:p[0][0],z:p[0][1],a:0,o:lancha(),R:3.8}))
 for(const l of LANCHAS){l.c=new T.Mesh(luzG_,luzM_);l.c.scale.setScalar(l.R*2.5);scene.add(l.c)}
-const caza={x:153.1,z:26.8,a:PI,o:mk(b=>{ship(b,9,{w:3.1,h:1.8,masts:[0,.3,-.2],mh:6.6,sail:'#2a2433',stripe:'#a32638',flag:'#a32638',c:['#17131f','#2c2433','#a32638','#594a55'],guns:4});b.lit('#ff6b3d',4.2,2.9,0,.4,.45,.4)}),i:0,modo:0,perd:0,frio:0}
+const caza={x:153.1,z:26.8,a:PI,o:mk(b=>{ship(b,9,{w:3.1,h:1.8,masts:[0,.3,-.2],mh:6.6,sail:'#2a2433',stripe:'#a32638',flag:'#a32638',c:['#17131f','#2c2433','#a32638','#594a55'],guns:4});b.lit('#ff6b3d',4.2,2.9,0,.4,.45,.4)}),i:0,modo:0,perd:0,frio:0,golpe:0}
 const PADRE={h:'tri',c:'#a32638',s:.8},capitan=muneco(PADRE,caza.o);capitan.position.set(1.7,1.3,.6);capitan.rotation.y=PI/2
 const RUTA2=[[168.8,81.8],[190.2,123.1],[235,138.3],[261.5,103.4],[236,42],[189.1,30]],RUTA=[[142.1,84.2],[98.8,115.4],[62.3,55.8],[99.1,17.8],[153.1,26.8]]
 const cajas=Array.from({length:12},(_,i)=>({o:mk(b=>i%3?barrel(b,0,-.2,0,.42):crate(b,0,-.25,0,.8,.3)),x:0,z:0,t:i%3,on:false,n:i}))
@@ -240,11 +240,34 @@ function cazar(dt){
   if(caza.modo===0){if(!oculto&&d<ve&&!caza.frio){caza.modo=1;caza.perd=0;aviso('¡El Cazador te vio! Huye entre las rocas o baja a tierra.');suena('cuerno',caza.x,caza.z,1.6)}}
   else{caza.perd=oculto||d>24?caza.perd+dt:max(0,caza.perd-dt);if(caza.perd>(E.cap===7?1e9:5)){caza.modo=0;caza.frio=14;aviso('Lo perdiste. Por ahora.');bien()}}
   let tx,tz;if(caza.modo&&!(E.pie&&d<9)){tx=p.x;tz=p.z}else{const R=E.cap>=9?RUTA2:RUTA;[tx,tz]=R[caza.i%R.length];if(hypot(tx-caza.x,tz-caza.z)<4)caza.i=(caza.i+1)%R.length}
-  guiar(caza,tx,tz,(caza.modo?[3.75,5.1,5.8][E.nivel]:2.6)*(caza.frio>10&&!caza.modo?.7:1),1.1,dt)
-  if(!E.pie&&d<3.4&&caza.golpe!==1){caza.golpe=1;setTimeout(()=>caza.golpe=0,3500);E.casco-=28*dif();const a=atan2(E.bz-caza.z,E.bx-caza.x);empuje=[cos(a)*9,sin(a)*9];tiembla=.7;suena('choque');aviso('¡Te embiste! Repara el barco con madera cuando estés a salvo.');salpica((E.bx+caza.x)/2,(E.bz+caza.z)/2,26,1.6);hud()}
+  // Después de embestir, rebota y recula un momento
+  guiar(caza,tx,tz,caza.golpe>2.4?-1.4:(caza.modo?[3.75,5.1,5.8][E.nivel]:2.6)*(caza.frio>10&&!caza.modo?.7:1),1.1,dt);caza.golpe-=dt
   if(E.cap===7&&!E.pie&&dn<NIEBLA.r*.6)finActo()
 }
 const sign=v=>v<0?-1:1
+// ---------- Casco contra casco: cada barco es una cápsula. Devuelve cuánto se meten y hacia dónde sale el primero
+function encima(a,La,wa,b,Lb,wb){
+  const seg=(q,h)=>[q.x+cos(q.a)*h,q.z-sin(q.a)*h,q.x-cos(q.a)*h,q.z+sin(q.a)*h],A=seg(a,La/2-wa),B=seg(b,Lb/2-wb);let m=99,nx=0,nz=0
+  const cerca=(x,z,[u,v,s,t],k)=>{const du=s-u,dv=t-v,f=clamp(((x-u)*du+(z-v)*dv)/(du*du+dv*dv||1),0,1),i=(x-u-du*f)*k,j=(z-v-dv*f)*k,d=hypot(i,j);if(d<m){m=d;nx=i;nz=j}}
+  cerca(A[0],A[1],B,1);cerca(A[2],A[3],B,1);cerca(B[0],B[1],A,-1);cerca(B[2],B[3],A,-1)
+  // Atravesados del todo, la distancia ya no dice hacia dónde: se separan de centro a centro
+  const lado=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]),a0=[A[0],A[1]],a1=[A[2],A[3]],b0=[B[0],B[1]],b1=[B[2],B[3]],cruz=lado(a0,a1,b0)*lado(a0,a1,b1)<0&&lado(b0,b1,a0)*lado(b0,b1,a1)<0
+  if(cruz||m<.001){nx=a.x-b.x;nz=a.z-b.z;m=0;if(!nx&&!nz)nx=1}
+  const l=hypot(nx,nz)||1;return[wa+wb-m,nx/l,nz/l]}
+// Ningún barco atraviesa a otro: se empujan, y el que está anclado no se mueve
+let tTope=0
+function topar(dt){tTope-=dt
+  const L=[caza.o.visible&&caza,...NAVES.filter(q=>q.o?.visible),...(bat.on?[...bat.e.filter(q=>q.hp>0),...bat.amigos]:[]),olvido.o.visible&&olvido].filter(Boolean),largo=q=>q===caza?9:q.L||5.6,ancho=q=>q===caza?1.6:q.w||1.05,ancla=q=>q===caza&&!E.cazador&&!bat.on
+  const mueve=(q,x,z)=>{if(agua(q.x+x,q.z+z)>ancho(q)*.8){q.x+=x;q.z+=z}}
+  for(let n=0;n<3;n++)L.forEach((q,i)=>{for(const o of L.slice(i+1)){if(hypot(q.x-o.x,q.z-o.z)>10)continue;const [p,nx,nz]=encima(q,largo(q),ancho(q),o,largo(o),ancho(o));if(p<=0)continue;const k=min(p,dt*8)*(ancla(q)||ancla(o)?1:.5);if(!ancla(q))mueve(q,nx*k,nz*k);if(!ancla(o))mueve(o,-nx*k,-nz*k)}
+    if(hypot(q.x-E.bx,q.z-E.bz)>10)return
+    const mide=()=>encima({x:E.bx,z:E.bz,a:E.bh},LARGO(),ANCHO(),q,largo(q),ancho(q)),[p,nx,nz]=mide();if(p<=0)return
+    const f=ancla(q)?1:E.pie?0:.6;E.bx+=nx*p*f;E.bz+=nz*p*f;mueve(q,-nx*p*(1-f),-nz*p*(1-f));if(E.pie)return
+    chocarYo();const r=mide();if(r[0]>0&&!ancla(q))mueve(q,-r[1]*r[0],-r[2]*r[0]) // contra la orilla, el que cede es el otro
+    const x=E.bx-nx*ANCHO(),z=E.bz-nz*ANCHO(),da=-(cos(E.bh)*nx-sin(E.bh)*nz) // da: qué tan de frente le doy
+    if(q===caza&&E.cazador){if(caza.golpe<=0){caza.golpe=5;E.casco-=16*dif();empuje=[nx*9,nz*9];vel*=.4;tiembla=.7;suena('choque');aviso('¡Te embiste! Repara el barco con madera cuando estés a salvo.');salpica(x,z,26,1.6);hud()}}
+    else if(vel>2.5&&da>.4&&tTope<=0){tTope=1;E.casco-=vel*.6;empuje=[nx*2.5,nz*2.5];tiembla=.25;suena('roca',null,null,.35+vel*.08);salpica(x,z,12,1);hud()}
+    if(da>0&&!n)vel*=1-da*min(1,dt*9)})}
 // Lleva un barco grande hacia un punto: rodea islas y no entra entre rocas.
 function guiar(b,tx,tz,vm,giro,dt){let ux=tx-b.x,uz=tz-b.z,l=hypot(ux,uz)||1;ux/=l;uz/=l;const o=agua(b.x+cos(b.a)*2,b.z-sin(b.a)*2);if(o<6){const [gx,gz]=gradiente(agua,b.x,b.z),k=(6-o)/6*2.2,s=sign(gx*uz-gz*ux);ux+=gx*k-gz*s*k*.8;uz+=gz*k+gx*s*k*.8}
   const antes={x:b.x,z:b.z,a:b.a};b.a+=wrap(atan2(-uz,ux)-b.a,PI*2)*min(1,dt*giro);b.x+=cos(b.a)*vm*dt;b.z-=sin(b.a)*vm*dt;chocar(b,b.L||9,b.w||1.75,antes)}
@@ -369,7 +392,7 @@ function cielo(){
   const p=pos(),pd=(x,z)=>hypot(x-mira.x,z-mira.z);if(nf%8===0||modo==='telon'||modo==='menu'||modo==='cine'){cercaL=FAROLES.filter(f=>f[3]!==0).map(f=>[pd(f[0],f[2]),f]).sort((a,b)=>a[0]-b[0]).slice(0,7);if(cal>1)cercaV=VENTANAS.map(v=>[pd(v[0],v[2]),v]).sort((a,b)=>a[0]-b[0]).slice(0,4);const R=REFLEJOS.filter(f=>agua(f[0],f[2])<1).map(f=>[pd(f[0],f[2]),f]).sort((a,b)=>a[0]-b[0]);for(let i=1;i<NLZ;i++){const f=R[i-1];mar.uLz.value[i].set(...(f&&f[0]<34?[f[1][0],f[1][1],f[1][2],n*f[1][3]]:[0,-9,0,0]))}}
   luces.forEach(q=>q.intensity=0);mar.uLz.value[0].w=0;if(n>.05){const ch=cos(E.bh),sh=sin(E.bh);if(lampB){luces[0].position.set(E.bx+ch*lampB[0],1.9,E.bz-sh*lampB[0]);mar.uLz.value[0].set(E.bx+ch*lampB[0],lampB[1]+.1,E.bz-sh*lampB[0],E.cap?n:n*.3)}luces[0].intensity=E.cap?n*.75:n*.3
     {const r=[...RONDAS].filter(r=>r.o.visible).sort((a,b)=>hypot(a.x-p.x,a.z-p.z)-hypot(b.x-p.x,b.z-p.z))[0];if(r){luces[1].position.set(r.x+sin(r.a)*.5,2.1,r.z+cos(r.a)*.5);luces[1].distance=5.5;luces[1].intensity=n*.27*(1+sin(reloj*13)*.06+sin(reloj*7.3)*.05)}}
-    let j=2;for(const [d,f] of cercaL){if(j>5&&cercaV.length)break;if(j>7)break;const k=suave((19-d)/6);luces[j].position.set(f[0],f[1]+.8,f[2]);luces[j].intensity=n*.78*k*min(1.6,f[3]??1)*(1+sin(reloj*9+f[0])*.05);luces[j++].distance=f[3]>1.5?17:10.5}
+    let j=2;for(const [d,f] of cercaL){if(j>5&&cercaV.length)break;if(j>7)break;const k=suave((19-d)/6);luces[j].position.set(f[0],f[1]+.8,f[2]);luces[j].intensity=n*.74*k*min(1.6,f[3]??1)*(1+sin(reloj*9+f[0])*.05);luces[j++].distance=f[3]>1.5?17:10.5}
     if(cal>1)for(const [d,v] of cercaV){if(j>7)break;luces[j].distance=6;luces[j].position.set(v[0]+sin(v[3])*1.1,SUELO+1.2,v[2]+cos(v[3])*1.1);luces[j++].intensity=n*.3*suave((19-d)/6)}}
   if(E.dentro)luzSala()
 }
@@ -440,7 +463,7 @@ function medir(raw){if(raw>1)return;if(++nf>0)lento+=raw
   if(m>.0195&&!quieto&&ratio>max(.9,MAXR()*.7)+.01){previa={m,r:ratio};ratio=max(.9,MAXR()*.7,ratio*.87);return talla()}
   if(m>.026&&AJ.auto&&AJ.calidad>0){AJ.calidad--;grabar();ponerCalidad(AJ.calidad)}}
 function simular(dt){ // reglas del juego, sin dibujar
-  mover(dt);vigilar(dt);if(modo!=='juego')return;necesidades(dt);if(modo!=='juego'||E.dentro)return;transitar();if(modo==='juego')cazar(dt);if(modo==='juego')pasoActos(dt)
+  mover(dt);vigilar(dt);if(modo!=='juego')return;necesidades(dt);if(modo!=='juego'||E.dentro)return;transitar();if(modo==='juego')cazar(dt);if(modo==='juego')pasoActos(dt);if(modo==='juego')topar(dt)
 }
 function cuadro(n){
   requestAnimationFrame(cuadro);if(n-ant<10)return // pantallas de 120 Hz: a 60 se ve igual y el teléfono no se calienta
