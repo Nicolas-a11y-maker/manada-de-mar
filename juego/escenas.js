@@ -97,13 +97,13 @@ function pelicula(planos,volver){return new Promise(ok=>{
   E=nuevo();armarBarca();E=real;gris=0;Son.callar();$('menu').hidden=$('ver').hidden=$('hud').hidden=$('box').hidden=$('toast').hidden=true;cuerpo.remove('hundir');menu.ajustes=0;parar();modo='cine'
   cine={planos,i:-1,t:0,p:{d:0},a,g,cg,gorro,destello:luz,faro:0,barca:{x:17.6,z:6.3,a:0},foco:5,tema:'recuerdo',dice:null,
     fin(vista){if(!cine)return;scene.remove(g);g.traverse(o=>{o.geometry?.dispose();if(o.isSprite)o.material.dispose();o.skeleton?.dispose?.()});marO.visible=true;faroG.scale.setScalar(1);sol.castShadow=cal>0;E=real;recoger();gente.tomas.visible=bruma.visible=true
-      if(volver)ola2(null,()=>{armarBarca();abrirMenu(4)});else{armarBarca();cara=.95;const p=pos();mira.set(p.x,.8,p.z);zoom=7*(innerWidth/innerHeight<.8?1.25:innerHeight<500?.82:1);panel=0;modo='telon';colocar();cielo();ambiente(0);vigilar(0);apuntar(innerWidth/innerHeight)}ok(vista)}}
+      if(volver)ola2(null,()=>{armarBarca();abrirMenu(4)});else{armarBarca();cara=.95;const p=pos();mira.set(p.x,.8,p.z);zoom=aLoLejos(7)*(innerWidth/innerHeight<.8?1.25:innerHeight<500?.82:1);panel=0;modo='telon';colocar();cielo();ambiente(0);vigilar(0);apuntar(innerWidth/innerHeight)}ok(vista)}}
   $('cine').hidden=false;otroPlano(cine);cuadroCine(0)})}
 // Al terminar cualquier escena, la cámara de siempre recupera lo suyo
 function recoger(){cine=null;moverLejanos(0,false);sombraM.visible=barca.visible=true;Son.callar();cielo3.visible=false;marO.scale.setScalar(1);vel=remando=0;lento=nf=0;camC.clearViewOffset();$('cine').hidden=true}
 // Cada frase espera a que acabe la anterior, y el plano dura lo que dure la voz
 function preparar(p){let f=0;p.dicen=(p.dicen||[]).map(l=>{const [s,q,x0,k]=typeof l==='string'?[.8,'',l]:l,x=cine?.vivo?adapta(x0):x0,t0=max(s,f),d=q?x.length/21+.5:Son.dura(x);f=t0+d+.45;return[t0,q,x,k,d]});p.d=max(p.d||0,f+(p.negro==='sale'?.7:.2));return p}
-function otroPlano(c){const q=c.planos[++c.i];if(!q)return c.fin(true);const p=c.p=preparar({...q});if(p.cam)Object.assign(p,{cc:curva(p.cam),cv:curva(p.ve)});c.t=0;c.luz=null;c.barca=c.vivo?null:{x:17.6,z:6.3,a:0};c.faro=p.faro||0;if(p.tema&&p.tema!==c.tema||!c.i){c.tema=p.tema||c.tema;Son.forzar(c.tema)}for(const k in c.a){c.a[k].visible=false;c.a[k].dice=0;c.a[k].pose=undefined;c.a[k].de=null}if(c.gorro)c.gorro.visible=false;c.dice=null;$('sub').textContent=$('quien').textContent='';$('cine').className=p.sube?'abre':''}
+function otroPlano(c){const q=c.planos[++c.i];if(!q)return c.fin(true);const p=c.p=preparar({...q});if(p.cam)Object.assign(p,{cc:curva(p.cam),cv:curva(p.ve)});c.t=0;c.luz=null;c.barca=c.vivo?null:{x:17.6,z:6.3,a:0};c.faro=p.faro||0;if(p.tema&&p.tema!==c.tema||!c.i){c.tema=p.tema||c.tema;Son.forzar(c.tema)}for(const k in c.a){c.a[k].visible=false;c.a[k].dice=0;c.a[k].pose=undefined;c.a[k].de=null}if(c.gorro)c.gorro.visible=false;c.dice=null;$('sub').textContent=$('quien').textContent='';$('cine').className=p.sube?'abre':'';verSaltar()}
 const ojoC=new T.Vector3(),veC=new T.Vector3(),ISO=new T.Vector3(60,50,60).normalize(),SOBRE=new T.Vector3(.1,1.9,-.35),dir0=new T.Vector3()
 function cuadroCine(dt){
   const c=cine,p=c.p,real=E,as=innerWidth/innerHeight;c.t+=dt;const t=c.t;if(t>=p.d){otroPlano(c);return cine&&cuadroCine(0)}
@@ -118,8 +118,10 @@ function cuadroCine(dt){
   cielo();ambiente(dt);aro.visible=false;p.tras?.(t,dt,c);Son.cuadro(dt);const hr=E.hora;E=real
   // Cámara
   let abre=as<1?min(68,Math.atan(Math.tan(p.abre*PI/360)*.9/max(as,.42)*.72)*360/PI):p.abre*1.2
-  if(p.sube){const Z=7*(as<.8?1.25:innerHeight<500?.82:1),u=calm?1:suave(k*1.12),f0=Math.tan(abre*PI/360),q=calm?1:suave((k-.12)/.8);dir0.copy(ojoC).sub(veC);const S=dir0.length()*f0;dir0.normalize();ojoC.copy(dir0).multiplyScalar((1-u)**2).addScaledVector(SOBRE,2*u*(1-u)).addScaledVector(ISO,u*u).normalize();veC.lerp(va.set(IN[0],.8,IN[1]),u);const f=f0*(.05/f0)**q;abre=Math.atan(f)*360/PI;ojoC.multiplyScalar(S*(Z/S)**(calm?1:suave((k-.1)/.86))/f).add(veC)}
-  Object.assign(camC,{fov:abre,aspect:as});camC.position.copy(ojoC);camC.lookAt(veC);camC.updateProjectionMatrix();camC.updateMatrixWorld();c.foco=p.foco||ojoC.distanceTo(veC);if(c.dice)ponerNota(c,dt)
+  if(p.sube){const Z=aLoLejos(7)*(as<.8?1.25:innerHeight<500?.82:1),u=calm?1:suave(k*1.12),f0=Math.tan(abre*PI/360),q=calm?1:suave((k-.12)/.8);dir0.copy(ojoC).sub(veC);const S=dir0.length()*f0;dir0.normalize();ojoC.copy(dir0).multiplyScalar((1-u)**2).addScaledVector(SOBRE,2*u*(1-u)).addScaledVector(ISO,u*u).normalize();veC.lerp(va.set(IN[0],.8,IN[1]),u);const f=f0*(.05/f0)**q;abre=Math.atan(f)*360/PI;ojoC.multiplyScalar(S*(Z/S)**(calm?1:suave((k-.1)/.86))/f).add(veC)}
+  Object.assign(camC,{fov:abre,aspect:as});
+  // De cerca y en vertical, la imagen baja un poco para que lo escrito arriba no tape la cara
+  {const q=as<1&&c.dice&&!c.dice[1]&&!p.sube&&ojoC.distanceTo(veC)<7?.15:0;c.baja=p.t0===c.i?c.baja+(q-c.baja)*min(1,dt*2):q;p.t0=c.i;camC.setViewOffset(innerWidth,innerHeight,0,-innerHeight*c.baja,innerWidth,innerHeight)}camC.position.copy(ojoC);camC.lookAt(veC);camC.updateProjectionMatrix();camC.updateMatrixWorld();c.foco=p.foco||ojoC.distanceTo(veC);if(c.dice)ponerNota(c,dt)
   if(p.lej!==1&&!dn){p.lej=1;repartirLejanos();cielo3.material.uniforms.se.value=(c.i*7.3)%20}moverLejanos(dt,!dn&&!(nieblaV>.4))
   c.destello.visible=c.faro>0;{const e=(8+sin(reloj*1.2)*.8)*c.faro*min(1,ojoC.distanceTo(c.destello.position)/22);c.destello.scale.setScalar(max(.01,e))}if(c.faro){faroG.visible=true;hazM.opacity=.34*c.faro}
   if(c.vivo)return luzCine(hr,.6,1)
@@ -151,5 +153,4 @@ const as_=()=>innerWidth/innerHeight
 function luzCine(h,b,r){const n=noche(h);pintarCielo(h);cielo3.visible=true
   if(!b)return;marO.scale.set(3,1,3);marO.position.set(round(mira.x/CEL)*CEL,-mareaV,round(mira.z/CEL)*CEL);sol.position.set(mira.x+sx,sy,mira.z+sz);sol.target.position.set(mira.x,0,mira.z);luces.forEach(q=>q.intensity*=b);charcoM.uniforms.uN.value*=b
   luces[0].position.set(ojoC.x,min(ojoC.y,2.4)+1.1,ojoC.z);luces[0].distance=max(6,ojoC.distanceTo(veC)*1.9);luces[0].intensity=r*(.24+.52*n)}
-const saltarCine=()=>cine?.fin?.(false)
-$('salta').onclick=saltarCine;addEventListener('keydown',e=>{if(cine?.fin&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();saltarCine()}},true)
+$('salta').onclick=saltar;addEventListener('keydown',e=>{if(!$('salta').hidden&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();saltar()}},true)

@@ -14,7 +14,7 @@ const CABEZAS=[['el pez',136.2,108.6],['el ave',143.8,109.6],['la luna',152.6,11
   const c='#9ba0b8',o=mk(b=>{b.box('#6b6f8a',0,0,0,1.3,.35,1.3).box(c,0,.35,0,.95,1.1,.85);b.at(0,1.45,0,PI/4)
     if(i===0)b.add(SP(8),c,0,.45,0,.75,.42,.3).add(CY(0,1,4),c,-.85,.45,0,.42,.5,.12,0,0,-PI/2);if(i===1)b.add(SP(8),c,0,.4,0,.4,.5,.4).add(CY(0,1,4),'#ffc857',.45,.55,0,.14,.4,.14,0,0,-PI/2).add(SP(10),c,-.05,.55,.55,.28,.08,.5,-.4).add(SP(10),c,-.05,.55,-.55,.28,.08,.5,.4)
     if(i===2)for(let k=0;k<7;k++){const a=.9+k*.75;b.add(IC(),c,cos(a)*.5,.6+sin(a)*.5,0,.14+.12*sin((k+.5)/7*PI))}if(i===3){b.at();lobo(b,0,.9,0,.8,c,'#1c2238')}b.at()})
-  o.position.set(x,SUELO,z);solidos.push([x,z,.75]);const l=mk(b=>b.lit('#ffe08a',0,.95,.45,.4,.5,.06).lit('#ffe08a',.5,.95,0,.06,.5,.4));l.position.set(x,SUELO,z);return{n,x,z,l}})
+  o.position.set(x,SUELO,z);const l=mk(b=>b.lit('#ffe08a',0,.95,.45,.4,.5,.06).lit('#ffe08a',.5,.95,0,.06,.5,.4));l.position.set(x,SUELO,z);return{n,x,z,l}})
 const rollo=mk(b=>b.add(CY(1,1,8),CR,0,0,0,.13,.8,.13,0,0,PI/2).add(CY(1,1,8),'#e4572e',0,0,0,.15,.12,.15,0,0,PI/2));rollo.position.set(141,SUELO+1.15,114.4)
 // La tortuga y su camino entre los barcos hundidos
 const CAMINO=[[174,102],[182,108],[193,111],[204,111],[212,104],[212,92],[206.5,90]],tor={i:0,x:174,z:102,a:0,o:mk(b=>{b.piel(pieza('concha'),'#5a9a5f').piel(pieza('tortuga'),'#9ccf7d');for(const s of[-1,1])b.add(SP(8),D,1.98,.47,s*.23,.07)}),red:null}
