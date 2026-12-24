@@ -1,8 +1,8 @@
 {
-  "code": 14,
-  "name": "1.5",
+  "code": 15,
+  "name": "1.5.1",
   "appMinima": 11,
-  "zip": "versiones/juego-14.zip",
-  "sha256": "bfa3d2e8b635705cf6105a443cd91ddda176422d0fce7733efd9bcfb9b969695",
-  "notas": "Un pueblo grande para empezar, con calles y casas sueltas. Islas más separadas. Solo se carga lo que tienes cerca. Luces de noche suaves. Quien se une camina hasta el barco. Las personas mueven las manos. La cámara ya no queda tapada."
+  "zip": "versiones/juego-15.zip",
+  "sha256": "2c0baf03c64784f44e9fa6235b4177add258dcff07f897015ef8df0b4114f0c1",
+  "notas": "Un pueblo grande para empezar, con calles y casas sueltas. Islas más separadas. Solo se carga lo que tienes cerca. Luces de noche suaves. Quien se une camina hasta el barco. Las personas mueven las manos. La cámara ya no queda tapada, tampoco en las escenas."
 }
