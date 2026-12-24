@@ -9,7 +9,7 @@ const volumen=()=>{if(ac){volM.gain.value=(AJ.musica/7)**1.6*.55;volF.gain.value
 // ---------- Materia prima: ruido sin costura (el final se funde con el principio) y una cuerda pulsada
 function ruidoSin(seg,paso){const r=ac.sampleRate,n=seg*r|0,x=r*.5|0,bf=ac.createBuffer(1,n,r),d=bf.getChannelData(0),t=new Float32Array(n+x);let v=0;for(let i=0;i<n+x;i++){const w=az()*2-1;v=paso?v*.985+w*.015:w;t[i]=paso?v*7:w*.6}for(let i=0;i<n;i++)d[i]=i<x?t[i]*Math.sqrt(i/x)+t[n+i]*Math.sqrt(1-i/x):t[i];return bf}
 function pulsar(f,seg,br){const r=ac.sampleRate,n=seg*r|0,bf=ac.createBuffer(1,n,r),d=bf.getChannelData(0),P=round(r/f),l=new Float32Array(P);let u=0;for(let i=0;i<P;i++){u=u*(1-br)+(az()*2-1)*br;l[i]=u/Math.sqrt(br)}for(let i=0,j=0;i<n;i++){const k=(j+1)%P;d[i]=l[j]*min(1,(n-i)/r/.12)*.8;l[j]=(l[j]+l[k])*.4982;j=k}bf.f=r/P;return bf}
-function armar(ctx){ac=ctx;tv=0;ult={};desde=performance.now();const lim=ac.createDynamicsCompressor();lim.threshold.value=-10;lim.knee.value=8;lim.ratio.value=8;lim.attack.value=.004;lim.release.value=.2;vol=ac.createGain();vol.gain.value=.72;vol.connect(lim);lim.connect(ac.destination);duck=ac.createGain();duck.connect(vol);[volM,volF]=[duck,vol].map(d=>{const g=ac.createGain();g.connect(d);return g});volumen()
+function armar(ctx){ac=ctx;tv=prox=hastaH=0;nivelD=1;ult={};desde=performance.now();const lim=ac.createDynamicsCompressor();lim.threshold.value=-10;lim.knee.value=8;lim.ratio.value=8;lim.attack.value=.004;lim.release.value=.2;vol=ac.createGain();vol.gain.value=.72;vol.connect(lim);lim.connect(ac.destination);duck=ac.createGain();duck.connect(vol);[volM,volF]=[duck,vol].map(d=>{const g=ac.createGain();g.connect(d);return g});volumen()
   blanco_=ruidoSin(5.3);grave=ruidoSin(11.7,1);cuerda=[[82.4,.55],[164.8,.5],[329.6,.6]].map(([f,b])=>pulsar(f,2.1,b))
   // Un poco de eco de cueva, para campanas y música
   const r=ac.sampleRate,n=r*1.9|0,b=ac.createBuffer(2,n,r);for(let c=0;c<2;c++){const d=b.getChannelData(c);let v=0;for(let i=0;i<n;i++){v=v*.45+(az()*2-1)*.55;d[i]=v*(1-i/n)**3.2}}eco=ac.createConvolver();eco.buffer=b;const ge=ac.createGain();ge.gain.value=.5;eco.connect(ge);ge.connect(vol);capas()}
@@ -116,10 +116,11 @@ const VOC={a:[780,1250],e:[480,1900],i:[310,2350],o:[500,920],u:[340,780]},VOZ={
 let tv=0
 const escrito=q=>/^(Años|En el|Carta|Hoja)/.test(q)
 function hablar(quien,txt,i){if(!listo())return;const t=ac.currentTime;if(t<tv)return;if(escrito(quien)){tv=t+entre(.05,.11);return S.pluma(1)}
+  hastaH=ac.currentTime+.9
   const c=txt[i].normalize('NFD')[0].toLowerCase(),fo=VOC[c];if(!fo){if('stcpkzfj'.includes(c)&&az()<.4)soplo({f:c==='s'||c==='z'?5200:2300,d:.03,v:.035,q:1.4});return}
   const q=quien.split(' · ').pop(),h=[...q].reduce((a,l)=>a*31+l.charCodeAt()>>>0,7),[f0,k]=VOZ[quien.split(' · ')[0]==='Tú'&&quien!=='Tú'?q:quien]||[105+h%120,.92+h%7*.03]
   const fin=txt.slice(i).search(/[.?!…]/),sube=txt[i+fin]==='?'&&fin<9?1.22:txt[i+fin]==='!'?1.1:fin<6?.88:1,f=f0*sube*entre(.93,1.09),d=entre(.085,.12);tv=t+d*.86
-  const o=ac.createOscillator(),g=env({v:.5,d,a:.014,s:.55},t);o.type='sawtooth';o.frequency.setValueAtTime(f*1.03,t);o.frequency.linearRampToValueAtTime(f*.95,t+d);for(const [j,F] of fo.entries()){const b=filtro(F*k,'bandpass',j?9:6),e=ac.createGain();e.gain.value=j?.42:.8;o.connect(b);b.connect(e);e.connect(g)}const lp=filtro(260*k,'lowpass',.7),e=ac.createGain();e.gain.value=.16;o.connect(lp);lp.connect(e);e.connect(g);salida(g,{eco:.06});o.start(t);o.stop(t+d+.05)}
+  const o=ac.createOscillator(),g=env({v:.62,d,a:.014,s:.55},t);o.type='sawtooth';o.frequency.setValueAtTime(f*1.03,t);o.frequency.linearRampToValueAtTime(f*.95,t+d);for(const [j,F] of fo.entries()){const b=filtro(F*k,'bandpass',j?9:6),e=ac.createGain();e.gain.value=j?.42:.8;o.connect(b);b.connect(e);e.connect(g)}const lp=filtro(260*k,'lowpass',.7),e=ac.createGain();e.gain.value=.16;o.connect(lp);lp.connect(e);e.connect(g);salida(g,{eco:.06});o.start(t);o.stop(t+d+.05)}
 
 // ---------- Ambiente: capas que suben y bajan solas según dónde estás
 const C={}
@@ -197,10 +198,11 @@ let turnoV=0,fuenteV=null,hastaV=0
 const grabada=x=>typeof VOCES==='undefined'?null:VOCES[x],dura=x=>grabada(x)?.[0]||x.length/14+.7
 function callarVoz(){turnoV++;hastaV=0;try{fuenteV?.stop()}catch{}fuenteV=null}
 function narrar(x){callarVoz();const v=grabada(x),n=turnoV;if(!v||!listo()||!AJ.efectos)return;hastaV=performance.now()+v[0]*1000
-  ac.decodeAudioData(Uint8Array.from(atob(v[1]),c=>c.charCodeAt()).buffer,bf=>{if(n!==turnoV)return;const s=fuenteV=ac.createBufferSource(),g=ac.createGain();s.buffer=bf;g.gain.value=1.5;s.connect(g);salida(g,{eco:.07});s.start()},()=>{})}
-// La música se aparta cuando alguien cuenta, y en las escenas suena más presente
-let nivelD=1
-function apartar(){const q=(cine?.planos?1.9:cine?1.25:1)*(performance.now()<hastaV?.5:1);if(q!==nivelD)duck.gain.setTargetAtTime(nivelD=q,ac.currentTime,.35)}
+  ac.decodeAudioData(Uint8Array.from(atob(v[1]),c=>c.charCodeAt()).buffer,bf=>{if(n!==turnoV)return;const s=fuenteV=ac.createBufferSource(),g=ac.createGain();s.buffer=bf;g.gain.value=1.25;s.connect(g);salida(g,{eco:.07});s.start()},()=>{})}
+// La música acompaña: siempre un poco por debajo de las voces, y sin subir y bajar de golpe. GANA empareja los temas entre sí
+let nivelD=1,hastaH=0
+const GANA={epico:1.25,peligro:1.35,norte:1.4,triste:.7,fuego:.7,niebla:.82,mar:1.3,tierra:1.3}
+function apartar(){const q=(cine||modo==='habla'?GANA[tema]||1:1)*(performance.now()<hastaV||ac.currentTime<hastaH?.62:1);if(q!==nivelD)duck.gain.setTargetAtTime(nivelD=q,ac.currentTime,.45)}
 function cuadro_(dt){musica();if(listo()){apartar();ambiental(dt);if(modo!=='menu')cuerpos(dt)}}
 function arrancar(){if(ac){if(ac.state!=='running'){desde=performance.now();ac.resume()}return}const A=window.AudioContext||window.webkitAudioContext;if(A)armar(new A)}
 // Un paso de alguien que no eres tú

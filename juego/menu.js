@@ -7,7 +7,7 @@ function resumen(){$('tc').hidden=!hay;$('mt').textContent='Día '+E.dia+(E.cap>
 const PASOS=[[.7,()=>cuerpo.add('nombre')],[2.7,()=>{cuerpo.add('luz');suena('prende');suena('titulo')}],[3.2,()=>{cuerpo.add('flota');oleaje(.5)}]]
 function avanzar(){while(menu.pasos<PASOS.length&&menu.t>=PASOS[menu.pasos][0])PASOS[menu.pasos++][1]()}
 function abrirMenu(t){modo='menu';menu.t=t;menu.pasos=0;menu.a=.35;cuerpo.remove('nombre','luz','hundir');resumen();$('menu').hidden=false;$('ver').hidden=false;$('hud').hidden=true;$('box').hidden=true
-  mira.set(ESCENA.x+4,.8,ESCENA.z+8);zoom=t?12:4.6;panel=0;cercanas(ESCENA.x,ESCENA.z);avanzar()}
+  mira.set(ESCENA.x+4,.8,ESCENA.z+8);zoom=t?12:4.6;panel=0;avanzar()}
 // El menú usa las mismas piezas del juego: por un momento, el estado es el de la escena
 function escenaMenu(dt){
   menu.t+=dt;menu.a-=dt*.07;avanzar();const {x,z}=ESCENA,t=menu.t,real=E,luz=suave((t-2.6)/.7),r=9.6,a=menu.a
@@ -23,7 +23,7 @@ function salpicar(b){if(calm)return;const r=b.getBoundingClientRect();for(let i=
   b.animate([{transform:'none'},{transform:'translateY(9px) scale(.95)'},{transform:'translateY(-7px) scale(1.04)'},{transform:'none'}],{duration:380,easing:'ease-out'})}
 let ocupado=false
 async function ola2(boton,cambio){if(ocupado)return;ocupado=true;sonido();parar();if(boton){salpicar(boton);suena('tabla');await espera(240)}oleaje();cuerpo.add('tapa');await espera(1230);cuerpo.remove('flota');cerrar();cambio();await espera(120);cuerpo.remove('tapa');await espera(650);ocupado=false}
-function entrarAlJuego(){menu.ajustes=0;cuerpo.remove('hundir');$('menu').hidden=$('ver').hidden=true;faroG.position.set(83.4,SUELO+6.2,50.4);armarBarca();HIELOS.forEach(h=>{h.roto=E.cap>18?1:0;h.y=h.roto?-2.4:0});prenderHogueras();VECINOS.forEach(v=>v.puesto=0);cola.length=0;caza.puerto=E.cap>=26?1:0;caza.modo=0;caza.perd=0;caza.i=0;caza.frio=6;[caza.x,caza.z]=E.cap===7?[66,38]:E.cap>=9?[184,72]:[112,20];if(E.cap===7)caza.modo=1;modo='telon';hay=true;const p=pos();vigilar(0);mira.set(p.x,.8,p.z);zoom=E.pie?7:9.5;panel=0;cercanas(p.x,p.z)}
+function entrarAlJuego(){menu.ajustes=0;cuerpo.remove('hundir');$('menu').hidden=$('ver').hidden=true;faroG.position.set(83.4,SUELO+6.2,50.4);armarBarca();HIELOS.forEach(h=>{h.roto=E.cap>18?1:0;h.y=h.roto?-2.4:0});prenderHogueras();VECINOS.forEach(v=>v.puesto=0);cola.length=0;caza.puerto=E.cap>=26?1:0;caza.modo=0;caza.perd=0;caza.i=0;caza.frio=6;[caza.x,caza.z]=E.cap===7?[66,38]:E.cap>=9?[184,72]:[112,20];if(E.cap===7)caza.modo=1;modo='telon';hay=true;const p=pos();vigilar(0);mira.set(p.x,.8,p.z);zoom=E.pie?7:9.5;panel=0;}
 async function jugar(boton){let escena=null;await ola2(boton,()=>{entrarAlJuego();if(E.cap===0&&!E.intro)escena=pelicula(COMIENZO)});const vista=await escena;if(modo!=='telon')return;$('hud').hidden=false;modo='juego';hud();guardar()
   // Lo que ya se dijo en la escena no se repite
   if(escena){E.intro=1;await charla([['Guardia','¡El gobernador ha muerto! ¡Cierren el puerto! ¡Busquen la capucha roja!'],[YO,'La capucha roja es la mía. Y yo no he hecho nada.'],[YO,'Hay una barca en el muelle. Si esquivo las antorchas, llego.']].slice(vista?2:0));sigue();aviso(matchMedia('(pointer:coarse)').matches?'Arrastra el dedo para moverte. No pises la luz de los guardias.':'Muévete con WASD. No pises la luz de los guardias.',7000)}else retomar()}
@@ -40,7 +40,11 @@ function seguir(){cerrar();$('hud').hidden=false;modo='juego';hud()}
 const grabar=()=>{try{localStorage.setItem('manada-ajustes',JSON.stringify(AJ))}catch{}}
 function deslizar(t,k){const l=document.createElement('label'),i=document.createElement('input');l.append(t,i);Object.assign(i,{type:'range',min:0,max:10,value:AJ[k]});i.oninput=()=>{AJ[k]=+i.value;volumen();grabar()};i.onchange=()=>suena('marca');return l}
 function elegir(t,k,ops,fn){const f=document.createElement('fieldset'),l=document.createElement('legend');l.textContent=t;f.append(l);ops.forEach((o,i)=>{const b=boton(o,()=>{AJ[k]=i;[...f.querySelectorAll('button')].forEach((q,j)=>q.setAttribute('aria-pressed',i===j));grabar();fn()});b.setAttribute('aria-pressed',AJ[k]===i);f.append(b)});return f}
-const girar=()=>App?.girar?.(AJ.giro),calidad=()=>{AJ.auto=0;grabar();ponerCalidad(AJ.calidad)}
+const girar=()=>App?.girar?.(AJ.giro),calidad=()=>{AJ.auto=0;grabar();probar(AJ.calidad>2);ponerCalidad(AJ.calidad)}
+// Súper alto queda «a prueba» 15 segundos. Si el juego se cierra solo en ese rato, la próxima vez abre en Alto
+let tPrueba=0;function probar(si){clearTimeout(tPrueba);try{if(!si)return localStorage.removeItem('manada-prueba');localStorage.setItem('manada-prueba','1');tPrueba=setTimeout(()=>probar(false),15e3)}catch{}}
+addEventListener('pagehide',()=>{if(!ren.getContext().isContextLost())probar(false)});document.addEventListener('visibilitychange',()=>{if(document.hidden&&!ren.getContext().isContextLost())probar(false)})
+try{if(localStorage.getItem('manada-prueba')&&AJ.calidad>2){AJ.calidad=2;grabar()}probar(false)}catch{}
 let textoBuscar='Buscar actualización'
 function verAjustes(v){vuelve=v;const d=document.createElement('div');d.className='dos';d.append(deslizar('Música','musica'),deslizar('Efectos','efectos'));const n=[d],d2=d.cloneNode();n.push(d2)
   if(App?.girar)d2.append(elegir('Pantalla','giro',['Automática','Vertical','Horizontal'],girar));d2.append(elegir('Dificultad','dif',['Tranquila','Normal','Difícil'],()=>{}),elegir('Gráficos','calidad',NIVELES,calidad));if(App&&!App.girar)n.push(parrafo('Para jugar acostado, activa el giro automático de tu teléfono.'))

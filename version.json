@@ -1,8 +1,8 @@
 {
-  "code": 11,
-  "name": "1.2",
+  "code": 12,
+  "name": "1.3",
   "appMinima": 11,
-  "zip": "versiones/juego-11.zip",
-  "sha256": "e7174ebf57b3fc387a39e02e7d458377df1f972a17b508de76280797a2026f8c",
-  "notas": "La pantalla gira sola y actualizar ya no se corta. Se instala con el archivo que se descarga; tu partida sigue igual."
+  "zip": "versiones/juego-12.zip",
+  "sha256": "4ebd705a168488195a5c66cd72c1b4c2def945d495decd956041c2ea38c0b9ba",
+  "notas": "Islas de verdad con arena, pasto y palmeras. Cielo con sol, nubes y barcos. Las manos van en los remos. Textos nuevos, sin franjas negras. Otra voz cuenta la historia y la música ya no tapa a nadie. Súper alto va más ligero."
 }

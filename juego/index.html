@@ -50,18 +50,30 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #fish{position:absolute;left:24px;right:24px;margin:auto;max-width:380px;bottom:calc(var(--sb) + 156px);background:#0e1a2ef2;border-radius:12px;padding:14px;text-align:center;font-weight:800}
 #fish div{position:relative;height:30px;margin-top:10px;background:#2aa7b0;border-radius:8px;overflow:hidden}
 #fz{position:absolute;top:0;bottom:0;background:var(--gold)}#fm{position:absolute;top:0;bottom:0;left:0;width:6px;margin-left:-3px;background:var(--red)}
-/* Escenas de cine: franjas negras, el texto en la de abajo */
-#cine{position:fixed;inset:0;z-index:2;pointer-events:none}#cine::before,#cine::after{content:"";position:absolute;left:0;right:0;background:#070d18;transition:transform 1.6s cubic-bezier(.4,0,.2,1)}
-#cine::before{top:0;height:calc(max(9%,var(--st) + 44px))}#cine::after{bottom:0;height:calc(17% + var(--sb)*.5)}#cine.abre::before{transform:translateY(-101%)}#cine.abre::after{transform:translateY(101%)}
-#negro{position:absolute;inset:0;background:#070d18}#cine p{position:absolute;z-index:1;left:22px;right:22px;bottom:0;height:calc(17% + var(--sb)*.5);margin:0;padding-bottom:calc(var(--sb)*.5);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-size:21px;line-height:1.25}
-#quien{font:400 24px/1 Pirata,serif;color:var(--gold);margin-bottom:4px}#quien:empty{display:none}#sub{max-width:34em;text-wrap:balance}#sub.largo{font-size:.86em;line-height:1.2}
-#salta{position:absolute;z-index:1;pointer-events:auto;top:calc(var(--st) - 6px);right:calc(12px + var(--sr));background:none;font-size:17px;opacity:.85}#cine.abre #salta{display:none}
+/* Escenas de cine: sin franjas. Lo que cuenta la voz se escribe en el cielo; lo que alguien dice va en un pedazo de mapa junto a su cabeza */
+#cine{position:fixed;inset:0;z-index:2;pointer-events:none}#negro{position:absolute;inset:0;background:#070d18}
+#cine p{position:absolute;z-index:1;margin:0;left:0;right:0;top:calc(var(--st) + 44px);width:min(calc(100vw - 36px),34em);margin:auto;text-align:center;font-size:23px;line-height:1.28;text-wrap:balance;color:#fff8e2;text-shadow:0 0 3px #0a1430e6,0 1px 9px #0a1430d9,0 0 26px #0a1430b3}
+#cine p i{display:inline-block;font-style:normal;animation:escribe .7s calc(var(--i)*1s) both cubic-bezier(.2,.8,.3,1)}#cine p:not(.papel) i:first-child::first-letter{font:400 1.9em/.8 Pirata,serif;color:var(--gold)}
+@keyframes escribe{from{opacity:0;transform:translateY(.35em) rotate(3deg);filter:blur(5px)}}
+#cine p.vuela{transition:none;animation:vuela 1s forwards ease-in}@keyframes vuela{to{opacity:0;transform:translate(46px,-26px) rotate(-2deg);filter:blur(7px);letter-spacing:.06em}}
+#quien{display:block;font:400 24px/1 Pirata,serif;margin-bottom:3px}#quien:empty{display:none}
+/* El pedazo de mapa: borde roto, tinta, y una punta hacia quien habla */
+.papel{position:relative;z-index:1;color:#3a2413;filter:drop-shadow(0 5px 7px #0007);padding:15px 20px 17px}
+.papel::before,.papel::after{content:"";position:absolute;z-index:-1;background:#f3e0b5}
+.papel::before{inset:0;clip-path:var(--roto);background:radial-gradient(70% 60% at 12% 8%,#fff3d2,#fff3d200),radial-gradient(40% 50% at 96% 90%,#c99a5a99,#c99a5a00),radial-gradient(30% 36% at 78% 6%,#d9b27a80,#d9b27a00),#f0dbab}
+.papel::after{left:var(--cx,50%);top:var(--cy,100%);width:30px;height:34px;margin:-17px -15px;transform:rotate(var(--cr,0deg));clip-path:polygon(0 38%,22% 34%,78% 34%,100% 38%,66% 60%,46% 100%,40% 62%)}.papel.muda::after{display:none}
+#cine p.papel{inset:0 auto auto 0;margin:0;width:max-content;max-width:min(80vw,330px);text-align:left;font-size:20px;line-height:1.24;text-shadow:none;color:#3a2413}#cine .papel #quien,#who{color:#a5301a}
+#salta{position:absolute;z-index:1;pointer-events:auto;top:calc(var(--st) - 6px);right:calc(6px + var(--sr));background:none;font-size:17px;text-shadow:0 0 3px #0a1430e6,0 1px 8px #0a1430d9}#cine.abre #salta{display:none}
 #marca{position:fixed;z-index:4;top:calc(var(--st) + 8px);left:0;right:0;margin:auto;width:fit-content;padding:7px 16px;border-radius:8px;background:#0e1a2ee6;color:var(--gold);font:400 22px/1.1 Pirata,serif;pointer-events:none;animation:marca 3.6s both}@keyframes marca{0%,100%{opacity:0}12%,80%{opacity:1}}
-#box::before{content:"";position:fixed;top:0;left:0;right:0;height:6%;background:#070d18}
-#box{position:fixed;inset:auto 0 0;z-index:3;background:#0e1a2ef5;padding:18px max(18px,calc(50vw - 340px)) calc(var(--sb) + 4px);max-height:74%;overflow:auto}
-#who{font:400 30px/1 Pirata,serif;color:var(--gold);margin:0 0 6px}
-#say{margin:0 0 14px;font-size:20px;min-height:54px}
-#opts{display:grid;gap:8px}#opts button{text-align:left;background:var(--mid)}
+#box{position:fixed;z-index:3;left:calc(var(--sl) + 12px);right:calc(var(--sr) + 12px);top:var(--st);margin:auto;max-width:480px;max-height:72%;overflow:auto;padding:0 2px 20px;scrollbar-width:none;animation:cae .4s cubic-bezier(.2,1.1,.4,1) both}@keyframes cae{from{opacity:0;transform:translateY(-16px) rotate(-1deg)}}
+#who{font:400 28px/1 Pirata,serif;margin:0 0 5px}#say{margin:0;font-size:20px;line-height:1.28}#say span{visibility:hidden}
+/* Las decisiones: tablas de naufragio que cuelgan del mapa con cuerdas y se mecen */
+#opts{display:grid;gap:9px;padding:0 14px;margin-top:-5px;min-height:62px}
+#opts button{position:relative;min-height:46px;padding:9px 24px 10px;text-align:center;background:none;border-radius:0;color:#fff1d0;text-shadow:0 1px 2px #2a1408;font-size:18px;transform-origin:50% -14px;margin-top:9px;animation:cuelga .55s calc(var(--i)*90ms) both cubic-bezier(.2,1.3,.4,1),mece 4.6s calc(var(--i)*-1.3s) infinite ease-in-out}
+#opts button::before{content:"";position:absolute;z-index:-1;inset:0;clip-path:polygon(0 12%,2% 0,40% 4%,70% 0,99% 5%,98% 34%,100% 52%,97.5% 76%,99% 97%,61% 100%,30% 96%,1.5% 100%,3% 66%,.5% 44%);background:repeating-linear-gradient(1.2deg,#0000 0 7px,#2a14081f 7px 8px,#0000 8px 13px,#ffdca00f 13px 14px),linear-gradient(#9a5a30,#74401f 60%,#5c3017)}
+#opts button:nth-child(even)::before{transform:scaleX(-1)}#opts button::after{content:"";position:absolute;z-index:-2;left:12%;right:12%;top:-15px;height:19px;border:solid #c9a36a;border-width:0 3px}
+#opts button:active::before{filter:brightness(1.25)}#opts button:focus-visible{outline:none}#opts button:focus-visible::before{filter:brightness(1.15)}#opts.uno{justify-content:end}#opts.uno button{padding:9px 30px 10px}
+@keyframes cuelga{from{opacity:0;transform:translateY(-22px) rotate(4deg)}}@keyframes mece{0%,100%{transform:rotate(-.5deg)}50%{transform:rotate(.5deg)}}
 /* La niebla del acto 7: se ve solo lo que está cerca */
 #niebla{--n:rgb(196,208,214);--m:rgba(196,208,214,.45);position:fixed;inset:0;overflow:hidden;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 22vmin,var(--m) 44vmin,var(--n) 76vmin)}
 #niebla i{position:absolute;inset:-30% -60%;opacity:.75;background:radial-gradient(ellipse 22% 9% at 30% 34%,var(--n),transparent),radial-gradient(ellipse 26% 8% at 68% 58%,var(--n),transparent),radial-gradient(ellipse 18% 7% at 44% 76%,var(--n),transparent),radial-gradient(ellipse 20% 8% at 78% 22%,var(--n),transparent);animation:bruma 26s ease-in-out infinite alternate}#niebla i+i{animation-duration:37s;animation-direction:alternate-reverse;top:-60%;bottom:0}
@@ -129,13 +141,13 @@ h1 i{display:inline-block;font-style:normal;color:#22304f;opacity:0;transform:tr
 #tablas{grid-auto-flow:column;grid-auto-columns:minmax(0,250px);justify-content:center;gap:16px}#tablas{justify-items:stretch}#tablas button{width:100%;font-size:25px;padding:8px 22px}
 .up{position:absolute;right:calc(var(--sr) + 24px);top:calc(var(--st) + 14px);max-width:270px}#ver{text-align:right;padding-right:calc(var(--sr) + 8px)}
 #rollo{width:min(100%,640px)}#hoja{padding:28px 24px 26px;max-height:calc(100vh - 44px)}#hoja h2{font-size:34px;margin-bottom:6px}#hoja .dos{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}#chk{align-self:end}
-#cine::before{height:8%}#cine::after,#cine p{height:20%}#cine p{font-size:19px;padding-bottom:4px}#quien{font-size:21px;margin:0}#salta{top:-7px}
-#box{padding-top:12px;max-height:64%}#who{font-size:25px;margin:0 0 2px}#say{font-size:18px;min-height:26px;margin-bottom:10px}#opts{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+#cine p{top:calc(var(--st) + 4px);width:min(calc(100vw - 230px),32em);font-size:22px}#cine p.papel{max-width:min(40vw,330px);font-size:18px}#quien{font-size:22px}#salta{top:-4px}
+#box{left:auto;width:min(48vw,450px);padding-left:22px;max-height:calc(100% - var(--st) - 4px)}#who{font-size:25px;margin:0 0 2px}#say{font-size:18px}#opts{gap:4px;min-height:56px}#opts button{min-height:42px;font-size:17px;padding:7px 20px 8px}
 #toast{bottom:calc(var(--sb) + 4px);max-width:min(440px,calc(100vw - 340px))}#fish{bottom:calc(var(--sb) + 6px);max-width:min(380px,calc(100vw - 350px))}
 #hoja .pagina{min-height:5.8em;font-size:18px}#goal{width:min(44vw,320px)}#bars{grid-template-columns:1fr 1fr;width:min(48vw,350px)}
 #bolsa,#eat,#drink{top:var(--st)}#bolsa{right:calc(var(--sr) + 78px)}#eat{right:calc(var(--sr) + 144px)}#drink{right:calc(var(--sr) + 210px)}#pause{height:56px;padding:17px 16px}
 #editor{top:calc(var(--st) + 74px)}#hoja .bolsa{gap:0 22px}#hoja .ficha .firma{margin-top:0}}
-@media(prefers-reduced-motion:reduce){#niebla i{animation:none}.low{animation:none;background:#8e2b1c}#fade{transition:none}.ola,.tabla,#hoja,.palo,h1 i,.up,#ver,#perg,h1{transition:none!important}.ola i,.ola b,.tabla>div,.luz h1 i{animation:none}}
+@media(prefers-reduced-motion:reduce){#cine p i,#box,#opts button,#cine p.vuela{animation:none}#cine p.vuela{display:none}#niebla i{animation:none}.low{animation:none;background:#8e2b1c}#fade{transition:none}.ola,.tabla,#hoja,.palo,h1 i,.up,#ver,#perg,h1{transition:none!important}.ola i,.ola b,.tabla>div,.luz h1 i{animation:none}}
 </style></head><body>
 <canvas id="cv" aria-label="El mar y las islas, en maqueta"></canvas>
 <div id="niebla" hidden aria-hidden="true"><i></i><i></i></div>
@@ -150,7 +162,7 @@ h1 i{display:inline-block;font-style:normal;color:#22304f;opacity:0;transform:tr
 <div id="stick"><i></i></div>
 <button id="act" disabled></button>
 <div id="editor" hidden><p>Arrastra cada pieza a donde quieras. Toca una para cambiar su tamaño.</p><button id="menos">Más chica</button><button id="mas">Más grande</button><button id="igual">Como venía</button><button id="listo">Listo</button></div></div>
-<div id="box" role="dialog" aria-label="Conversación" hidden><p id="who"></p><p id="say" aria-live="polite"></p><div id="opts"></div></div>
+<div id="box" role="dialog" aria-label="Conversación" hidden><div id="papel" class="papel"><p id="who"></p><p id="say" aria-live="polite"></p></div><div id="opts"></div></div>
 <div id="fade" role="status"><h2 id="ft"></h2><p id="fp"></p></div>
 <p id="marca" role="status" hidden>Esta decisión cambia la historia</p>
 <div id="cine" hidden><i id="negro"></i><p aria-live="polite"><b id="quien"></b><span id="sub"></span></p><button id="salta">Saltar</button></div>
@@ -161,5 +173,5 @@ h1 i{display:inline-block;font-style:normal;color:#22304f;opacity:0;transform:tr
 <div class="ola" id="o2"><b></b><i></i></div><div class="ola" id="o3"><b></b><i></i></div>
 <p id="ver"></p>
 <div id="perg" role="dialog" aria-modal="true" aria-label="Pergamino"><div id="rollo"><div class="palo"></div><div class="palo"></div><div id="hoja"></div></div></div>
-<script src="three.min.js"></script><script src="version.js"></script><script src="piezas.js"></script><script src="formas.js"></script><script src="figuras.js"></script><script src="mundo.js"></script><script src="graficos.js"></script><script src="sonidos.js"></script><script src="juego.js"></script><script src="actos.js"></script><script src="relevo.js"></script><script src="actos456.js"></script><script src="actos78.js"></script><script src="bolsa.js"></script><script src="escenas.js"></script><script src="peliculas.js"></script><script src="menu.js"></script>
+<script src="three.min.js"></script><script src="version.js"></script><script src="piezas.js"></script><script src="formas.js"></script><script src="figuras.js"></script><script src="mundo.js"></script><script src="graficos.js"></script><script src="sonidos.js"></script><script src="juego.js"></script><script src="vida.js"></script><script src="actos.js"></script><script src="relevo.js"></script><script src="actos456.js"></script><script src="actos78.js"></script><script src="bolsa.js"></script><script src="escenas.js"></script><script src="peliculas.js"></script><script src="menu.js"></script>
 </body></html>

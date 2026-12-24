@@ -51,7 +51,7 @@ vec2 w=u-.5;c*=1.-dot(w,w)*.42;gl_FragColor=vec4(c,1.);}`)
 const alvo=(w,h)=>new T.WebGLRenderTarget(max(1,w|0),max(1,h|0),{depthBuffer:false})
 let nd=0 // cuadros dibujados
 function armarAcabado(){nd=0;if(rt){for(const k in rt)rt[k].dispose();rt.a.depthTexture?.dispose();rt=null}if(cal<2||!N2)return;const v=ren.getDrawingBufferSize(new T.Vector2()),w=v.x,h=v.y,a=new T.WebGLMultisampleRenderTarget(w,h,{minFilter:T.LinearFilter,magFilter:T.LinearFilter});a.samples=4;a.depthTexture=new T.DepthTexture(w,h,T.UnsignedIntType);a.depthTexture.minFilter=a.depthTexture.magFilter=T.NearestFilter
-  rt={a,o:alvo(w/2,h/2),b1:alvo(w/4,h/4),b2:alvo(w/4,h/4)};if(cal>2){rt.s1=alvo(w/2,h/2);rt.s2=alvo(w/2,h/2);rt.r=new T.WebGLRenderTarget(w/2|0,h/2|0);mar.uRe.value=rt.r.texture}}
+  rt={a,o:alvo(w/2,h/2),b1:alvo(w/4,h/4),b2:alvo(w/4,h/4)};if(cal>2){rt.s1=alvo(w/2,h/2);rt.s2=alvo(w/2,h/2);rt.r=new T.WebGLRenderTarget(w/3|0,h/3|0)}mar.uRe.value=rt.r?.texture||null}
 function pinta(m,a){tri.material=m;ren.setRenderTarget(a);ren.render(pantalla,camP)}
 const camR=new T.OrthographicCamera(-1,1,1,-1,.1,500),SESGO=new T.Matrix4().set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1)
 // ---------- Cámara de cine: baja, con perspectiva. Solo la usan las escenas (escenas.js)
@@ -66,20 +66,28 @@ function reflejar(){ // el mundo visto desde debajo del agua, para el reflejo de
   // La profundidad de esta cámara es la altura sobre el agua (de 0,02 a 60): lo hundido queda fuera solo, sin preguntarlo en cada píxel
   const M=camR.matrixWorld.elements,pr=camR.projectionMatrix,q=pr.elements;[1,5,9,13].forEach((m,i)=>q[2+i*4]=M[m]/30);q[14]-=1+.02/30;camR.projectionMatrixInverse.copy(pr).invert()
   mar.uRM.value.multiplyMatrices(SESGO,camR.projectionMatrix).multiply(camR.matrixWorldInverse)}
-  const oculta=[marO,charcos,halos,chispas,bruma,aro,...(cine?[cielo3]:[])],v=oculta.map(o=>o.visible),b=scene.background;oculta.forEach(o=>o.visible=false);scene.background=null;luzU.uRef.value=1;ren.setClearColor(0,0);ren.setRenderTarget(rt.r);ren.clear();ren.render(scene,camE);luzU.uRef.value=0;scene.background=b;oculta.forEach((o,i)=>o.visible=v[i])}
+  // Se dibuja a un tercio de tamaño, en dos vueltas: lo quieto con un material sencillo y sin sombras, y luego la gente. El agua lo mueve tanto que no se nota
+  const b=scene.background,so=sol.castShadow;scene.background=null;ren.setClearColor(0,0);ren.setRenderTarget(rt.r);ren.clear();ren.autoClear=false;sol.castShadow=false;scene.overrideMaterial=refM;camE.layers.set(1);ren.render(scene,camE);scene.overrideMaterial=null;sol.castShadow=so;luzU.uRef.value=1;camE.layers.set(2);const au=scene.autoUpdate;scene.autoUpdate=false;ren.render(scene,camE);scene.autoUpdate=au;ren.autoClear=true;luzU.uRef.value=0;scene.background=b}
+const refM=vivo();MATS.pop();refM.defines.NIVEL=0
 function dibujar(){
+  nTotal++;cambiarUno()
   const ojo=cine?camC:cam,tan_=cine?Math.tan(camC.fov*PI/360):0,px=ren.getPixelRatio()*innerHeight/(2*(cine?tan_:zoom));paM.uniforms.k.value=px;haloM.size=cine?2.4/tan_:px*2.9;cnU.value=cine?camC.near:0
   // Las sombras se rehacen un cuadro sí y otro no; en Súper alto, el reflejo usa el cuadro libre. Cada uno guarda su propia cámara, así que no se nota
   const turno=cal>1?nd++%2:0,primero=nd<2;ren.shadowMap.needsUpdate=!turno
   if(!rt){ren.setRenderTarget(null);ren.render(scene,ojo);return}
-  const {a,b1,b2,s1,s2}=rt,w=a.width,h=a.height;if(cal>2&&(turno||primero)){const s=ren.shadowMap.needsUpdate;ren.shadowMap.needsUpdate=false;reflejar();ren.shadowMap.needsUpdate=s}ren.setRenderTarget(a);ren.render(scene,ojo);{const gl=ren.getContext();gl.invalidateFramebuffer(gl.FRAMEBUFFER,[gl.COLOR_ATTACHMENT0,gl.DEPTH_ATTACHMENT])} // ya está copiado: que el teléfono no lo guarde
+  const {a,b1,b2,s1,s2}=rt,w=a.width,h=a.height;if(cal>2&&marO.visible&&(turno||primero)){const s=ren.shadowMap.needsUpdate;ren.shadowMap.needsUpdate=false;reflejar();ren.shadowMap.needsUpdate=s}ren.setRenderTarget(a);ren.render(scene,ojo);{const gl=ren.getContext();gl.invalidateFramebuffer(gl.FRAMEBUFFER,[gl.COLOR_ATTACHMENT0,gl.DEPTH_ATTACHMENT])} // ya está copiado: que el teléfono no lo guarde
   const n=noche(horaV)
   brilloM.uniforms.t.value=a.texture;brilloM.uniforms.p.value.set(1/w,1/h);brilloM.uniforms.k.value=.93-n*.3;pinta(brilloM,b1);for(let i=1;i<3;i++){borraM.uniforms.t.value=b1.texture;borraM.uniforms.p.value.set(4*i/w,0);pinta(borraM,b2);borraM.uniforms.t.value=b2.texture;borraM.uniforms.p.value.set(0,4*i/h);pinta(borraM,b1)}
   if(s1&&(cine||modo!=='habla')){copiaM.uniforms.t.value=a.texture;copiaM.uniforms.p.value.set(1/w,1/h);pinta(copiaM,s1);borraM.uniforms.t.value=s1.texture;borraM.uniforms.p.value.set(1.6/w,0);pinta(borraM,s2);borraM.uniforms.t.value=s2.texture;borraM.uniforms.p.value.set(0,1.6/h);pinta(borraM,s1)}
   const R=rinconM.uniforms;R.d.value=a.depthTexture;R.p.value.set(1/w,1/h);R.r.value=cine?ren.getPixelRatio()*9:min(34,px*.32);pinta(rinconM,rt.o);const f=finalM.uniforms;f.o.value=rt.o.texture;f.h.value.set(1/rt.o.width,1/rt.o.height);f.t.value=a.texture;f.d.value=a.depthTexture;f.b.value=b1.texture;f.s.value=s1?.texture||b1.texture;f.p.value.set(1/w,1/h);f.f.value=.16+n*.42;f.mi.value=s1&&(cine||modo!=='habla')?.8:0;if(cine)f.fo.value=cine.foco;pinta(finalM,null)
 }
 // ---------- Cambiar de nivel
+// Los materiales se rehacen de a uno por cuadro: rehacerlos todos juntos dejaba el teléfono congelado
+let porCambiar=[],nTotal=0
+function cambiarUno(){const m=porCambiar.shift();if(!m)return;if(m===rinconM)m.defines.PARES=cal>2?14:7;else m.defines.NIVEL=cal;if(m===marM)m.flatShading=!cal;m.needsUpdate=true}
+// Si el teléfono se queda sin memoria de video, se guarda y se vuelve a abrir solo. Si fue con el juego a la vista en Súper alto, vuelve en Alto
+ren.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();if(AJ.calidad>2&&!document.hidden){AJ.calidad=2;grabar()}if(modo==='juego')guardar();setTimeout(()=>location.reload(),400)})
 const MAXR=()=>min(devicePixelRatio||1,[1,1.5,1.75,2][cal])
-function ponerCalidad(n){cal=N2?n:min(n,1);for(const m of MATS){m.defines.NIVEL=cal;m.needsUpdate=true}marM.defines.NIVEL=cal;marM.flatShading=!cal;marM.needsUpdate=true;rinconM.defines.PARES=cal>2?14:7;rinconM.needsUpdate=true
-  luces.forEach((l,i)=>l.visible=i<[3,4,6,8][cal]);const s=[512,1024,2048,3072][cal];sol.castShadow=cal>0;if(sol.shadow.mapSize.x!==s){sol.shadow.mapSize.set(s,s);sol.shadow.map?.dispose();sol.shadow.map=null}
+function ponerCalidad(n){cal=N2?n:min(n,1);porCambiar=[marM,...MATS,rinconM];if(!nTotal)while(porCambiar.length)cambiarUno()
+  luces.forEach((l,i)=>l.visible=!cal&&i>2?false:true);const s=[512,1024,2048,3072][cal];sol.castShadow=cal>0;if(sol.shadow.mapSize.x!==s){sol.shadow.mapSize.set(s,s);sol.shadow.map?.dispose();sol.shadow.map=null}
   ratio=MAXR();nf=lento=0;quieto=0;previa=null;talla()}

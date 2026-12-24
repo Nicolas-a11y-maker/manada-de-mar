@@ -3,10 +3,34 @@
 // Una escena es una lista de planos. Cada plano: d (segundos), cam y ve (por dónde va la cámara y hacia dónde mira), abre (grados),
 // hora, dicen ([segundo, quién, texto]; sin quién, narra), pasa(t,dt,c) mueve a los actores. negro: entra o sale desde negro
 const curva=l=>l.length>1?new T.CatmullRomCurve3(l.map(p=>new T.Vector3(...p)),false,'centripetal'):{getPoint:(k,v)=>v.set(...l[0])}
-const cielo3=new T.Mesh(new T.SphereGeometry(300,24,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{a:{value:new T.Color()},b:{value:new T.Color()},n:{value:0},t:luzU.uT},vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`uniform vec3 a,b;uniform float n,t;varying vec3 v;float h(vec3 p){return fract(sin(dot(p,vec3(12.9,78.2,37.7)))*43758.5);}
-void main(){vec3 d=normalize(v);vec3 c=mix(a,b,smoothstep(-.02,.55,d.y));vec3 q=d*90.,i=floor(q);float e=h(i);vec3 f=fract(q)-.5;c+=n*step(.985,e)*smoothstep(.32,.0,length(f))*(.55+.45*sin(t*2.+e*900.))*smoothstep(.03,.25,d.y);gl_FragColor=vec4(c,1.);}`}))
-cielo3.renderOrder=-1;cielo3.visible=false;cielo3.frustumCulled=false;scene.add(cielo3)
+// El borde del papel nunca es recto: se rompe distinto cada vez que se abre el juego
+{const q=[],l=(n,f)=>{for(let i=0;i<n;i++)q.push(f(i/n,Math.random()))};l(22,(t,r)=>`${t*100}% ${r*5}px`);l(9,(t,r)=>`calc(100% - ${r*6}px) ${t*100}%`);l(22,(t,r)=>`${100-t*100}% calc(100% - ${r*6}px)`);l(9,(t,r)=>`${r*6}px ${100-t*100}%`);document.documentElement.style.setProperty('--roto',`polygon(${q})`)}
+// Una frase nueva. La que estaba en el cielo se la lleva el viento, y las palabras salen al paso de la voz
+function escribir(c,l){const p=$('sub').parentNode,g=c.a[l[3]]||gente[l[3]],nota=!!l[1];if(!calm&&$('sub').textContent&&!p.classList.contains('papel')){const v=p.cloneNode(true);v.classList.add('vuela');v.removeAttribute('aria-live');v.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));v.querySelectorAll('i').forEach(e=>e.style.animation='none');v.onanimationend=()=>v.remove();p.parentNode.append(v)}
+  p.className=nota?'papel muda':'';p.style.transform='';$('quien').textContent=l[1];const w=l[2].split(' '),k=nota?0:min(.42,Son.dura(l[2])*.92/w.length);$('sub').replaceChildren(...w.flatMap((x,i)=>{const e=document.createElement('i');e.textContent=x;e.style.setProperty('--i',nota?i*.045:i*k);return i?[' ',e]:[e]}));c.nota=nota?{g,w:p.offsetWidth,h:p.offsetHeight}:null}
+// Pone el papel cerca de la cabeza de quien habla, sin taparle la cara: arriba si cabe, si no al lado, y si no debajo de la barbilla
+const cab=new T.Vector3()
+function ponerNota(c,dt){const n=c.nota;if(!n)return;const W=innerWidth,A=innerHeight,p=$('sub').parentNode,o=n.g?.h?.[2],m=10,to=(W>A?8:52);let x=W/2,y=A*.4,r=W*.08,ve=false;if(o){o.getWorldPosition(cab);cab.y+=.2*(medida(n.g));const d=cab.distanceTo(ojoC);cab.project(camC);x=(cab.x+1)/2*W;y=(1-cab.y)/2*A;r=A*.3*medida(n.g)/(d*Math.tan(camC.fov*PI/360))/2*1.35;ve=cab.z<1&&x>0&&x<W&&y>0&&y<A}
+  let X,Y,cx,cy,cr;if(!ve){X=(W-n.w)/2;Y=to}else if(y-r-n.h-16>=to){X=x-n.w*.45;Y=y-r-n.h-16;cr=0}else if(max(x-r,W-x-r)>n.w+26){const d=W-x>x;X=d?x+r+18:x-r-n.w-18;Y=y-n.h*.45;cr=d?90:-90}else{X=x-n.w/2;Y=y+r*1.5;cr=180}
+  X=clamp(X,m,W-n.w-m);Y=clamp(Y,to,A-n.h-m);const f=n.x===undefined?1:min(1,dt*7);n.x=(n.x??X)+(X-(n.x??X))*f;n.y=(n.y??Y)+(Y-(n.y??Y))*f;p.style.transform=`translate(${n.x.toFixed(1)}px,${n.y.toFixed(1)}px)`;p.classList.toggle('muda',!ve);if(ve)punta(p,x-n.x,y-n.y,n.w,n.h,cr)}
+function punta(p,x,y,w,h,cr){const s=p.style;s.setProperty('--cx',(cr===90?-6:cr===-90?w+6:clamp(x,30,w-30)).toFixed(0)+'px');s.setProperty('--cy',(cr===0?h+3:cr===180?-3:clamp(y,26,h-26)).toFixed(0)+'px');s.setProperty('--cr',cr+'deg')}
+// El cielo de las escenas: sol o luna, nubes que se mueven y se encienden por el lado de la luz, y montañas azules al fondo
+const cielo3=new T.Mesh(new T.SphereGeometry(300,32,20),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,defines:{NUBES:4},uniforms:{a:{value:new T.Color()},b:{value:new T.Color()},n:{value:0},g:{value:0},t:luzU.uT,uAz:luzU.uAz,s:mar.uSol,sc:{value:new T.Color()},nc:{value:new T.Color()},ns:{value:new T.Color()},mo:{value:new T.Color()},se:{value:0}},vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`uniform vec3 a,b,s,sc,nc,ns,mo;uniform float n,t,g,se;varying vec3 v;
+${RUIDO}
+float h(vec3 p){return fract(sin(dot(p,vec3(12.9,78.2,37.7)))*43758.5);}
+float nube(vec2 p){vec3 q=vec3(p,t*.018+se);return ruido(q)*.52+ruido(q*vec3(2.1,2.1,1.)+7.)*.27+ruido(q*vec3(4.5,4.5,1.)+3.)*.14+(NUBES>3?ruido(q*vec3(9.3,9.3,1.)+1.)*.07:.035);}
+void main(){vec3 d=normalize(v);float y=max(d.y,0.);vec3 c=mix(a,b,smoothstep(.0,.6,y));c=mix(c,mix(a,vec3(1.),.22*(1.-n)),exp(-y*14.)*.7);float so=max(0.,dot(d,s));
+ c+=sc*(pow(so,5.)*.16+pow(so,40.)*.3)*(1.-g);
+ vec3 q=d*90.,i=floor(q);float e=h(i);vec3 f=fract(q)-.5;c+=n*(1.-g)*step(.985,e)*smoothstep(.32,.0,length(f))*(.55+.45*sin(t*2.+e*900.))*smoothstep(.03,.25,d.y);
+ float ds=n>.5?smoothstep(.99905,.99925,so)*(.82+.18*ruido(d*70.)):smoothstep(.9985,.9992,so);c=mix(c,n>.5?vec3(.97,.96,.88):mix(sc,vec3(1.),.65)*1.15,ds*(1.-g));
+ // Nubes de algodón: arriba sueltas, y un banco gordo cerca del horizonte
+ if(d.y>.004){vec2 p=d.xz/(d.y+.16)*1.15+vec2(t*.012,se*3.);float m=nube(p),k=smoothstep(.5-g*.2,.66-g*.12,m+.06*smoothstep(.35,.05,d.y));
+  if(k>.001){float l=clamp((m-nube(p+s.xz/max(.15,length(s.xz))*.16))*5.+.62,0.,1.);vec3 w=mix(ns,nc,l)+sc*pow(so,10.)*.35*(1.-k*.5);c=mix(c,w,k*smoothstep(.004,.07,d.y)*(.94-.25*n));}}
+ // Montañas e islas que nunca se alcanzan, en dos filas
+ float z=atan(d.z,d.x)*3.;for(int r=0;r<2;r++){float R=float(r),hh=(ruido(vec3(z*(1.6+R*1.3)+se+R*9.,R*5.,1.))-.44)*(.17-R*.05)+(ruido(vec3(z*(7.+R*4.),R*3.,4.))-.5)*.022;c=mix(c,mix(mo,a,.62-R*.24+.25*exp(-y*30.)),smoothstep(0.,.0035,hh-d.y));}
+ gl_FragColor=vec4(c,1.);}`}))
+cielo3.renderOrder=.6;cielo3.visible=false;cielo3.frustumCulled=false;scene.add(cielo3)
 const c3=new T.Color(),c4=new T.Color()
 
 // ---------- La casa por dentro. Está lejos de todo y solo existe mientras dura la escena
@@ -35,7 +59,7 @@ const COMIENZO=[
  // El faro encendido, desde el agua
  {d:7.5,hora:.782,abre:42,faro:1,foco:22,negro:'entra',mira:[84,52],cam:[[104,1.1,66],[99.5,1.5,63]],ve:[[86,5.4,51],[84.5,5.2,50.6]],dicen:[[1.2,'','Hace diez años, en esta costa había un faro que nunca se apagaba.']]},
  // Del mar al muelle, entre las casas, hasta una ventana con luz
- {d:10,hora:.8,abre:46,faro:1,mira:null,cam:[[33,1.5,7.4],[23,1.4,5.4],[15.5,1.75,3.4],[9.5,1.8,2.4],[4.2,1.75,2.3],[2.1,1.65,3],[1,1.55,3.9],[-1.6,1.4,3.9],[-3.7,1.3,2.5]],ve:[[15,1.7,3.6],[9,1.7,2.6],[4,1.6,2],[-.5,1.5,3.6],[-3,1.45,3],[-4,1.35,1.2],[-4.4,1.25,.8],[-4.49,1.22,.6]],dicen:[[6.4,'','En esta casa vivíamos mi padre y yo.']],
+ {d:10,hora:.8,abre:46,faro:1,mira:null,cam:[[33,1.5,7.4],[23,1.4,5.4],[15.5,1.75,4.3],[9.5,1.8,3.7],[4.2,1.75,2.3],[2.1,1.65,3],[1,1.55,3.9],[-1.6,1.4,3.9],[-3.7,1.3,2.5]],ve:[[15,1.7,3.6],[9,1.7,2.6],[4,1.6,2],[-.5,1.5,3.6],[-3,1.45,3],[-4,1.35,1.2],[-4.4,1.25,.8],[-4.49,1.22,.6]],dicen:[[6.4,'','En esta casa vivíamos mi padre y yo.']],
   pasa(t,dt,c){camina(c.a.v1,[2.4,1.4],[9.5,1.5],1.1,t,dt);camina(c.a.v2,[-1.9,-3.6],[-1.8,1.1],1,t,dt,'',2);if(t>5&&!c.p.ladra){c.p.ladra=1;suena('prende')}}},
  // Adentro: la capucha
  {d:9.4,hora:.93,abre:36,dentro:1,cam:[CASA_(1.9,1.05,3.1),CASA_(1.25,.85,2.3)],ve:[CASA_(-.1,.72,.2),CASA_(-.06,.66,.25)],dicen:[[.7,'Tu padre','Ven, lobezno. Esto es tuyo.','padre'],[6.1,'Tú','¡Me queda enorme!','criaC']],
@@ -76,7 +100,7 @@ function pelicula(planos,volver){return new Promise(ok=>{
       if(volver)ola2(null,()=>{armarBarca();abrirMenu(4)});else{armarBarca();cara=.95;const p=pos();mira.set(p.x,.8,p.z);zoom=7*(innerWidth/innerHeight<.8?1.25:innerHeight<500?.82:1);panel=0;modo='telon';colocar();cielo();ambiente(0);vigilar(0);apuntar(innerWidth/innerHeight)}ok(vista)}}
   $('cine').hidden=false;otroPlano(cine);cuadroCine(0)})}
 // Al terminar cualquier escena, la cámara de siempre recupera lo suyo
-function recoger(){cine=null;sombraM.visible=barca.visible=true;Son.callar();cielo3.visible=false;marO.scale.setScalar(1);vel=remando=0;lento=nf=0;camC.clearViewOffset();$('cine').hidden=true}
+function recoger(){cine=null;moverLejanos(0,false);sombraM.visible=barca.visible=true;Son.callar();cielo3.visible=false;marO.scale.setScalar(1);vel=remando=0;lento=nf=0;camC.clearViewOffset();$('cine').hidden=true}
 // Cada frase espera a que acabe la anterior, y el plano dura lo que dure la voz
 function preparar(p){let f=0;p.dicen=(p.dicen||[]).map(l=>{const [s,q,x0,k]=typeof l==='string'?[.8,'',l]:l,x=cine?.vivo?adapta(x0):x0,t0=max(s,f),d=q?x.length/21+.5:Son.dura(x);f=t0+d+.45;return[t0,q,x,k,d]});p.d=max(p.d||0,f+(p.negro==='sale'?.7:.2));return p}
 function otroPlano(c){const q=c.planos[++c.i];if(!q)return c.fin(true);const p=c.p=preparar({...q});if(p.cam)Object.assign(p,{cc:curva(p.cam),cv:curva(p.ve)});c.t=0;c.luz=null;c.barca=c.vivo?null:{x:17.6,z:6.3,a:0};c.faro=p.faro||0;if(p.tema&&p.tema!==c.tema||!c.i){c.tema=p.tema||c.tema;Son.forzar(c.tema)}for(const k in c.a){c.a[k].visible=false;c.a[k].dice=0;c.a[k].pose=undefined;c.a[k].de=null}if(c.gorro)c.gorro.visible=false;c.dice=null;$('sub').textContent=$('quien').textContent='';$('cine').className=p.sube?'abre':''}
@@ -85,17 +109,18 @@ function cuadroCine(dt){
   const c=cine,p=c.p,real=E,as=innerWidth/innerHeight;c.t+=dt;const t=c.t;if(t>=p.d){otroPlano(c);return cine&&cuadroCine(0)}
   const k=t/p.d,s=calm?1:p.cam?.length>2?suave(k)*.55+k*.45:k;if(p.cc){p.cc.getPoint(s,ojoC);p.cv.getPoint(s,veC)}p.pasa?.(t,dt,c);if(p.sigue){const q=c.a[p.sigue].position;veC.set(q.x,veC.y,q.z)}
   // Lo que dicen: el texto sale completo, y la boca y la voz van a su paso
-  const l=[...(p.dicen||[])].reverse().find(q=>t>=q[0]);if(l){const n=floor((t-l[0])*21);if(c.dice!==l){c.dice=l;$('quien').textContent=l[1];$('sub').textContent=l[2];$('sub').className=l[2].length>105?'largo':'';c.n=-1;if(!l[1])Son.narrar(l[2])}
+  const l=[...(p.dicen||[])].reverse().find(q=>t>=q[0]);if(l){const n=floor((t-l[0])*21);if(c.dice!==l){c.dice=l;escribir(c,l);c.n=-1;if(!l[1])Son.narrar(l[2])}
     const habla=n<l[2].length;if(l[1]&&habla&&n!==c.n)Son.hablar(l[3]==='criaC'?'Niño':l[1],l[2],n);c.n=n;const g=c.a[l[3]]||gente[l[3]];if(g)g.dice=habla?1:0}
   $('negro').style.opacity=max(p.negro==='entra'?1-t/.9:0,p.negro==='sale'?1-(p.d-t)/.8:0)
   // Durante el cuadro, el estado es el de la escena; tu partida no se toca
   const dn=p.dentro;if(c.vivo)enVivo(c,p,t,s,real);else{E={...nuevo(),hora:p.hora,bx:c.barca.x,bz:c.barca.z,bh:c.barca.a,pie:p.sube&&k>.5?1:0};if(E.pie){c.a.heroe.visible=false;cara=.95}}if(p.mira)mira.set(p.mira[0],.8,p.mira[1]);else if(dn)mira.set(CASA.x,.8,CASA.z);else mira.set(ojoC.x+(veC.x-ojoC.x)*.5,.8,ojoC.z+(veC.z-ojoC.z)*.5)
   colocar(dt);if(!c.vivo){barca.getObjectByName('tim').visible=!!c.barca.a;gente.tomas.visible=bruma.visible=false}if(p.rondas)vigilar(dt);else for(const q of [...RONDAS,...LANCHAS])q.o.visible=q.c.visible=false
-  cielo();ambiente(dt);p.tras?.(t,dt,c);Son.cuadro(dt);cercanas(mira.x,mira.z);const hr=E.hora;E=real
+  cielo();ambiente(dt);aro.visible=false;p.tras?.(t,dt,c);Son.cuadro(dt);const hr=E.hora;E=real
   // Cámara
   let abre=as<1?min(68,Math.atan(Math.tan(p.abre*PI/360)*.9/max(as,.42)*.72)*360/PI):p.abre*1.2
   if(p.sube){const Z=7*(as<.8?1.25:innerHeight<500?.82:1),u=calm?1:suave(k*1.12),f0=Math.tan(abre*PI/360),q=calm?1:suave((k-.12)/.8);dir0.copy(ojoC).sub(veC);const S=dir0.length()*f0;dir0.normalize();ojoC.copy(dir0).multiplyScalar((1-u)**2).addScaledVector(SOBRE,2*u*(1-u)).addScaledVector(ISO,u*u).normalize();veC.lerp(va.set(IN[0],.8,IN[1]),u);const f=f0*(.05/f0)**q;abre=Math.atan(f)*360/PI;ojoC.multiplyScalar(S*(Z/S)**(calm?1:suave((k-.1)/.86))/f).add(veC)}
-  Object.assign(camC,{fov:abre,aspect:as});camC.position.copy(ojoC);camC.lookAt(veC);camC.updateProjectionMatrix();camC.updateMatrixWorld();c.foco=p.foco||ojoC.distanceTo(veC)
+  Object.assign(camC,{fov:abre,aspect:as});camC.position.copy(ojoC);camC.lookAt(veC);camC.updateProjectionMatrix();camC.updateMatrixWorld();c.foco=p.foco||ojoC.distanceTo(veC);if(c.dice)ponerNota(c,dt)
+  if(p.lej!==1&&!dn){p.lej=1;repartirLejanos();cielo3.material.uniforms.se.value=(c.i*7.3)%20}moverLejanos(dt,!dn&&!(nieblaV>.4))
   c.destello.visible=c.faro>0;{const e=(8+sin(reloj*1.2)*.8)*c.faro*min(1,ojoC.distanceTo(c.destello.position)/22);c.destello.scale.setScalar(max(.01,e))}if(c.faro){faroG.visible=true;hazM.opacity=.34*c.faro}
   if(c.vivo)return luzCine(hr,.6,1)
   // Luz, cielo y mar de cine
@@ -109,10 +134,22 @@ function cuadroCine(dt){
     const b=p.sube?.5+.5*suave((k-.45)*2):.5;luces.forEach(q=>q.intensity*=b);charcoM.uniforms.uN.value*=b;if(p.relleno){luces[0].position.set(ojoC.x,min(ojoC.y,2)+.4,ojoC.z);luces[0].distance=6;luces[0].intensity=.5*(p.sube?1-suave(k*2):1)}
     if(c.luz){luces[1].position.set(c.luz.x+.3,2.2,c.luz.z+.6);luces[1].distance=9;luces[1].intensity=.45}}
 }
+// Barcos que pasan a lo lejos. Son sencillos porque siempre están en el horizonte
+const LEJANOS=[0,1,2,3].map(k=>{const b=new Build(),c=['#fdf0d5','#d8674a','#e9d7a8','#c9d6ea'][k];b.liso=1;b.add(barro(5,1.1,1.5,k,.0),'#5a3626',0,0,0).add(barro(1.3,.8,1.3,k),'#7a4a30',-1.9,1,0);for(const [x,h] of k%2?[[0,4.6]]:[[-.9,4],[1,4.8]]){b.add(CY(1,1,6),WK,x,h*.5+.6,0,.07,h,.07).add(sail(2.6,h*.34,.45),c,x+.1,h*.42+.5,0).add(sail(2,h*.27,.36),c,x+.1,h*.78+.5,0).add(bandera(),'#e4572e',x,h+1.2,0,.8,.45,1)}const o=b.done(scene);o.visible=false;o.children.forEach(m=>m.castShadow=m.receiveShadow=false);return{o,x:0,z:0,a:0,on:0}})
+// Al empezar un plano se reparten por el mar que se ve, lejos y sin tocar tierra
+function repartirLejanos(){const v=atan2(veC.x-ojoC.x,veC.z-ojoC.z);LEJANOS.forEach((q,i)=>{q.on=0;for(let k=0;k<7&&!q.on;k++){const a=v+[.24,-.3,.52,-.06][i]+(k%2?1:-1)*k*.07,r=[64,82,52,96][i],x=ojoC.x+sin(a)*r,z=ojoC.z+cos(a)*r;if(agua(x,z)>5){q.on=1;q.x=x;q.z=z;q.a=a+(i%2?.5:PI-.6);q.o.scale.setScalar([1.25,1.4,1,1.5][i])}}})}
+function moverLejanos(dt,ve){for(const q of LEJANOS){q.o.visible=ve&&!!q.on;if(!q.o.visible)continue;q.x+=cos(q.a)*dt*.7;q.z-=sin(q.a)*dt*.7;q.o.position.set(q.x,sin(reloj*.9+q.a*5)*.12-.15,q.z);q.o.rotation.set(sin(reloj*.8+q.a)*.05,q.a,sin(reloj*.65+q.a*3)*.035)}}
 // El cielo que se ve de frente. b baja faroles y ventanas, que de cerca queman; r enciende una luz suave junto a la cámara para ver las caras
-const DIA=[['#ff9d6e','#3a4f8f'],['#bfe3ef','#4f93c9'],['#8fa3b0','#5d7384']]
-function luzCine(h,b,r){const n=noche(h),d=suave((min(h-.27,.72-h))/.08),U=cielo3.material.uniforms;U.a.value.set(DIA[0][0]).lerp(c3.set(DIA[1][0]),d).lerp(c3.set(DIA[2][0]),gris*.8).lerp(c3.set('#4b78b8'),n);U.b.value.set(DIA[0][1]).lerp(c4.set(DIA[1][1]),d).lerp(c4.set(DIA[2][1]),gris*.8).lerp(c4.set('#0c1a3c'),n);U.n.value=n*(1-gris);mar.uCi2.value.copy(U.a.value).multiplyScalar(.82);cielo3.position.copy(ojoC);cielo3.visible=true;scene.background.copy(U.a.value)
+const DIA=[['#ffb27c','#5a6bb0'],['#c9e9f2','#3f8fd0'],['#9fb0ba','#5d7384']],NUB=[['#ffd9b0','#c77a86'],['#ffffff','#a9c6dc'],['#b9c4cc','#76868f'],['#6f86b8','#1f3160']],solV=new T.Vector3()
+function pintarCielo(h){const n=noche(h),d=suave((min(h-.27,.72-h))/.08),U=cielo3.material.uniforms,mez=(o,i,l)=>o.set(l[0][i]).lerp(c3.set(l[1][i]),d).lerp(c3.set(l[2][i]),gris*.85);
+  mez(U.a.value,0,DIA).lerp(c3.set('#4b78b8'),n);mez(U.b.value,1,DIA).lerp(c4.set('#0c1a3c'),n);mez(U.nc.value,0,NUB).lerp(c4.set(NUB[3][0]),n);mez(U.ns.value,1,NUB).lerp(c4.set(NUB[3][1]),n);U.n.value=n*(1-gris);U.g.value=gris*.9
+  U.sc.value.set('#ff9a4a').lerp(c4.set('#fff0c4'),d).lerp(c4.set('#9db8ee'),n);U.mo.value.set('#8a5f86').lerp(c4.set('#5f93ad'),d).lerp(c4.set('#16264d'),n);cielo3.material.defines.NUBES!==(cal>1?4:3)&&(cielo3.material.defines.NUBES=cal>1?4:3,cielo3.material.needsUpdate=true)
+  // El sol baja hasta donde la cámara lo alcanza a ver. Si queda apenas fuera del cuadro, se corre un poco: es cine
+  const v=atan2(veC.x-ojoC.x,veC.z-ojoC.z);let az=atan2(sx,sz);const f=wrap(az-v,PI*2),w=as_()<1?.2:.42;if(abs(f)>w&&abs(f)<2)az=v+Math.sign(f)*w;const alt=n>.5?.42:.16+.3*d;solV.set(sin(az),alt,cos(az)).normalize();mar.uSol.value.copy(solV);mar.uSoc.value.copy(U.sc.value).multiplyScalar((1-gris)*(n>.5?.5:.8))
+  luzU.uHaz.value.copy(U.a.value).lerp(c3.set('#ffffff'),.12*(1-n));mar.uCi2.value.copy(U.a.value).lerp(U.b.value,.25).multiplyScalar(.86);cielo3.position.copy(ojoC);scene.background.copy(U.a.value)}
+const as_=()=>innerWidth/innerHeight
+function luzCine(h,b,r){const n=noche(h);pintarCielo(h);cielo3.visible=true
   if(!b)return;marO.scale.set(3,1,3);marO.position.set(round(mira.x/CEL)*CEL,-mareaV,round(mira.z/CEL)*CEL);sol.position.set(mira.x+sx,sy,mira.z+sz);sol.target.position.set(mira.x,0,mira.z);luces.forEach(q=>q.intensity*=b);charcoM.uniforms.uN.value*=b
-  luces[0].position.set(ojoC.x,min(ojoC.y,2.4)+1.1,ojoC.z);luces[0].distance=max(6,ojoC.distanceTo(veC)*1.9);luces[0].intensity=r*(.22+.36*n)}
+  luces[0].position.set(ojoC.x,min(ojoC.y,2.4)+1.1,ojoC.z);luces[0].distance=max(6,ojoC.distanceTo(veC)*1.9);luces[0].intensity=r*(.24+.52*n)}
 const saltarCine=()=>cine?.fin?.(false)
 $('salta').onclick=saltarCine;addEventListener('keydown',e=>{if(cine?.fin&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();saltarCine()}},true)

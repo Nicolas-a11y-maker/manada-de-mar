@@ -23,13 +23,17 @@ gente.nilo.position.set(52.2,SUELO,17.4);gente.berta.position.set(41.9,SUELO,58.
 const barca=new T.Group();scene.add(barca);let tim=null,lampB=null
 const LARGO=()=>[3.1,4.6,6.2][E.nivel],ANCHO=()=>[.72,.95,1.12][E.nivel]
 const SITIOS=[[[.22,.22],[.02,-.2],[.24,-.35],[-.12,.3],[.1,.3]],[[.22,.24],[.02,-.42],[.24,-.35],[-.2,.4],[.1,.45]],[[.24,.3],[.04,-.55],[.27,-.3],[-.2,.55],[.06,.6]]]
+// Dos remos con su puño y su horquilla, a la medida de quien se sienta en x,y
+function remosEn(p,x,y,e){const l=[];for(const s of[-1,1]){const r=mk(b=>{b.add(CY(1,1.25,8),WL,0,0,s*.62,.024,1.94,.024,s*PI/2).add(CY(1,1,8),WK,0,0,s*-.3,.031,.17,.031,PI/2);b.add(barro(.2,.5,.045,0,0),'#d99a5b',0,-.02,s*1.34,1,1,1,s*PI/2).add(CY(1,1,8),'#3a3038',0,0,0,.036,.07,.036,PI/2)});r.position.set(x+.17*e,y+.4*e,s*.5);p.add(r);l.push([r,s]);p.add(mk(b=>b.add(CY(1,1,6),'#3a3038',x+.17*e,y+.32*e,s*.5,.02,.2,.02)))}return l}
+const girarRemo=(r,s,f,k)=>r.rotation.set(s*(.13+(HONDO_REMO-.13+cos(f)*.2)*k),-s*sin(f)*.34*k,0)
 function armarBarca(){vestir()
   while(barca.children.length){const o=barca.children[0];o.traverse(q=>q.geometry?.dispose());barca.remove(o)}
   const L=LARGO(),g=mk(b=>{const w=[1.25,1.8,2.2][E.nivel],y=ship(b,L,E.nivel>1?{w,h:1.05,cabin:0,masts:[.14,-.14],mh:5,stripe:'#e4572e',guns:3,...(E.quilla&&{c:['#59627c',WD,WL,'#d99a5b']})}:E.nivel?{w,h:.75,cabin:0,masts:[.02],mh:3.6,stripe:'#e4572e',nest:0}:{w,h:.5,cabin:0,masts:[]})
     if(E.quilla)b.add(CY(0,1,4),'#8f9ab8',L*.47,.35,0,.34,1.5,.2,0,0,-1.1);b.box(WK,L*.38,y,0,.08,1.15,.08).lit('#ffd27a',L*.38,y+1.25,0,.24,.32,.24)
     if(!E.nivel)b.box(WL,-L*.2,y+.1,0,.24,.06,w*.8);if(E.nivel){barrel(b,-L*.12,y,w*.3,.2);crate(b,-L*.2,y,-w*.28,.32,.3)}lampB=[L*.38,y+1.4];tim=[-L*(E.nivel?.36:.2),y]})
   barca.add(g);remeros=[];const m=muneco({...encapuchar(E.jefe),s:(GENTE[E.jefe].s)*.86},barca);m.name='tim';m.position.set(tim[0],tim[1],0);m.rotation.y=PI/2
-  if(!E.nivel){m.remos=[];for(const s of[-1,1]){const r=mk(b=>b.box(WL,0,-.03,s*.75,.05,.05,1.7).box(WL,0,-.07,s*1.6,.2,.04,.45));r.position.set(tim[0]+.42,tim[1]+.42,s*.42);barca.add(r);m.remos.push([r,s])}}
+  if(!E.nivel)m.remos=remosEn(barca,tim[0],tim[1],GENTE[E.jefe].s*.86/.62)
+  else{const e=GENTE[E.jefe].s*.86/.62;m.rueda=mk(b=>rueda(b,0,0,0,.24*e));m.rueda.position.set(tim[0]+.3*e,tim[1]+.5*e,0);barca.add(m.rueda);barca.add(mk(b=>b.box(WD,tim[0]+.36*e,tim[1],0,.1,.52*e,.12)))}
   manada().filter(k=>k!==E.jefe).forEach((k,i)=>{const [u,v]=SITIOS[E.nivel][i%5],o=muneco({...(k==='yo'?{c:'#b98a5a',s:.72,hc:'#4b2a22'}:GENTE[k]),s:GENTE[k].s*.84},barca);o.position.set(L*u,tim[1],v*(E.nivel?1.1:1));o.rotation.y=PI/2+(rnd(i)-.5)*1.6;o.quien=k;remeros.push(o)})
 }
 const lobezno=lobito();lobezno.visible=false
@@ -73,8 +77,8 @@ function voz(q){if(q==='Tú')return E.jefe==='yo'?'Tú':'Tú · '+NOM[E.jefe];co
 // Cuando manda otro, el Lobo ya no es «tu padre»
 const LOBOS=[['de tu padre','del Lobo'],['a tu padre','al Lobo'],['Tu padre','El Lobo'],['tu padre','el Lobo'],['Mi padre','El Lobo'],['a mi madre','a Alma'],['Mi madre','Alma'],['mi madre','Alma'],['Tu madre','Alma'],['tu madre','Alma'],[', lobezno',''],['mi padre','el padre de quien llevaba esta capucha']],adapta=t=>E.jefe==='yo'?t:LOBOS.reduce((s,[a,b])=>s.replaceAll(a,b),t)
 let hablante=null
-function di(quien,texto,ops=['Seguir']){const vz=voz(quien);if(!vz&&ops.length<2)return Promise.resolve(0);quien=adapta(vz||'Tú');texto=adapta(texto);hablante=quien;callan=false;return new Promise(ok=>{modo='habla';parar();$('toast').hidden=true;$('box').hidden=false;$('hud').hidden=true;$('who').textContent=quien;$('opts').textContent='';let n=0,t0=performance.now()-(calm?1e6:0);const p=$('say');p.textContent=''
-  const iv=setInterval(()=>{const m=min(texto.length,floor((performance.now()-t0)/23));for(;n<m;n++)Son.hablar(quien,texto,n);p.textContent=texto.slice(0,n);if(n===texto.length){clearInterval(iv);callan=true;ops.forEach((o,i)=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>{suena('opcion');ok(i)};$('opts').append(b);if(!i)b.focus({preventScroll:true})})}},20);p.onclick=()=>t0=-1e6})}
+function di(quien,texto,ops=['Seguir']){const vz=voz(quien);if(!vz&&ops.length<2)return Promise.resolve(0);quien=adapta(vz||'Tú');texto=adapta(texto);hablante=quien;callan=false;return new Promise(ok=>{modo='habla';parar();$('toast').hidden=true;$('box').hidden=false;$('hud').hidden=true;$('who').textContent=quien;$('opts').textContent='';let n=0,t0=performance.now()-(calm?1e6:0);const p=$('say'),ya=document.createTextNode(''),falta=document.createElement('span');falta.textContent=texto;p.replaceChildren(ya,falta);$('opts').className=ops.length<2?'uno':''
+  const iv=setInterval(()=>{const m=min(texto.length,floor((performance.now()-t0)/23));for(;n<m;n++)Son.hablar(quien,texto,n);ya.data=texto.slice(0,n);falta.textContent=texto.slice(n);if(n===texto.length){clearInterval(iv);callan=true;ops.forEach((o,i)=>{const b=document.createElement('button');b.textContent=o;b.style.setProperty('--i',i);b.onclick=()=>{suena('opcion');ok(i)};$('opts').append(b);if(!i)b.focus({preventScroll:true})})}},20);p.onclick=()=>t0=-1e6})}
 async function charla(lineas){for(const l of lineas)await di(...l)}
 function sigue(){soltar();hablante=null;$('box').hidden=true;$('hud').hidden=false;foco=null;modo='juego';hud();guardar()}
 // Sin título, el cambio de lugar es solo un parpadeo: la historia no se corta con letreros
@@ -113,7 +117,7 @@ function buscar(){
     for(const [i,q] of COSAS.entries())if(!vacia(i))add(q.x,q.z,1.7,{coco:'Recoger cocos',madera:'Recoger madera',fruta:'Recoger fruta',fuente:'Llenar agua',cofre:'Abrir cofre'}[q.t],()=>tomar(i))
     if(E.cap>=2&&!E.nivel&&E.berta===2)add(E.bx,E.bz,4.2,'Poner vela · 6 maderas',vela);if(E.casco<95&&E.nm&&E.cap>=2)add(E.bx,E.bz,3.6,'Reparar · 1 madera',reparar)
   }else{
-    const d=orilla(E.bx,E.bz);if(E.cap>=2&&d<[2.7,3.4,4.5][E.nivel]&&caja(E.bx,E.bz)>5.5&&playa())c.push({d:2.5,x:E.bx,z:E.bz,t:'Desembarcar',fn:bajar})
+    const d=orilla(E.bx,E.bz);if(E.cap>=2&&d<[2.7,3.4,4.5][E.nivel]&&caja(E.bx,E.bz)>10&&playa())c.push({d:2.5,x:E.bx,z:E.bz,t:'Desembarcar',fn:bajar})
     if(E.cap>=2)peces.forEach(q=>{if(q.q)add(q.x,q.z,2.8,'Pescar',()=>pescar(q))})
   }
   buscarActos(add,c);if(bat.on)return c.find(q=>q.fuego)||null
@@ -234,7 +238,7 @@ const mira=new T.Vector3(),va=new T.Vector3(),c1=new T.Color();let zoom=8,panel=
 function colocar(dt=0){
   vestir();yo.visible=!!E.pie;yo.position.set(E.x,SUELO-(muelle(E.x,E.z)&&!enPuerto(E.x,E.z)?.05:0),E.z);yo.rotation.y=cara;if(dt&&E.pie)andar(yo,modo==='juego'?vpie:0,dt,modo==='habla'&&hablante?.startsWith('Tú')?'habla':'')
   asentar(dt);flota(barca,casco.x,casco.z,casco.a);const t=barca.getObjectByName('tim');if(t){t.visible=!E.pie;const pe=modo==='pesca'&&pez?.q;cana.visible=hilo.visible=boya.visible=!!pe||capt.t<.25;if(dt)andar(t,0,dt,cana.visible?(capt.t<.25?'tira':'pesca'):modo==='habla'&&hablante?.startsWith('Tú')?'habla':E.nivel?'timon':'remo');if(cana.visible){const q=pe||capt,a=atan2(-(q.z-E.bz),q.x-E.bx)-E.bh;t.rotation.y=PI/2+a;lanzarHilo(t,q)}else t.rotation.y=PI/2
-    if(t.remos&&dt)remar(t,dt)}
+    if(t.remos&&dt)remar(t,dt);if(!E.pie)agarrar(t,dt)}
   if(dt)for(const o of remeros)andar(o,0,dt,modo==='habla'&&hablante===NOM[o.quien]?'habla':vel>5.2&&o.id0%5===0?'saluda':'')
   gente.nilo.visible=E.nilo!==2;gente.berta.visible=E.berta!==2
 }
@@ -243,12 +247,16 @@ const casco={x:0,z:0,a:0}
 function asentar(dt){const k=!dt||hypot(E.bx-casco.x,E.bz-casco.z)>3?1:min(1,dt*(ciar>0||E.pie?10:30));casco.x+=(E.bx-casco.x)*k;casco.z+=(E.bz-casco.z)*k;casco.a+=wrap(E.bh-casco.a,PI*2)*k}
 // Los remos avanzan paso a paso (nunca «hora × velocidad»: al cambiar de velocidad, saltarían). Quietos, descansan fuera del agua
 function remar(t,dt){const on=remando&&!E.pie&&(modo==='juego'||modo==='cine');t.rema=(t.rema||0)+((on?1:0)-(t.rema||0))*min(1,dt*(on?7:4));t.fase=((t.fase||0)+dt*t.rema*(2.6+min(4,abs(vel))*.5)*(vel<-.2?-1:1))%(PI*2);const f=t.fase,k=t.rema
-  t.remos.forEach((q,i)=>{const [r,s]=q;r.rotation.set(s*(E.pie?.1:.2+(HONDO_REMO-.2+cos(f)*.24)*k),-s*sin(f)*.55*k,0);if(E.pie||dt>.2)return
+  t.remos.forEach((q,i)=>{const [r,s]=q;girarRemo(r,s,f,k);if(E.pie||dt>.2)return
     r.updateWorldMatrix(true,false);const p=pt.set(0,-.07,s*1.7).applyMatrix4(r.matrixWorld),y=ola(p.x,p.z),d=p.y<y+.02;if(d===!!q[2]||k<.25)return q[2]=d&&q[2];q[2]=d
     // La pala entra: salpica y suena. La pala sale: gotea
     for(let n=0;n<(d?16:5);n++){const e=d?.5+Math.random()*1.1:.3;chispa(p.x+Math.random()*.4-.2,y+.05,p.z+Math.random()*.4-.2,-cos(E.bh)*e+Math.random()*1.6-.8,d?1.6+Math.random()*2.2:.5+Math.random()*.7,sin(E.bh)*e+Math.random()*1.6-.8,.45+Math.random()*.3,.15+Math.random()*(d?.2:.08),n%3?'#dff6fa':'#ffffff',8.5,.95)}
     onda(p.x,p.z,d?.8:.45);if(!i)suena(d?'remo':'remoSale',null,null,d?.5+vel*.12:.6+vel*.1)})}
-const HONDO_REMO=.4
+const HONDO_REMO=.3
+// Las manos van donde están los remos o la rueda del timón, no al revés
+function agarrar(t,dt){if(t.pose!=='remo'&&t.pose!=='timon')return;(t.parent||barca).updateMatrixWorld(true);const q=t.pose==='timon'
+  if(q&&t.rueda){const w=wrap(E.bh-(t.bh0??E.bh),PI*2);t.bh0=E.bh;if(dt>0)t.gira=(t.gira||0)+(clamp(w/dt*.5,-.55,.55)+sin(reloj*.7)*.07-(t.gira||0))*min(1,dt*5);t.rueda.rotation.x=t.gira||0;t.rueda.updateMatrixWorld()}
+  for(const l of[0,1]){if(q){if(!t.rueda)return;const e=medida(t)/.62,a=l?-.95:.95;mano(t,l,t.rueda.localToWorld(pt.set(-.02,cos(a)*.24*e,sin(a)*.24*e)))}else{const [r,s]=t.remos[l?0:1];mano(t,l,r.localToWorld(pt.set(0,0,s*-.3)))}}}
 const pt=new T.Vector3(),pb=new T.Vector3()
 function lanzarHilo(t,q){ // la caña en la mano, el hilo curvo y la boya que se hunde cuando pican
   t.updateWorldMatrix(true,true);t.h[6].getWorldPosition(pt);const dx=q.x-pt.x,dz=q.z-pt.z,l=hypot(dx,dz)||1,al=capt.t<.25?1.15:.62;cana.position.copy(pt);cana.quaternion.setFromUnitVectors(ARR,pb.set(dx/l,al*1.6,dz/l).normalize());pt.addScaledVector(pb,1.6)
@@ -282,7 +290,7 @@ function ambiente(dt){
   moverChispas(dt);for(const q of ondas){q.t+=dt;const v=q.t<1.3;q.o.visible=v;if(v){q.o.position.y=ola(q.o.position.x,q.o.position.z)+.07;q.o.scale.setScalar(q.f*(.15+q.t*1.25));q.o.material.opacity=.6*(1-q.t/1.3)}}
   climas(dt);if(lobezno){const v=E.lobo>0&&!(modo==='menu');lobezno.visible=v;if(v)seguirLobo(dt)}
   COSAS.forEach((q,i)=>{const v=vacia(i);q.fr.visible=!v;if(q.t==='madera')q.o.visible=!v;if(q.t==='cofre')q.o.children[0].material=v?apagado:solid})
-  faroG.visible=E.cap>=7;faroG.rotation.y=reloj*.6;hazM.opacity=.1+.2*noche(E.hora)+gris*.12;caza.o.visible=E.cazador>0||E.cap===13||E.cap===14&&E.fin!==1||E.cap>14&&E.fin===2;andar(capitan,0,dt,modo==='habla'&&/Cazador|padre/.test(hablante||'')?'habla':'timon');ambienteActos(dt);bruma.children.forEach((o,i)=>o.position.y=.9+rnd(i)+sin(reloj*.5+i)*.3);if(E.cazador)flota(caza.o,caza.x,caza.z,caza.a,.5)
+  faroG.visible=E.cap>=7;faroG.rotation.y=reloj*.6;hazM.opacity=.1+.2*noche(E.hora)+gris*.12;caza.o.visible=E.cazador>0||E.cap===13||E.cap===14&&E.fin!==1||E.cap>14&&E.fin===2;andar(capitan,0,dt,modo==='habla'&&/Cazador|padre/.test(hablante||'')?'habla':'timon');ambienteActos(dt);vida(dt);bruma.children.forEach((o,i)=>o.position.y=.9+rnd(i)+sin(reloj*.5+i)*.3);if(E.cazador)flota(caza.o,caza.x,caza.z,caza.a,.5)
   for(const [k,g] of Object.entries(gente)){const d=hypot(E.x-g.position.x,E.z-g.position.z);if(!g.visible||hypot(g.position.x-mira.x,g.position.z-mira.z)>30)continue;if(g.sigue)continue;if(E.pie&&d<7)g.rotation.y+=wrap(atan2(E.x-g.position.x,E.z-g.position.z)-g.rotation.y,PI*2)*min(1,dt*5);andar(g,0,dt,modo==='habla'&&foco===g.position&&!hablante?.startsWith('Tú')&&!Object.values(NOM).some(n=>n===hablante&&n!==NOM[k])?'habla':E.pie&&d<6&&d>2.6?'saluda':'')}
 }
 // Nieve en el norte, ceniza junto al volcán, humo y brasas de las fogatas
@@ -305,11 +313,14 @@ function camara(dt){
 }
 function apuntar(as,lado=0){
   Object.assign(cam,{left:(-1-lado)*zoom*as,right:(1-lado)*zoom*as,top:zoom-panel,bottom:-zoom-panel});cam.updateProjectionMatrix();const s=calm?0:tiembla*.35;cam.position.set(mira.x+60+sin(reloj*70)*s,mira.y+50,mira.z+60+sin(reloj*83)*s);cam.lookAt(mira.x+sin(reloj*70)*s,mira.y,mira.z+sin(reloj*83)*s)
-  sol.position.set(mira.x+sx,sy,mira.z+sz);sol.target.position.set(mira.x,0,mira.z);if(nf%15===0||modo==='telon')cercanas(mira.x,mira.z);marO.position.set(round(mira.x/CEL)*CEL,-mareaV,round(mira.z/CEL)*CEL)
+  sol.position.set(mira.x+sx,sy,mira.z+sz);sol.target.position.set(mira.x,0,mira.z);marO.position.set(round(mira.x/CEL)*CEL,-mareaV,round(mira.z/CEL)*CEL)
 }
 // Si el teléfono no llega a 60, baja un poco la resolución. Si bajarla no ayudó, el freno es otro (ahorro de batería, por ejemplo): la devuelve y no insiste en un minuto
 let quieto=0,previa=null
-function medir(raw){if(raw>=.2)return;if(++nf>0)lento+=raw;if(nf<90)return;const m=lento/nf,ant_=previa;lento=0;nf=-8;previa=null;if(quieto)quieto--
+function medir(raw){if(raw>1)return;if(++nf>0)lento+=raw
+  // Muy por debajo de lo jugable no se espera: suelta resolución ya
+  if(nf===10&&lento>.7&&ratio>MAXR()*.5+.01){ratio=max(MAXR()*.5,ratio*.75);lento=0;nf=-6;previa=null;return talla()}
+  if(nf<90)return;const m=lento/nf,ant_=previa;lento=0;nf=-8;previa=null;if(quieto)quieto--
   if(ant_&&m>ant_.m*.94&&m>.0195){ratio=ant_.r;quieto=40;return talla()}
   if(m>.0195&&!quieto&&ratio>max(.9,MAXR()*.7)+.01){previa={m,r:ratio};ratio=max(.9,MAXR()*.7,ratio*.87);return talla()}
   if(m>.026&&AJ.auto&&AJ.calidad>0){AJ.calidad--;grabar();ponerCalidad(AJ.calidad)}}
@@ -322,7 +333,7 @@ function cuadro(n){
   if(modo==='juego'){simular(dt);acc=buscar();accionTexto(acc?acc.t:'')
     const [t,x,z]=meta(),p=pos();if($('gt').textContent!==t)$('gt').textContent=t;$('arrow').style.display=isNaN(x)?'none':'';const a=x-p.x,b=z-p.z;$('arrow').style.transform=`rotate(${atan2((a-b)*.707,-(a+b)*.707*.51)}rad)`;aro.visible=!!acc&&acc.fn!==bajar;if(acc)aro.position.set(acc.x,E.pie?SUELO+.1:.35,acc.z);aro.scale.setScalar(1+sin(reloj*5)*.1);if((tg+=dt)>.25){tg=0;hud()}if(floor(reloj/6)!==floor((reloj-dt)/6))guardar()}
   else{aro.visible=false;if(modo==='pesca'){pez.t+=dt;const u=(pez.t*pez.v)%2;pez.m=(u<1?u:2-u)*100;$('fm').style.left=pez.m+'%'}if(modo==='habla')vigilar(dt)}
-  if(modo==='cine')cuadroCine(min(.1,raw));else{if(modo==='menu')escenaMenu(min(.15,raw));else{colocar(dt);cielo();ambiente(dt);camara(dt)}Son.cuadro(dt);medir(raw)}
+  if(modo==='cine'){cuadroCine(min(.1,raw));medir(raw)}else{if(modo==='menu')escenaMenu(min(.15,raw));else{colocar(dt);cielo();ambiente(dt);camara(dt)}Son.cuadro(dt);medir(raw)}
   dibujar()
 }
 

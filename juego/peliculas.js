@@ -17,6 +17,11 @@ const junta=(...l)=>(t,dt)=>l.forEach(([k,x,z,a,pose=''])=>{const g=gente[k];pon
 const lobaEn=(x,z,a,v=0)=>(t,c)=>{const k=v*(t-c.p.d/2);caza.a=a*PI/180;caza.x=x+cos(caza.a)*k;caza.z=z-sin(caza.a)*k}
 const verLoba=(t,dt,c)=>{c.p.pasa2?.(t,c);caza.o.visible=true;capitan.visible=true;flota(caza.o,caza.x,caza.z,caza.a,.5)}
 
+// Valdés se va en un bote de remos
+let boteV=null
+function bogar(t,dt){if(!boteV){let y=0;boteV=mk(b=>{y=ship(b,3.1,{w:1.25,h:.5,cabin:0,masts:[]});b.box(WL,-.62,y+.1,0,.24,.06,1);barrel(b,.5,y,.1,.2)});const m=boteV.m=muneco({h:'tri',c:'#e8e0d0',k:1,s:.8,b:'#2b2230'},boteV);m.position.set(-.62,y,0);m.rotation.y=PI/2;m.remos=remosEn(boteV,-.62,y,.8/.62)}
+  const m=boteV.m,f=m.fase=(m.fase||0)+dt*3.1;boteV.visible=true;flota(boteV,21.5+t*1.15,8.2,-.06,.6);m.rema=1;andar(m,0,dt,'remo');for(const [r,s] of m.remos)girarRemo(r,s,f,1);agarrar(m,dt)
+  if(floor(f/PI)!==floor((f-dt*3.1)/PI)&&cos(f)>0)for(const s of[-1,1])salpica(boteV.position.x-.4,8.2+s*1.7,6,.5);if(floor(t*4)!==floor((t-dt)*4))surco(boteV.position.x,boteV.position.z,-.06)}
 const PUERTO_C=[8,2],REF=[226,149],BAH=[158,44],FARO=[84,52]
 const CINTAS={
  // ---------- Acto 1
@@ -42,7 +47,7 @@ const CINTAS={
  campana:['epico',{d:6.5,hora:.24,en:[10,9.6],o:[40,11,1.3,20,9,1.5],m:[3.6],pasa2:toque,dicen:['La campana sonó una vez, y se abrió una ventana. Sonó otra, y se abrieron todas.']},{d:6,hora:.24,en:'barco',o:[20,12,1.4,0,11,2],m:[2.2],dicen:['La misma campana que sonó la noche en que huí.']}],
  victoria:['epico',{d:6,hora:.33,en:[24,10],o:[70,18,3,50,15,2.2],m:[1.8],dicen:['El barco dorado bajó la bandera. Nadie disparó más.']},{d:5,hora:.33,en:PUERTO_C,o:[60,9,1.6,35,8,1.6],m:[1.2],dicen:['En el muelle, la gente ya no corría.']}],
  justicia:['puerto',{d:8,en:PUERTO_C,o:[35,8,1.6,65,7.5,2],m:[1.2],dicen:['El puerto entero habló, uno por uno. Tardaron tres días. Nadie se fue a dormir antes de que terminara el último.']}],
- destierro:['misterio',{d:8,en:[27,9],o:[120,9,1.2,140,13,2],m:[.9],con:{bx:29,bz:9,bh:0,nivel:0},tras(t,dt,c){flota4[3].o.visible=false},dicen:['Valdés se alejó remando, sin mirar atrás. Le dimos agua para tres días y una brújula. Fue más de lo que él había dado.']}],
+ destierro:['misterio',{d:8,en:[27,9],o:[120,9,1.2,140,13,2],m:[.9],tras(t,dt,c){flota4[3].o.visible=false;gente.valdes.visible=false;bogar(t,dt)},dicen:['Valdés se alejó remando, sin mirar atrás. Le dimos agua para tres días y una brújula. Fue más de lo que él había dado.']}],
  mesa:['puerto',{d:8,en:PUERTO_C,o:[-20,7,1.4,25,7,1.7],m:[1.2],dicen:['Valdés sirvió la sopa. La primera noche se le cayeron cuatro platos. Al año, preguntaba si alguien quería más.']}],
  // ---------- Actos 7 y 8
  callada:['niebla',{d:7,va:1.6,o:[130,8,1.5,105,7,1.7],m:[1.5],dicen:['Tres botes salieron a pescar al sureste, y ninguno volvió. Desde el faro solo se veía niebla.']}],
@@ -103,8 +108,8 @@ function platica(dt){
   const q=toma,as=innerWidth/innerHeight;q.t+=dt;const r=q.r*(1-(calm?0:.07*suave(q.t/7))),a=q.a+(calm?0:sin(q.t*.25)*.05);ojoC.set(q.x+sin(a)*r,max(q.h,.9),q.z+cos(a)*r);veC.set(q.x,q.y,q.z);// A bordo, quien habla se vuelve hacia nosotros
   if(girado&&girado[0]!==q.gira){girado[0].rotation.y=girado[1];girado=null}if(q.gira){girado||=[q.gira,q.gira.rotation.y];q.gira.rotation.y=q.a-.5-barca.rotation.y}
   for(const [o] of traidos){const g=foco||pos();o.rotation.y=atan2(g.x-o.position.x,g.z-o.position.z)}
-  mira.set(q.x,.8,q.z);const H=$('box').offsetHeight,W=innerWidth,A=innerHeight,alto=max(.35,(A-H)/A),f=40*PI/180;Object.assign(camC,{fov:min(80,2*Math.atan(Math.tan(f/2)*max(1,.62/as*.8)/alto)*180/PI),aspect:as});camC.setViewOffset(W,A,0,H/2,W,A)
-  camC.position.copy(ojoC);camC.lookAt(veC);camC.updateProjectionMatrix();camC.updateMatrixWorld();cine.foco=ojoC.distanceTo(veC);aro.visible=false;cercanas(mira.x,mira.z);luzCine(E.hora,.6,1.3)}
+  mira.set(q.x,.8,q.z);const W=innerWidth,A=innerHeight,lado=W>A,b=$('box'),h1=lado?b.offsetWidth:b.offsetHeight+b.offsetTop;q.H=(q.H??h1)+(h1-(q.H??h1))*min(1,dt*6);const H=q.H,alto=lado?1:max(.35,(A-H)/A),f=40*PI/180;Object.assign(camC,{fov:min(80,2*Math.atan(Math.tan(f/2)*max(1,.62/(lado?(W-H)/A:as)*.8)/alto)*180/PI),aspect:as});camC.setViewOffset(W,A,lado?H/2:0,lado?0:-H/2,W,A)
+  camC.position.copy(ojoC);camC.lookAt(veC);camC.updateProjectionMatrix();camC.updateMatrixWorld();{const n=$('papel');cab.copy(veC).project(camC);n.classList.toggle('muda',!lado&&$('opts').childElementCount>1);punta(n,(cab.x+1)/2*W-b.offsetLeft-n.offsetLeft,(1-cab.y)/2*A-b.offsetTop-n.offsetTop,n.offsetWidth,n.offsetHeight,lado?90:0)}cine.foco=ojoC.distanceTo(veC);if(!q.lej){q.lej=1;repartirLejanos()}moverLejanos(dt,!(nieblaV>.4));aro.visible=false;luzCine(E.hora,.6,1.3)}
 
 // ---------- Decisiones que pesan y finales
 let tMarca=0
