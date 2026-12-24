@@ -3,13 +3,14 @@
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),J=path.join(__dirname,'../juego'),revisa=process.argv[2]==='revisa'
 ;(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']}),p=await b.newPage();p.on('pageerror',e=>{console.error(e.stack||e.message||e);process.exitCode=1})
 await p.addInitScript(()=>{window.requestAnimationFrame=()=>0});await p.goto('file://'+J+'/index.html')
-const r=await p.evaluate(()=>{for(const z of ZONAS)while(!z.ya)armarZona(z);const C=.1,mov=new Set([barca,caza.o,yo,capitan,lobezno,...Object.values(gente),...HIELOS.map(h=>h.o),...COSAS.filter(c=>c.t==='madera').map(c=>c.o)])
+const r=await p.evaluate(()=>{for(const z of ZONAS)while(!z.ya)armarZona(z);const C=.1,mov=new Set([barca,caza.o,yo,capitan,lobezno,...Object.values(gente),...HIELOS.map(h=>h.o),...COSAS.filter(c=>c.t==='madera'||c.t==='fruta').map(c=>c.o)])
   const zonas=[[-68,-42,20,46],...ISLAS.map(I=>[min(...I.c.map(c=>c[0]-c[2]))-1,min(...I.c.map(c=>c[1]-c[2]))-1,max(...I.c.map(c=>c[0]+c[2]))+1,max(...I.c.map(c=>c[1]+c[2]))+1])].map(([x,z,u,v])=>{x=Math.round(x);z=Math.round(z);return{x,z,n:Math.ceil((u-x)/C),m:Math.ceil((v-z)/C)}});for(const q of zonas){q.b=new Uint8Array(q.n*q.m);q.y=new Float32Array(q.n*q.m)}
   const pon=(x,z,y)=>{for(const q of zonas){const i=floor((x-q.x)/C),j=floor((z-q.z)/C);if(i>=0&&j>=0&&i<q.n&&j<q.m){const k=j*q.n+i;q.b[k]=1;q.y[k]=max(q.y[k],y)}}}
   scene.updateMatrixWorld(true);const A=new T.Vector3(),B=new T.Vector3(),D=new T.Vector3(),n=new T.Vector3()
-  const ver=o=>{if(mov.has(o)||!o.visible)return;if(o.isMesh&&!o.isSkinnedMesh&&[solid,glow,vidrio].includes(o.material)&&o.geometry.attributes.normal){const g=o.geometry,P=g.attributes.position,N=g.attributes.normal,I=g.index,k=I?I.count:P.count,v=i=>I?I.getX(i):i
-      for(let t=0;t<k;t+=3){const a=v(t),b=v(t+1),c=v(t+2),l=n.fromBufferAttribute(N,a).length();if(l>1.06)continue // telas y banderas
-        const y0=SUELO+(l>1.02?.42:.3),y1=SUELO+1.12;A.fromBufferAttribute(P,a).applyMatrix4(o.matrixWorld);B.fromBufferAttribute(P,b).applyMatrix4(o.matrixWorld);D.fromBufferAttribute(P,c).applyMatrix4(o.matrixWorld)
+  const ver=o=>{if(mov.has(o)||!o.visible||o.userData.vivo||o.userData.mk&&!o.position.x&&!o.position.z)return // lo que se mueve y todavía espera en el origen no estorba
+   ;if(o.isMesh&&!o.isSkinnedMesh&&[solid,glow,vidrio].includes(o.material)&&o.geometry.attributes.normal){const g=o.geometry,P=g.attributes.position,N=g.attributes.normal,I=g.index,k=I?I.count:P.count,v=i=>I?I.getX(i):i
+      for(let t=0;t<k;t+=3){const a=v(t),b=v(t+1),c=v(t+2),l=n.fromBufferAttribute(N,a).length();if(l>1.02)continue // telas, banderas, matas y hojas: se atraviesan
+        const y0=SUELO+.3,y1=SUELO+1.12;A.fromBufferAttribute(P,a).applyMatrix4(o.matrixWorld);B.fromBufferAttribute(P,b).applyMatrix4(o.matrixWorld);D.fromBufferAttribute(P,c).applyMatrix4(o.matrixWorld)
         if(max(A.y,B.y,D.y)<y0||min(A.y,B.y,D.y)>y1)continue;const L=max(A.distanceTo(B),B.distanceTo(D),D.distanceTo(A)),s=max(1,Math.ceil(L/.06));for(let i=0;i<=s;i++)for(let j=0;j<=s-i;j++){const u=i/s,w=j/s,e=1-u-w,y=A.y*e+B.y*u+D.y*w;if(y>=y0&&y<=y1)pon(A.x*e+B.x*u+D.x*w,A.z*e+B.z*u+D.z*w,y)}}}
     for(const h of o.children)ver(h)};for(const o of scene.children)ver(o)
   // Una flor o una hoja alta de pasto no detiene a nadie: las motas sueltas y bajitas se borran

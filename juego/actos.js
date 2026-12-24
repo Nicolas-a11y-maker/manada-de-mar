@@ -7,7 +7,7 @@ const confianza=()=>Object.values(leal()).reduce((a,b)=>a+b,0)+(E.fiebre===2?1:0
 
 // ---------- Personajes
 const nueva=(k,o,x,z)=>{gente[k]=muneco(o);gente[k].position.set(x,SUELO,z)}
-nueva('remedios',{c:'#e8a13a',k:2,s:.78,h:'band',hc:'#e4572e',lg:1},227.4,63);nueva('fermin',{c:'#3f5f8a',k:3,s:.8,h:'band',hc:'#fdf0d5'},231.4,68.2);nueva('cosme',{c:'#7a4b9a',k:1,s:.86,h:'tri'},216.9,61.3);nueva('vera',VERA,221,57);nueva('simon',SIMON,190.2,170);nueva('padre',PADRE,328.2,218.6)
+nueva('remedios',{c:'#e8a13a',k:2,s:.78,h:'band',hc:'#e4572e',lg:1},227.4,63);nueva('fermin',{c:'#3f5f8a',k:3,s:.8,h:'band',hc:'#fdf0d5'},231.4,68.2);nueva('cosme',{c:'#7a4b9a',k:1,s:.86,h:'tri'},211.7,62.35);nueva('vera',VERA,221,57);nueva('simon',SIMON,190.2,170);nueva('padre',PADRE,328.2,218.6)
 const VEC=[[317,220.6,'#6fb3a8',.7],[322.4,221.4,'#e8c48a',.5],[331.8,226.4,'#c76b52',.72],[335.6,228,'#7f8fb8',.52]].map(([x,z,c,s],i)=>{const g=muneco({c,s,k:i,hc:['#4b2a22','#a0412d','#2b2230','#c9a35a'][i]});g.position.set(x,SUELO,z);return g})
 // Las cuatro cabezas de piedra, en el orden correcto
 const CABEZAS=[['el pez',193.2,159.6],['el ave',200.8,160.6],['la luna',209.6,169],['el lobo',203.4,172.6]].map(([n,x,z],i)=>{
@@ -17,7 +17,7 @@ const CABEZAS=[['el pez',193.2,159.6],['el ave',200.8,160.6],['la luna',209.6,16
   o.position.set(x,SUELO,z);const l=mk(b=>b.lit('#ffe08a',0,.95,.45,.4,.5,.06).lit('#ffe08a',.5,.95,0,.06,.5,.4));l.position.set(x,SUELO,z);return{n,x,z,l}})
 const rollo=mk(b=>b.add(CY(1,1,8),CR,0,0,0,.13,.8,.13,0,0,PI/2).add(CY(1,1,8),'#e4572e',0,0,0,.15,.12,.15,0,0,PI/2));rollo.position.set(198,SUELO+1.15,165.4)
 // La tortuga y su camino entre los barcos hundidos
-const CAMINO=[[256,144],[264,150],[275,153],[286,153],[294,146],[294,134],[288.5,132]],tor={i:0,x:256,z:144,a:0,o:mk(b=>{b.piel(pieza('concha'),'#5a9a5f').piel(pieza('tortuga'),'#9ccf7d');for(const s of[-1,1])b.add(SP(8),D,1.98,.47,s*.23,.07)}),red:null}
+const CAMINO=[[256,144],[264,150],[275,153],[286,153],[294,146],[294,134],[288.5,132]],tor={i:0,x:256,z:144,a:0,o:(()=>{const b=new Build();b.piel(pieza('concha'),'#5a9a5f').piel(pieza('tortuga'),'#9ccf7d');b.h=1;for(const s of[-1,1])b.add(SP(8),D,1.98,.47,s*.23,.07);b.h=0;return b.done(scene,H_TOR)})(),red:null}
 tor.red=mk(b=>{for(let k=-3;k<=3;k++)b.box('#d9c9a0',k*.42,1.05-abs(k)*.13,0,.05,.05,2.6-abs(k)*.3).box('#d9c9a0',0,1.05-abs(k)*.15,k*.34,3-abs(k)*.4,.05,.05)});tor.o.add(tor.red);tor.o.scale.setScalar(1.25)
 
 // ---------- Acto 2: buscar
@@ -139,9 +139,9 @@ async function recordar(){foco={x:325,y:2,z:215};if(await di('El lobo de piedra'
 
 // ---------- Acciones y objetivos
 function buscarActos(add,c){if(E.cap<9)return
-  const g=(k,fn,r=2.1)=>add(gente[k].position.x,gente[k].position.z,r,'Hablar',fn)
+  const g=(k,fn,r=2.3)=>add(gente[k].position.x,gente[k].position.z,r,'Hablar',fn)
   if(bat.on){const q=blanco();if(q&&!E.pie)c.push({d:0,x:q.x,z:q.z,fuego:1,t:bat.carga>0?'Cargando…':'¡Fuego!',fn:fuego});return}
-  if(E.pie){if(E.carpa!==1)g('pepito',hPepito);g('remedios',hRemedios,2.7);g('fermin',hFermin,2.7);g('cosme',hCosme);if(E.vera!==2)g('vera',hVera);if(E.simon!==2)g('simon',hSimon);if(E.cap===13)g('padre',hPadre,2.4);if(!E.p2)add(213,55,1.7,'Robar el pergamino',robar)
+  if(E.pie){if(E.carpa!==1)g('pepito',hPepito);g('remedios',hRemedios,2.7);g('fermin',hFermin,2.7);g('cosme',hCosme,2.8);if(E.vera!==2)g('vera',hVera);if(E.simon!==2)g('simon',hSimon);if(E.cap===13)g('padre',hPadre,2.4);if(!E.p2)add(213,55,1.7,'Robar el pergamino',robar)
     if(!E.p3){if(E.toque<4)CABEZAS.forEach((q,i)=>add(q.x,q.z,1.9,'Tocar '+q.n,TOCAR[i]));else add(198,165.4,2.2,'Tomar el pergamino',tomarRollo);add(194.4,167.6,1.6,'Leer la piedra',leer)}if(E.cap===50)add(325,214.6,3.2,'Mirar al lobo',recordar)}
   else{if(!E.tortuga)add(tor.x,tor.z,4.5,'Cortar las redes',redes);if(E.tortuga===2&&!E.p4)add(286,125,10,'Registrar el naufragio',registrar)}
   if(E.cap>15)buscar456(add,c)
@@ -151,17 +151,17 @@ function metaActos(s){const p=pos()
   if(E.busca)return s(textoBusca(),E.busca.x,E.busca.z);if(E.cap>15)return meta456(s)
   if(E.cap<=10){if(E.p2&&E.p3&&E.p4)return E.pie?s('Vuelve al barco para unir el mapa',E.bx,E.bz):s('Aléjate de la costa',NaN,0)
     if(E.tortuga===1)return s('Sigue a la tortuga',tor.x,tor.z)
-    const l=[];if(!E.p2)l.push(s(E.cosme?'Compra el mapa a Cosme (60) o róbalo de su patio':'Busca a Cosme en Bahía Tortuga',E.cosme?213:216.9,E.cosme?55:61.3));if(!E.p3)l.push(E.toque===4?s('Toma el pergamino de la losa',198,165.4):E.simon?s('Toca las cuatro piedras en orden',198,164):s('Busca las cuatro cabezas de piedra',190.2,170));if(!E.p4)l.push(E.tortuga===2?s('Registra el naufragio',286,125):s('Busca el cementerio de barcos',256,144))
+    const l=[];if(!E.p2)l.push(s(E.cosme?'Compra el mapa a Cosme (60) o róbalo de su patio':'Busca a Cosme en Bahía Tortuga',E.cosme?213:211.7,E.cosme?55:62.35));if(!E.p3)l.push(E.toque===4?s('Toma el pergamino de la losa',198,165.4):E.simon?s('Toca las cuatro piedras en orden',198,164):s('Busca las cuatro cabezas de piedra',190.2,170));if(!E.p4)l.push(E.tortuga===2?s('Registra el naufragio',286,125):s('Busca el cementerio de barcos',256,144))
     const lista=l.map(q=>[hypot(q[1]-p.x,q[2]-p.z),q]).sort((a,b)=>a[0]-b[0]);return E.p2+E.p3+E.p4||lista[0][0]<24?lista[0][1]:l[0]}
   if(E.cap===11)return E.nivel<2?s(E.oro>=40&&E.nm>=8?'Pide la goleta a Fermín':`Para la goleta: ${min(40,E.oro)} de 40 monedas, ${min(8,E.nm)} de 8 maderas`,231.4,68.2):s('Entra en la tormenta',LOBO.x,LOBO.z)
   if(E.cap===12)return s('Llega a la isla del Lobo',LOBO.x,LOBO.z);if(E.cap===13)return s('Habla con el capitán',328.2,218.6)
   if(E.cap===14)return E.pie?s('¡Al barco!',E.bx,E.bz):E.fin===3?s('¡Escapa hacia el oeste!',...SALIDA):(q=>s('Barcos de la armada: '+q.length,q[0]?.x??NaN,q[0]?.z??0))(bat.e.filter(q=>q.hp>0).sort((a,b)=>hypot(a.x-p.x,a.z-p.z)-hypot(b.x-p.x,b.z-p.z)))
   return s('Vuelve al Refugio',325,217)}
 function ambienteActos(dt){
-  const a2=E.cap>=9,lej=hypot(mira.x-LOBO.x,mira.z-LOBO.z)<60;gente.vera.visible=E.vera!==2;gente.simon.visible=E.simon!==2;gente.padre.visible=E.cap===13||E.cap>14&&(E.fin!==1||E.cap>=25);capitan.visible=E.cap<11||bat.on;gente.pepito.visible=a2&&E.carpa!==1;carpaG.forEach((g,i)=>g.visible=i?E.carpa===1&&(i===1?E.cap>=13:E.cap>=16):a2&&E.carpa!==1);VEC.forEach((g,i)=>{const v=g.visible=E.cap>=13&&hypot(g.position.x-mira.x,g.position.z-mira.z)<30;if(v)andar(g,0,dt,i%2&&sin(reloj*.4+i)>.3?'habla':'')});ambiente456(dt);ambiente78(dt)
+  const a2=E.cap>=9,lej=hypot(mira.x-LOBO.x,mira.z-LOBO.z)<60;gente.vera.visible=E.vera!==2||!!gente.vera.sigue;gente.simon.visible=E.simon!==2||!!gente.simon.sigue;gente.padre.visible=E.cap===13||E.cap>14&&(E.fin!==1||E.cap>=25);capitan.visible=E.cap<11||bat.on;gente.pepito.visible=a2&&E.carpa!==1;carpaG.forEach((g,i)=>g.visible=i?E.carpa===1&&(i===1?E.cap>=13:E.cap>=16):a2&&E.carpa!==1);VEC.forEach((g,i)=>{const v=g.visible=E.cap>=13&&hypot(g.position.x-mira.x,g.position.z-mira.z)<30;if(v)andar(g,0,dt,i%2&&sin(reloj*.4+i)>.3?'habla':'')});ambiente456(dt);ambiente78(dt)
   CABEZAS.forEach((q,i)=>q.l.visible=!!E.p3||i<E.toque);rollo.visible=E.toque===4&&!E.p3;rollo.rotation.y=reloj;rollo.position.y=SUELO+1.2+sin(reloj*2)*.1
   if(!E.tortuga||E.tortuga===2&&!tor.salva&&E.cap<14){if(!E.tortuga)[tor.x,tor.z]=CAMINO[0];else [tor.x,tor.z]=CAMINO.at(-1)}
-  if(tor.salva>0){tor.salva-=dt;tor.x=E.bx+cos(E.bh)*-1;tor.z=E.bz+sin(E.bh)}tor.o.visible=a2&&(E.cap<14||tor.salva>0);tor.red.visible=!E.tortuga;flota(tor.o,tor.x,tor.z,tor.a,1);tor.o.position.y-=tor.salva>0?.9:.1
+  if(tor.salva>0){tor.salva-=dt;tor.x=E.bx+cos(E.bh)*-1;tor.z=E.bz+sin(E.bh)}tor.o.visible=a2&&(E.cap<14||tor.salva>0);tor.red.visible=!E.tortuga;flota(tor.o,tor.x,tor.z,tor.a,1);{const q=tor.o.visible?hypot(tor.x-(tor.ux??tor.x),tor.z-(tor.uz??tor.z)):0;tor.ux=tor.x;tor.uz=tor.z;tor.va=(tor.va||0)+((dt&&q<2?q/dt:0)-(tor.va||0))*min(1,dt*6);if(dt&&tor.o.visible){nadar(tor.o,tor.salva>0?5:tor.va,dt);if(tor.va>1&&floor(tor.o.f/PI/2)!==floor((tor.o.f-dt*3)/PI/2)){for(const s of[-1,1])onda(tor.x+sin(tor.a)*s*1.7+cos(tor.a),tor.z+cos(tor.a)*s*1.7-sin(tor.a),.7)}}}tor.o.position.y-=tor.salva>0?.9:.1
   if(E.cap>=13&&!bat.on&&E.cap!==15&&!caza.puerto){caza.x=246;caza.z=144}
   remo.forEach((g,i)=>{g.visible=lej&&E.cap>=11&&E.cap<15;g.rotation.y=-reloj*(1.6+i*.1)})
   for(const q of bat.e){q.h=max(0,q.h-dt);if(q.hp>0)flota(q.o,q.x,q.z,q.a,.6);else{q.o.position.y-=dt*.8;q.o.rotation.z+=dt*.25;if(q.o.position.y<-6)q.o.visible=false}if(q.h>0)q.o.position.y+=sin(q.h*40)*.12}

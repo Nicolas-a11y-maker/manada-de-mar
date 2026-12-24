@@ -35,7 +35,7 @@ const boton=(t,fn,c='')=>{const b=document.createElement('button');b.textContent
 function hoja(p,titulo,...n){if(pagina!==p||p==='diario')suena('pagina');pagina=p;const h=document.createElement('h2');h.textContent=titulo;$('hoja').replaceChildren(h,...n);$('perg').setAttribute('aria-label',titulo);$('perg').classList.add('on');$('hoja').scrollTop=0;n.find(q=>q.tagName==='BUTTON')?.focus({preventScroll:true})}
 function cerrar(){pagina=null;$('perg').classList.remove('on')}
 const parrafo=t=>{const p=document.createElement('p');p.textContent=t;return p}
-function pausa(){if(modo!=='juego'||ocupado)return;guardar();modo='pausa';parar();$('hud').hidden=true;hoja('pausa','Pausa',parrafo('Día '+E.dia+'. Tu partida se guarda sola.'),boton('Seguir',seguir,'go'),...(E.cap>1?[boton('Bolsa',verBolsa)]:[]),boton('Diario',()=>verDiario(()=>{modo='juego';pausa()})),boton('Ajustes',()=>verAjustes(()=>{modo='juego';pausa()})),boton('Menú principal',()=>ola2(null,()=>{finBatalla();caza.modo=0;alerta=0;abrirMenu(4)})))}
+function pausa(){if(modo!=='juego'||ocupado)return;guardar();modo='pausa';parar();$('hud').hidden=true;hoja('pausa','Pausa',parrafo('Día '+E.dia+'. Tu partida se guarda sola.'),boton('Seguir',seguir,'go'),...(E.cap>1?[boton('Bolsa',verBolsa)]:[]),boton('Mapa',()=>abrirMapa(()=>{modo='juego';pausa()})),boton('Diario',()=>verDiario(()=>{modo='juego';pausa()})),boton('Ajustes',()=>verAjustes(()=>{modo='juego';pausa()})),boton('Menú principal',()=>ola2(null,()=>{finBatalla();caza.modo=0;alerta=0;abrirMenu(4)})))}
 function seguir(){cerrar();$('hud').hidden=false;modo='juego';hud()}
 const grabar=()=>{try{localStorage.setItem('manada-ajustes',JSON.stringify(AJ))}catch{}}
 function deslizar(t,k){const l=document.createElement('label'),i=document.createElement('input');l.append(t,i);Object.assign(i,{type:'range',min:0,max:10,value:AJ[k]});i.oninput=()=>{AJ[k]=+i.value;volumen();grabar()};i.onchange=()=>suena('marca');return l}
@@ -61,9 +61,10 @@ function atras(){if(!pagina)return false;if(pagina==='pausa')seguir();else vuelv
 const textoVer=s=>$('ver').textContent='Versión '+VERSION.name+(s?' · '+s:''),chk=t=>{textoBuscar=t;if($('chk'))$('chk').textContent=t};textoVer()
 window.manadaUpdate=v=>{if(v){$('up').hidden=false;$('un').textContent='Hay una versión nueva: '+v.name;$('ub').textContent='Actualizar';$('ub').disabled=false;chk('Hay una nueva: '+v.name+'. Está en el menú principal')}else{chk('Tienes la última versión');textoBuscar='Buscar actualización'}}
 window.manadaError=s=>{chk('Buscar actualización');$('ub').disabled=false;$('ub').textContent='Reintentar';textoVer(s);if(!$('up').hidden)$('un').textContent=s}
-window.manadaAtras=()=>{if(ocupado)return true;if(cine?.fin){cine.fin(false);return true}if(editando()){dejarHud();return true}if(pagina)return atras();if(modo==='juego'){pausa();return true}return modo!=='menu'}
+window.manadaAtras=()=>{if(ocupado)return true;if(cine?.fin){cine.fin(false);return true}if(editando()){dejarHud();return true}if(pagina)return atras();if(modo==='juego'){pausa();return true}if(modo!=='menu')return true;Son.dormir();return false}
 $('ub').onclick=()=>{guardar();$('ub').disabled=true;$('ub').textContent='Descargando…';App.instalar()}
-addEventListener('resize',()=>{parar();talla();dibujar()});
+// Medir de nuevo cuesta: se hace una sola vez cuando la pantalla deja de moverse, y solo si de verdad cambió
+let tMed=0;addEventListener('resize',()=>{clearTimeout(tMed);tMed=setTimeout(()=>{const k=innerWidth+'x'+innerHeight;if(medida_===k)return;medida_=k;parar();talla();dibujar()},90)});let medida_=innerWidth+'x'+innerHeight
 // Al girar, algunos teléfonos avisan antes de tener la medida nueva: se vuelve a medir un momento después
 addEventListener('orientationchange',()=>setTimeout(()=>dispatchEvent(new Event('resize')),350));addEventListener('pagehide',guardar)
 document.addEventListener('visibilitychange',()=>{if(document.hidden){guardar();if(modo==='juego')pausa();Son.dormir()}else sonido()})

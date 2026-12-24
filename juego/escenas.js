@@ -114,7 +114,7 @@ function cuadroCine(dt){
   $('negro').style.opacity=max(p.negro==='entra'?1-t/.9:0,p.negro==='sale'?1-(p.d-t)/.8:0)
   // Durante el cuadro, el estado es el de la escena; tu partida no se toca
   const dn=p.dentro;if(c.vivo)enVivo(c,p,t,s,real);else{E={...nuevo(),hora:p.hora,bx:c.barca.x,bz:c.barca.z,bh:c.barca.a,pie:p.sube&&k>.5?1:0};if(E.pie){c.a.heroe.visible=false;cara=.95}}if(p.mira)mira.set(p.mira[0],.8,p.mira[1]);else if(dn)mira.set(CASA.x,.8,CASA.z);else mira.set(ojoC.x+(veC.x-ojoC.x)*.5,.8,ojoC.z+(veC.z-ojoC.z)*.5)
-  colocar(dt);if(!c.vivo){barca.getObjectByName('tim').visible=!!c.barca.a;gente.tomas.visible=bruma.visible=false}if(p.rondas)vigilar(dt);else for(const q of [...RONDAS,...LANCHAS])q.o.visible=q.c.visible=false
+  colocar(dt);if(!c.vivo){barca.getObjectByName('tim').visible=!!c.barca.a;gente.tomas.visible=bruma.visible=false}if(p.rondas)vigilar(dt);else{for(const q of [...RONDAS,...LANCHAS])q.o.visible=false;for(const q of LANCHAS)q.c.visible=false;for(const q of RONDAS)apagar(q)}
   cielo();ambiente(dt);aro.visible=false;p.tras?.(t,dt,c);Son.cuadro(dt);const hr=E.hora;E=real
   // Cámara
   let abre=as<1?min(68,Math.atan(Math.tan(p.abre*PI/360)*.9/max(as,.42)*.72)*360/PI):p.abre*1.2

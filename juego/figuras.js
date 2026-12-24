@@ -109,7 +109,7 @@ function person(b,x,y,z,r,o={}){const k=o.s||.62,sk=SK[o.k||0],c=o.c||'#e4572e',
   b.h=0;b.at(...old)}
 // Una llama: gota con la punta torcida
 const LLAMA=()=>pr('llama',()=>{const g=new T.SphereGeometry(1,10,9),p=g.attributes.position;for(let i=0;i<p.count;i++){const y=(p.getY(i)+1)/2,k=(1-y)**.55*Math.sqrt(y)*1.75;const a=atan2(p.getZ(i),p.getX(i));p.setXYZ(i,cos(a)*k*(1+.12*sin(a*3))+.25*y*y*sin(y*4),y-.5,sin(a)*k)}g.computeVertexNormals();return g})
-function muneco(o,p=scene){const b=new Build();person(b,0,0,0,0,o);const g=b.done(p,HUESOS,o.s||.62);g.v=0;g.f=rnd(MATS.length+g.id)*6;g.id0=g.id%17;return g}
+function muneco(o,p=scene){const b=new Build();person(b,0,0,0,0,o);const g=b.done(p,HUESOS,o.s||.62);g.v=0;g.f=rnd(MATS.length+g.id)*6;g.id0=g.id%17;g.userData.vivo=1;return g}
 
 // ---------- Animales y piedra tallada, esculpidos igual que la ropa
 const par=(f)=>[-1,1].flatMap(f),TALLAS={
@@ -122,7 +122,7 @@ const par=(f)=>[-1,1].flatMap(f),TALLAS={
     ...par(s=>[[0,eli(s*.36,.36,-.08,.25,.38,.44)],[0,cap3(s*.21,.95,.38,s*.21,.1,.5,.16,.125),.08],[0,eli(s*.21,.08,.6,.16,.1,.21),.06],[0,eli(s*.4,.07,.32,.15,.09,.22),.06],[0,cap3(s*.2,1.96,.24,s*.26,2.34,.2,.14,.02),.07]]),[0,cap3(0,.18,-.5,.42,.13,-.62,.14,.16),.1],[0,cap3(.42,.13,-.62,.62,.12,-.3,.15,.05),.1]],
     tras:(d,x,y,z)=>quita(quita(d+onda3(x*.22,y*.22,z*.22)*.035,eli(0,1.53,.98,.2,.025,.3)(x,y,z),.03),eli(0,1.72,1.12,.09,.05,.07)(x,y,z),.03),tinte:(x,y,z)=>1-.35*Math.exp(-((abs(x)-.17)**2+(y-1.8)**2+(z-.64)**2)/.012)}],
   concha:[.12,.55,{k:.12,caja:[-1.7,-.1,-1.4,1.7,1.2,1.4],p:[[0,eli(0,.2,0,1.5,.82,1.2)],[0,eli(0,.17,0,1.64,.13,1.34)]],tras:(d,x,y,z)=>d+.05*Math.exp(-(placa(x,z)**2)/.006)*(y>.3?1:0),tinte:(x,y,z)=>1-.45*Math.exp(-(placa(x,z)**2)/.01)*(y>.3?1:0)-.2*suave((.3-y)/.1)}],
-  tortuga:[.095,.45,{k:.14,caja:[-2,-.25,-2.5,2.3,.8,2.5],p:[[0,cap3(1.1,.18,0,1.7,.34,0,.24,.26)],[0,eli(1.78,.37,0,.4,.31,.32)],[0,cap3(-1.3,.08,0,-1.75,.02,0,.16,.03)],...par(s=>[[0,(x,y,z)=>eli(0,0,0,.36,.09,.85)((x-.75)*.86+(s*z-1.3)*.5,y-.05,(s*z-1.3)*.86-(x-.75)*.5)],[0,(x,y,z)=>eli(0,0,0,.27,.08,.5)((x+1)*.8-(-(s*z-1.05))*-.6,y-.04,(s*z-1.05)*.8-(x+1)*.6)]])],tinte:(x,y,z)=>.88+.12*sin(x*9)*sin(z*9)}]}
+  tortuga:[.095,.45,{k:.14,caja:[-2,-.25,-2.5,2.3,.8,2.5],p:[[0,cap3(1.1,.18,0,1.7,.34,0,.24,.26)],[1,eli(1.78,.37,0,.4,.31,.32)],[0,cap3(-1.3,.08,0,-1.75,.02,0,.16,.03)],...par(s=>[[s<0?2:3,(x,y,z)=>eli(0,0,0,.36,.09,.85)((x-.75)*.86+(s*z-1.3)*.5,y-.05,(s*z-1.3)*.86-(x-.75)*.5)],[s<0?4:5,(x,y,z)=>eli(0,0,0,.27,.08,.5)((x+1)*.8-(-(s*z-1.05))*-.6,y-.04,(s*z-1.05)*.8-(x+1)*.6)]])],tinte:(x,y,z)=>.88+.12*sin(x*9)*sin(z*9)}]}
 // Distancia al borde entre dos placas del caparazón
 const PLACAS=[[0,0],[.85,0],[-.85,0],...[.45,-.45,1.2,-1.2].flatMap(x=>[[x,.75],[x,-.75]])],placa=(x,z)=>{let a=9,b=9;for(const [u,v] of PLACAS){const d=hypot(x-u,z-v);if(d<a){b=a;a=d}else if(d<b)b=d}return b-a}
 function pieza(n){const [g,q,f]=TALLAS[n];return(hechas[n]||=[horneada(n,()=>aligera(esculpe(f,g),q))])[0]}

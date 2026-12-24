@@ -7,7 +7,7 @@ const sitio=q=>Array.isArray(q)?{x:q[0],z:q[1],a:(q[2]||0)*PI/180}:q==='barco'?{
 function recta(x,z,a,l){let d=0;while(d<l&&agua(x-cos(a)*(d+3),z+sin(a)*(d+3))>1.4)d+=.5;return d}
 function enVivo(c,p,t,s,real){
   E={...real,...p.con,hora:p.hora??real.hora};vel=0;remando=0
-  if(p.va){p.vb??=recta(E.bx,E.bz,E.bh,p.va*p.d)/p.d;const k=(t-p.d)*p.vb;E.bx+=cos(E.bh)*k;E.bz-=sin(E.bh)*k;vel=p.vb;remando=1;if(vel>1&&floor(t*9)!==floor((t-.05)*9))surco(E.bx,E.bz,E.bh)}
+  if(p.va){p.vb??=recta(E.bx,E.bz,E.bh,p.va*p.d)/p.d;const k=(t-p.d)*p.vb;E.bx+=cos(E.bh)*k;E.bz-=sin(E.bh)*k;vel=p.vb;remando=1;}
   p.pasa2?.(t,c);const q=sitio(p.en||'barco'),[a0,r0,h0,a1=a0,r1=r0,h1=h0]=p.o,k=calm?1:s,a=q.a+(a0+(a1-a0)*k)*PI/180,r=r0+(r1-r0)*k,[y,f=0,l=0]=p.m||[1.2]
   ojoC.set(q.x+sin(a)*r,h0+(h1-h0)*k,q.z+cos(a)*r);veC.set(q.x+sin(q.a)*f+cos(q.a)*l,y,q.z+cos(q.a)*f-sin(q.a)*l)
   // Si tu barco se mete entre la cámara y lo que se cuenta, se quita
@@ -21,7 +21,7 @@ const verLoba=(t,dt,c)=>{c.p.pasa2?.(t,c);caza.o.visible=true;capitan.visible=tr
 let boteV=null
 function bogar(t,dt){if(!boteV){let y=0;boteV=mk(b=>{y=ship(b,3.1,{w:1.25,h:.5,cabin:0,masts:[]});b.box(WL,-.62,y+.1,0,.24,.06,1);barrel(b,.5,y,.1,.2)});const m=boteV.m=muneco({h:'tri',c:'#e8e0d0',k:1,s:.8,b:'#2b2230'},boteV);m.position.set(-.62,y,0);m.rotation.y=PI/2;m.remos=remosEn(boteV,-.62,y,.8/.62)}
   const m=boteV.m,f=m.fase=(m.fase||0)+dt*3.1;boteV.visible=true;flota(boteV,21.5+t*1.15,8.2,-.06,.6);m.rema=1;andar(m,0,dt,'remo');for(const [r,s] of m.remos)girarRemo(r,s,f,1);agarrar(m,dt)
-  if(floor(f/PI)!==floor((f-dt*3.1)/PI)&&cos(f)>0)for(const s of[-1,1])salpica(boteV.position.x-.4,8.2+s*1.7,6,.5);if(floor(t*4)!==floor((t-dt)*4))surco(boteV.position.x,boteV.position.z,-.06)}
+  if(floor(f/PI)!==floor((f-dt*3.1)/PI)&&cos(f)>0)for(const s of[-1,1])salpica(boteV.position.x-.4,8.2+s*1.7,6,.5);arrastra(estela,boteV.position.x,boteV.position.z,-.06,1.3,.5,2.4,dt)}
 const PUERTO_C=[8,2],REF=[325,218],BAH=[222,62],FARO=[113,73]
 const CINTAS={
  // ---------- Acto 1

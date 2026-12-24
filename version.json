@@ -1,8 +1,8 @@
 {
-  "code": 15,
-  "name": "1.5.1",
+  "code": 16,
+  "name": "1.6",
   "appMinima": 11,
-  "zip": "versiones/juego-15.zip",
-  "sha256": "2c0baf03c64784f44e9fa6235b4177add258dcff07f897015ef8df0b4114f0c1",
-  "notas": "Un pueblo grande para empezar, con calles y casas sueltas. Islas más separadas. Solo se carga lo que tienes cerca. Luces de noche suaves. Quien se une camina hasta el barco. Las personas mueven las manos. La cámara ya no queda tapada, tampoco en las escenas."
+  "zip": "versiones/juego-16.zip",
+  "sha256": "a54caf13b3d2c20acc081e8f736dfd148bcf33c8b8ec41bbc2e717f6494c66e3",
+  "notas": "Mar nuevo con olas y espuma, timón y vela, mapa que se destapa al explorar, casas a las que puedes entrar, iglesias, guardias con antorcha y voz, tortuga animada, y gente que camina, trabaja, se sienta y come."
 }

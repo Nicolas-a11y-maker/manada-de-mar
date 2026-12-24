@@ -102,8 +102,8 @@ function meta456(s){const c=E.cap,p=pos(),cer=l=>l.sort((a,b)=>hypot(a[0]-p.x,a[
   if(c===26){const q=bat.e.filter(q=>q.hp>0);return q.length?s('Barcos de Valdés: '+q.length,...cer(q.map(v=>[v.x,v.z]))):s('¡A pelear!',NaN,0)}if(c===27)return s('Habla con Valdés en la plaza',8.4,1.6)
   return meta78(s)}
 const cola=[]
-function ambiente456(dt){const c=E.cap;verRastro(dt);gente.bruna.visible=E.bruna!==2&&c>=16;gente.valdes.visible=c===27||c>=30&&E.juicio===3;gente.alma.visible=c===20||c===21||c>=27;const [ax,az]=c>=27?[10.4,1.4]:[67.9,308.4];gente.alma.position.set(ax,SUELO,az);{const q=flota4[0];if(q.emisario&&!bat.on){q.o.visible=true;flota(q.o,q.x,q.z,q.a,.6)}else if(!bat.on&&modo!=='cine')q.o.visible=false}
-  if(c===25&&E.fin===1){gente.padre.visible=!E.libre;gente.padre.position.set(-9.8,SUELO,-8)}else if(c>=27)gente.padre.position.set(11.6,SUELO,4.4);else gente.padre.position.set(328.2,SUELO,218.6)
+function ambiente456(dt){const c=E.cap;verRastro(dt);gente.bruna.visible=(E.bruna!==2||!!gente.bruna.sigue)&&c>=16;gente.valdes.visible=c===27||c>=30&&E.juicio===3;gente.alma.visible=c===20||c===21||c>=27;const [ax,az]=c>=27?[10.4,1.4]:[67.9,308.4];vive(gente.alma,ax,az);{const q=flota4[0];if(q.emisario&&!bat.on){q.o.visible=true;flota(q.o,q.x,q.z,q.a,.6)}else if(!bat.on&&modo!=='cine')q.o.visible=false}
+  if(c===25&&E.fin===1){gente.padre.visible=!E.libre;vive(gente.padre,-9.8,-8)}else if(c>=27)vive(gente.padre,11.6,4.4);else vive(gente.padre,328.2,218.6)
   fuegoH.forEach((g,i)=>{g.visible=!!HOGUERAS[i][2][3];if(g.visible)g.scale.set(1+sin(reloj*11+i)*.09,1+sin(reloj*13+i*2)*.14,1+cos(reloj*9+i)*.09)})
   HIELOS.forEach((h,i)=>{if(c>18||c<16&&modo==='menu')h.roto=1;h.y=(h.y??0)+((h.roto?-2.4:0)-(h.y??0))*min(1,dt*1.6);h.o.visible=h.y>-2&&mira.z<-150;if(h.o.visible){flota(h.o,h.x,h.z,i+(h.roto?.4:0),.6);h.o.position.y+=h.y}})
   // Los vecinos te siguen en fila, pisando por donde pasaste

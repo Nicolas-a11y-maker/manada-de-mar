@@ -4,12 +4,12 @@
 const Son=(()=>{
 let ac=null,vol,volM,volF,duck,eco,blanco_,grave,cuerda=[],desde=0
 const az=Math.random,entre=(a,b)=>a+az()*(b-a),uno=l=>l[az()*l.length|0],hz=m=>440*2**((m-69)/12)
-const volumen=()=>{if(ac){volM.gain.value=(AJ.musica/7)**1.6*.55;volF.gain.value=(AJ.efectos/8)**1.6}}
+const volumen=()=>{if(ac){volM.gain.value=(AJ.musica/7)**1.6*.4;volF.gain.value=(AJ.efectos/8)**1.6}}
 
 // ---------- Materia prima: ruido sin costura (el final se funde con el principio) y una cuerda pulsada
 function ruidoSin(seg,paso){const r=ac.sampleRate,n=seg*r|0,x=r*.5|0,bf=ac.createBuffer(1,n,r),d=bf.getChannelData(0),t=new Float32Array(n+x);let v=0;for(let i=0;i<n+x;i++){const w=az()*2-1;v=paso?v*.985+w*.015:w;t[i]=paso?v*7:w*.6}for(let i=0;i<n;i++)d[i]=i<x?t[i]*Math.sqrt(i/x)+t[n+i]*Math.sqrt(1-i/x):t[i];return bf}
 function pulsar(f,seg,br){const r=ac.sampleRate,n=seg*r|0,bf=ac.createBuffer(1,n,r),d=bf.getChannelData(0),P=round(r/f),l=new Float32Array(P);let u=0;for(let i=0;i<P;i++){u=u*(1-br)+(az()*2-1)*br;l[i]=u/Math.sqrt(br)}for(let i=0,j=0;i<n;i++){const k=(j+1)%P;d[i]=l[j]*min(1,(n-i)/r/.12)*.8;l[j]=(l[j]+l[k])*.4982;j=k}bf.f=r/P;return bf}
-function armar(ctx){ac=ctx;tv=prox=hastaH=0;nivelD=1;ult={};desde=performance.now();const lim=ac.createDynamicsCompressor();lim.threshold.value=-10;lim.knee.value=8;lim.ratio.value=8;lim.attack.value=.004;lim.release.value=.2;vol=ac.createGain();vol.gain.value=.72;vol.connect(lim);lim.connect(ac.destination);duck=ac.createGain();duck.connect(vol);[volM,volF]=[duck,vol].map(d=>{const g=ac.createGain();g.connect(d);return g});volumen()
+function armar(ctx){ac=ctx;tv=prox=hastaH=0;nivelD=1;ult={};desde=performance.now();const lim=ac.createDynamicsCompressor();lim.threshold.value=-10;lim.knee.value=8;lim.ratio.value=8;lim.attack.value=.004;lim.release.value=.2;vol=ac.createGain();vol.gain.value=.72;tPul=0;vol.connect(lim);lim.connect(ac.destination);duck=ac.createGain();duck.connect(vol);[volM,volF]=[duck,vol].map(d=>{const g=ac.createGain();g.connect(d);return g});volumen()
   blanco_=ruidoSin(5.3);grave=ruidoSin(11.7,1);cuerda=[[82.4,.55],[164.8,.5],[329.6,.6]].map(([f,b])=>pulsar(f,2.1,b))
   // Un poco de eco de cueva, para campanas y música
   const r=ac.sampleRate,n=r*1.9|0,b=ac.createBuffer(2,n,r);for(let c=0;c<2;c++){const d=b.getChannelData(c);let v=0;for(let i=0;i<n;i++){v=v*.45+(az()*2-1)*.55;d[i]=v*(1-i/n)**3.2}}eco=ac.createConvolver();eco.buffer=b;const ge=ac.createGain();ge.gain.value=.5;eco.connect(ge);ge.connect(vol);capas()}
@@ -109,18 +109,22 @@ const S={
 const listo=()=>ac&&!(ac.state!=='running'&&performance.now()-desde>500)
 const donde=(x,z,al=26)=>{const a=x-mira.x,b=z-mira.z;return[max(0,1-hypot(a,b)/al)**1.4,clamp((a-b)*.707/13,-.85,.85)]}
 let ult={}
+// El volumen general está a cuerda: si el juego deja de correr (sales de la app, se apaga la pantalla), se calla solo en un segundo, sin esperar ningún aviso del teléfono
+let tPul=0
+function latir(){const t=ac.currentTime,g=vol.gain;if(t<tPul)return;const mudo=tPul&&t>tPul+.7;g.cancelScheduledValues(t);g.setValueAtTime(mudo?.0001:.72,t);if(mudo)g.linearRampToValueAtTime(.72,t+.3);g.setValueAtTime(.72,t+1);g.linearRampToValueAtTime(.0001,t+1.35);tPul=t+.3}
+function dormir(){if(!ac)return;const t=ac.currentTime;vol.gain.cancelScheduledValues(t);vol.gain.setValueAtTime(.0001,t);tPul=t-9;callarVoz();ac.suspend()}
 function suena(n,x,z,k=1,...r){if(!listo())return;const t=ac.currentTime;if(t-(ult[n]??-9)<.035)return;ult[n]=t;let v=k,p=0;if(x!=null){const [c,q]=donde(x,z,n==='campana'||n==='boya'?60:n==='canon'||n==='rayo'?40:26);v*=c;p=q;if(v<.03)return}S[n](v,p,...r)}
 
 // ---------- Voces: cada quien tiene la suya, y lo que se oye sigue las vocales de lo que dice
 const VOC={a:[780,1250],e:[480,1900],i:[310,2350],o:[500,920],u:[340,780]},VOZ={'Nilo':[262,1.22],'Niño':[262,1.22],'Lila':[300,1.3],'Tina':[325,1.32],'Lobezno':[182,1.1],'Tú':[176,1.08],'Berta':[172,1.02],'Tomás':[98,.9],'Vera':[214,1.12],'Simón':[88,.86],'Bruna':[148,.98],'Alma':[190,1.06],'Tu padre':[104,.92],'El Lobo':[104,.92],'El Cazador':[84,.85],'Cosme':[118,.88],'Remedios':[208,1.1],'Fermín':[126,.95],'Valdés':[112,.96],'El viejo Pío':[108,.94],'Bastián':[134,1],'Marga':[196,1.08],'Almiranta Salcedo':[166,1],'Nerea':[156,1.04],'Doña Inés':[204,1.09]};Object.assign(VOZ,{'Mujer de gris':VOZ.Nerea,'Mujer de pelo gris':VOZ.Alma,'Mujer con abrigo':VOZ.Bruna,'Hombre con barba':VOZ['Simón']})
 let tv=0
 const escrito=q=>/^(Años|En el|Carta|Hoja)/.test(q)
-function hablar(quien,txt,i){if(!listo())return;const t=ac.currentTime;if(t<tv)return;if(escrito(quien)){tv=t+entre(.05,.11);return S.pluma(1)}
+function hablar(quien,txt,i,k_=1){if(!listo())return;const t=ac.currentTime;if(t<tv)return;if(escrito(quien)){tv=t+entre(.05,.11);return S.pluma(1)}
   hastaH=ac.currentTime+.9
   const c=txt[i].normalize('NFD')[0].toLowerCase(),fo=VOC[c];if(!fo){if('stcpkzfj'.includes(c)&&az()<.4)soplo({f:c==='s'||c==='z'?5200:2300,d:.03,v:.035,q:1.4});return}
   const q=quien.split(' · ').pop(),h=[...q].reduce((a,l)=>a*31+l.charCodeAt()>>>0,7),[f0,k]=VOZ[quien.split(' · ')[0]==='Tú'&&quien!=='Tú'?q:quien]||[105+h%120,.92+h%7*.03]
-  const fin=txt.slice(i).search(/[.?!…]/),sube=txt[i+fin]==='?'&&fin<9?1.22:txt[i+fin]==='!'?1.1:fin<6?.88:1,f=f0*sube*entre(.93,1.09),d=entre(.085,.12);tv=t+d*.86
-  const o=ac.createOscillator(),g=env({v:.62,d,a:.014,s:.55},t);o.type='sawtooth';o.frequency.setValueAtTime(f*1.03,t);o.frequency.linearRampToValueAtTime(f*.95,t+d);for(const [j,F] of fo.entries()){const b=filtro(F*k,'bandpass',j?9:6),e=ac.createGain();e.gain.value=j?.42:.8;o.connect(b);b.connect(e);e.connect(g)}const lp=filtro(260*k,'lowpass',.7),e=ac.createGain();e.gain.value=.16;o.connect(lp);lp.connect(e);e.connect(g);salida(g,{eco:.06});o.start(t);o.stop(t+d+.05)}
+  const fin=txt.slice(i).search(/[.?!…]/),sube=txt[i+fin]==='?'&&fin<9?1.22:txt[i+fin]==='!'?1.1:fin<6?.88:1,f=f0*sube*entre(.96,1.05),d=entre(.085,.12);tv=t+d*.86
+  const o=ac.createOscillator(),g=env({v:.4*k_,d,a:.02,s:.55},t);o.type='sawtooth';o.frequency.setValueAtTime(f*1.03,t);o.frequency.linearRampToValueAtTime(f*.95,t+d);for(const [j,F] of fo.entries()){const b=filtro(F*k,'bandpass',j?9:6),e=ac.createGain();e.gain.value=j?.42:.8;o.connect(b);b.connect(e);e.connect(g)}const lp=filtro(260*k,'lowpass',.7),e=ac.createGain();e.gain.value=.16;o.connect(lp);lp.connect(e);e.connect(g);salida(g,{eco:.06});o.start(t);o.stop(t+d+.05)}
 
 // ---------- Ambiente: capas que suben y bajan solas según dónde estás
 const C={}
@@ -183,7 +187,8 @@ let tema='',prox=0,comp=0,pa=0,prog,frase='',ultF='',callar=0,capa=3,oct=0
 const grado=(T,g)=>T.r+T.e[(g%7+7)%7]+12*floor(g/7),valor=c=>c==='z'?-1:c==='x'?-2:+c
 function sigFrase(T){let f;do f=uno(T.f);while(f===ultF&&T.f.length>1);ultF=f;frase=f.replace(/ /g,'');oct=az()<.25?7:0}
 function musica(){if(!listo()||AJ.musica===0)return;const now=ac.currentTime,c=cual();if(c!==tema&&(pa===0||c==='batalla'||c==='peligro'||c==='menu')){tema=c;pa=comp=0;callar=0;prog=uno(TEMAS_[c].p);capa=3;ultF='';prox=max(prox,now+.12)}
-  if(prox<now-.3)prox=now+.05;while(prox<now+.3){const T=TEMAS_[tema];if(callar>0){callar-=.3;prox+=.3;if(cual()!==tema)callar=0;continue}
+  // Se escribe casi un segundo por adelantado: si el teléfono se ocupa un momento (al girar la pantalla), la música no tropieza. Lo que ya pasó no se toca de golpe
+  if(prox<now)prox=now+.05;while(prox<now+.9){const T=TEMAS_[tema];if(callar>0){callar-=.3;prox+=.3;if(cual()!==tema)callar=0;continue}
     const t=prox+entre(0,.008),n=T.n,a=prog[comp%prog.length],i=pa%n
     if(pa===0){if(comp%4===0){prog=uno(T.p);capa=cine?3:comp?uno(T.calla?[1,2,3,3]:[2,3,3]):T.calla?2:3}if(comp%2===0)sigFrase(T);if(comp>=8+4*floor(az()*3)&&comp%4===0&&T.calla&&!cine){callar=T.calla*entre(.7,1.4);comp=0;prox+=T.t;continue}
       if(T.col&&comp%2===0)for(const g of[0,2,4])nota({f:hz(grado(T,a+g)-(T.r>58?12:0)),d:T.t*n*2,v:.03,a:T.t*n*.6,s:.6,w:'sawtooth',lp:520,de:entre(-6,6),t,m:1,eco:.4,pan:(g-2)*.2})}
@@ -203,11 +208,11 @@ function narrar(x){callarVoz();const v=grabada(x),n=turnoV;if(!v||!listo()||!AJ.
 let nivelD=1,hastaH=0
 const GANA={epico:1.25,peligro:1.35,norte:1.4,triste:.7,fuego:.7,niebla:.82,mar:1.3,tierra:1.3}
 function apartar(){const q=(cine||modo==='habla'?GANA[tema]||1:1)*(performance.now()<hastaV||ac.currentTime<hastaH?.62:1);if(q!==nivelD)duck.gain.setTargetAtTime(nivelD=q,ac.currentTime,.45)}
-function cuadro_(dt){musica();if(listo()){apartar();ambiental(dt);if(modo!=='menu')cuerpos(dt)}}
+function cuadro_(dt){musica();if(listo()){latir();apartar();ambiental(dt);if(modo!=='menu')cuerpos(dt)}}
 function arrancar(){if(ac){if(ac.state!=='running'){desde=performance.now();ac.resume()}return}const A=window.AudioContext||window.webkitAudioContext;if(A)armar(new A)}
 // Un paso de alguien que no eres tú
 function pisa(x,z,k){if(!listo())return;const [v,p]=donde(x,z,16);if(v>.05)PASO[suelo(x,z)](v*k,p)}
-return{pisa,narrar,dura,callar:callarVoz,arrancar,armar,volumen,suena,hablar,cuadro:cuadro_,dormir:()=>ac?.suspend(),S,PASO,get tema(){return tema},forzar:(t)=>{if(!ac)return;tema=t;pa=comp=0;callar=0;prog=TEMAS_[t].p[0];capa=3;ultF='';prox=max(prox,ac.currentTime+.1)},TEMAS:TEMAS_,VOZ}
+return{pisa,narrar,dura,callar:callarVoz,arrancar,armar,volumen,suena,hablar,cuadro:cuadro_,dormir,S,PASO,get tema(){return tema},forzar:(t)=>{if(!ac)return;tema=t;pa=comp=0;callar=0;prog=TEMAS_[t].p[0];capa=3;ultF='';prox=max(prox,ac.currentTime+.1)},TEMAS:TEMAS_,VOZ}
 })()
 const sonido=Son.arrancar,volumen=Son.volumen,suena=Son.suena,bien=()=>suena('logro')
 let nieblaV=0

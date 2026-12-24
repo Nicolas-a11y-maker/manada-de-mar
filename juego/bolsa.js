@@ -13,7 +13,7 @@ const DIBUJO={
   libro:'<path d="M7 9c6-2 12-1 17 3 5-4 11-5 17-3v29c-6-2-12-1-17 3-5-4-11-5-17-3z" fill="#7a2f3b"/><path d="M10 11c5-1 10 0 14 4v22c-4-3-9-4-14-3zM38 11c-5-1-10 0-14 4v22c4-3 9-4 14-3z" fill="#f9ebc8"/><path d="M14 18l6 2M14 24l6 2M34 18l-6 2M34 24l-6 2" stroke="#8a4b2f" stroke-width="1.800" stroke-linecap="round"/>',
   bolsa:'<path d="M17 13c0-10 14-10 14 0" stroke="#8a4b2f" stroke-width="3.500" fill="none"/><path d="M11 14h26c5 8 7 15 6 22-1 5-4 7-8 7H13c-4 0-7-2-8-7-1-7 1-14 6-22z" fill="#c07a45"/><path d="M9 17h30c-1 9-7 13-15 13S10 26 9 17z" fill="#a0623a"/><rect x="20" y="26" width="8" height="8" rx="2" fill="#ffc857"/>'}
 const icono=k=>`<svg viewBox="0 0 48 48" aria-hidden="true">${DIBUJO[k]}</svg>`
-for(const [id,k] of [['eat','comida'],['drink','agua'],['bolsa','bolsa']])$(id).insertAdjacentHTML('afterbegin',icono(k))
+for(const [id,k] of [['eat','comida'],['drink','agua'],['bolsa','bolsa'],['mapaB','mapa']])$(id).insertAdjacentHTML('afterbegin',icono(k))
 
 // ---------- Bolsa: [dibujo, nombre, cuántos, qué es, acción, se puede, por qué no]
 const junto=()=>E.pie&&hypot(E.x-E.bx,E.z-E.bz)<3.6
@@ -40,7 +40,7 @@ $('bolsa').onclick=abrirBolsa
 addEventListener('keydown',e=>{if(e.key.toLowerCase()!=='i'||e.repeat||e.ctrlKey||e.metaKey)return;if(modo==='juego')abrirBolsa();else if(pagina==='bolsa')seguir()})
 
 // ---------- Acomodar la pantalla. Se guarda aparte para vertical y acostado: [x, y del centro, de 0 a 1, y tamaño]
-const PIEZAS=['goal','bars','pause','bolsa','eat','drink','zoom','stick','act'],LUGAR={v:{},h:{}}
+const PIEZAS=['goal','bars','pause','bolsa','eat','drink','zoom','mapaB','stick','act','vela'],LUGAR={v:{},h:{}}
 try{const d=JSON.parse(localStorage.getItem('manada-hud'));for(const o of['v','h'])for(const k of PIEZAS){const q=d?.[o]?.[k];if(Array.isArray(q)&&q.length===3&&q.every(Number.isFinite))LUGAR[o][k]=[clamp(q[0],.03,.97),clamp(q[1],.03,.97),clamp(q[2],.7,1.6)]}}catch{}
 const lado=()=>innerWidth>innerHeight?'h':'v'
 function acomodar(){for(const k of PIEZAS){const q=LUGAR[lado()][k],e=$(k);e.classList.toggle('mio',!!q);e.style.transform=q?`translate(${q[0]*innerWidth}px,${q[1]*innerHeight}px) translate(-50%,-50%) scale(${q[2]})`:''}}
