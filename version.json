@@ -1,8 +1,8 @@
 {
-  "code": 16,
-  "name": "1.6",
+  "code": 17,
+  "name": "1.7",
   "appMinima": 11,
-  "zip": "versiones/juego-16.zip",
-  "sha256": "a54caf13b3d2c20acc081e8f736dfd148bcf33c8b8ec41bbc2e717f6494c66e3",
-  "notas": "Mar nuevo con olas y espuma, timón y vela, mapa que se destapa al explorar, casas a las que puedes entrar, iglesias, guardias con antorcha y voz, tortuga animada, y gente que camina, trabaja, se sienta y come."
+  "zip": "versiones/juego-17.zip",
+  "sha256": "4ac8f0438adc615d039bbff8c719c3d673a7fae1d4f6da59f7eb8b510adf4480",
+  "notas": "Ya puedes nadar, saltar y agacharte. La vela y los remos están del lado del otro pulgar. Guardias con lanza y antorcha derecha. Vecinos que salen de su casa y avisan si ven la capucha roja: seis alertas, y a la sexta te atrapan."
 }

@@ -53,6 +53,7 @@ El APK necesita `aapt apksigner zipalign android-sdk-platform-23 dalvik-exchange
 - 1.4 · Cada cosa choca con su forma real, tres distancias de cámara, Saltar en todas partes, capa de tela y nadie se mete dentro de otro al hablar.
 - 1.5 · Un pueblo grande para empezar, islas más separadas, solo se carga lo que está cerca, luces de noche suaves, quien se une camina hasta el barco, manos y pasos con vida y cámara que nunca queda tapada.
 - 1.6 · Mar nuevo con olas y espuma, timón y vela, mapa que se destapa al explorar, casas rediseñadas a las que puedes entrar, tres iglesias, guardias con antorcha y voz, y gente que camina, trabaja, se sienta y come.
+- 1.7 · Ya puedes nadar, saltar y agacharte. La vela y los remos pasan al lado del otro pulgar. Guardias con lanza, antorcha derecha y más posturas. Vecinos que abren la puerta, salen, hablan y avisan si ven la capucha roja: seis alertas, y a la sexta te atrapan.
 - 1.3 · Islas completas con arena, pasto y palmeras, cielo vivo, manos en los remos, textos sin franjas negras, voz nueva, música equilibrada y Súper alto más ligero.
 - 1.2 · App nueva: la pantalla gira sola y las actualizaciones reintentan si algo falla. Esta se instala con el APK.
 - 1.1 · Una voz cuenta la historia, música en cada escena, 40 escenas de cine, decisiones que cambian el juego y siete finales. Todo con formas más naturales.

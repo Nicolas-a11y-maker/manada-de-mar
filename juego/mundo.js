@@ -76,7 +76,9 @@ function orilla(x,z){let d=caja(x,z);for(const [a,b,r] of TIERRA)d=min(d,hypot(x
 // Lo mismo, solo al pueblo
 const pueblo=(x,z)=>{let d=caja(x,z);for(const [a,b,r] of PLAYA)d=min(d,hypot(x-a,z-b)-r);return d}
 const gradiente=(f,x,z)=>{const e=.05,a=f(x+e,z)-f(x-e,z),b=f(x,z+e)-f(x,z-e),l=hypot(a,b)||1;return[a/l,b/l]}
-const agua=(x,z)=>{let d=min(orilla(x,z),max(PX-x,x-19.4,abs(z-4)-.95));for(const [a,b,r,hi] of ROCAS){const u=x-a,v=z-b,q=hypot(u,v)-r;if(q-r<d)d=min(d,hi?q-r*.12:q,hypot(u-r*(hi?.35:.6),v-r*(hi?-.2:.5))-r*(hi?.72:.6),hypot(u+r*(hi?.55:.5),v-r*(hi?.5:.6))-r*(hi?.6:.5))}for(const [a,b,g,L,w] of CHOCAN){const u=x-a,v=z-b,c=cos(g),s=sin(g),k=clamp(u*c-v*s,(w-L)/2,(L-w)/2);d=min(d,hypot(u-k*c,v+k*s)-w/2)}if(z<-180)for(const h of HIELOS)if(!h.roto)d=min(d,hypot(x-h.x,z-h.z)-h.r);return d}
+// Lo que hay en el agua sin ser tierra: el muelle, las rocas, los barcos quietos y el hielo
+const escollo=(x,z,d=99)=>{d=min(d,max(PX-x,x-19.4,abs(z-4)-.95));for(const [a,b,r,hi] of ROCAS){const u=x-a,v=z-b,q=hypot(u,v)-r;if(q-r<d)d=min(d,hi?q-r*.12:q,hypot(u-r*(hi?.35:.6),v-r*(hi?-.2:.5))-r*(hi?.72:.6),hypot(u+r*(hi?.55:.5),v-r*(hi?.5:.6))-r*(hi?.6:.5))}for(const [a,b,g,L,w] of CHOCAN){const u=x-a,v=z-b,c=cos(g),s=sin(g),k=clamp(u*c-v*s,(w-L)/2,(L-w)/2);d=min(d,hypot(u-k*c,v+k*s)-w/2)}if(z<-180)for(const h of HIELOS)if(!h.roto)d=min(d,hypot(x-h.x,z-h.z)-h.r);return d}
+const agua=(x,z)=>escollo(x,z,orilla(x,z))
 // Un barco no es un punto: se revisan la proa, el centro y la popa, y si algo toca tierra, se aparta y gira
 // Con «antes» (dónde estaba), si queda apretado entre dos cosas se queda quieto ahí en vez de temblar de una a otra
 const aprieto=(b,L,w)=>max(0,...[.4,0,-.4].map(k=>(k?w*.8:w)-agua(b.x+cos(b.a)*L*k,b.z-sin(b.a)*L*k)))
@@ -319,6 +321,9 @@ function pisable(x,z){if(salaPisa&&x<-200)return salaPisa(x,z)
   if(enPuerto(x,z)&&caja(x,z)>-.5&&!(x>0&&abs(z-4)<.95)&&!PLAYA.some(([a,b,r])=>hypot(x-a,z-b)<r-.35))return false
   return true
 }
+// Dónde se puede nadar, y qué tan hondo está: 0 en tierra, 1 donde ya no se hace pie
+const nadable=(x,z)=>x>-200&&mareaV<.3&&orilla(x,z)>-.4&&caja(x,z)>.3&&escollo(x,z)>.24&&!toca(x,z,CUERPO)&&!LAVA.some(([a,b])=>hypot(x-a,z-b)<.83)
+const hondura=(x,z)=>pisable(x,z)?0:caja(x,z)<2||escollo(x,z)<.8?1:clamp((orilla(x,z)+.35)/1.1,0,1)
 const pared=(x,z)=>toca(x,z,.02)
 function seVe(x,z,u,v){const d=hypot(u-x,v-z),n=Math.ceil(d/.3);for(let i=1;i<n;i++)if(pared(x+(u-x)*i/n,z+(v-z)*i/n))return false;return true}
 pintarCostas()

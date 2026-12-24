@@ -40,7 +40,7 @@ $('bolsa').onclick=abrirBolsa
 addEventListener('keydown',e=>{if(e.key.toLowerCase()!=='i'||e.repeat||e.ctrlKey||e.metaKey)return;if(modo==='juego')abrirBolsa();else if(pagina==='bolsa')seguir()})
 
 // ---------- Acomodar la pantalla. Se guarda aparte para vertical y acostado: [x, y del centro, de 0 a 1, y tamaño]
-const PIEZAS=['goal','bars','pause','bolsa','eat','drink','zoom','mapaB','stick','act','vela'],LUGAR={v:{},h:{}}
+const PIEZAS=['goal','bars','pause','bolsa','eat','drink','zoom','mapaB','stick','act','vela','salto','agacha'],LUGAR={v:{},h:{}}
 try{const d=JSON.parse(localStorage.getItem('manada-hud'));for(const o of['v','h'])for(const k of PIEZAS){const q=d?.[o]?.[k];if(Array.isArray(q)&&q.length===3&&q.every(Number.isFinite))LUGAR[o][k]=[clamp(q[0],.03,.97),clamp(q[1],.03,.97),clamp(q[2],.7,1.6)]}}catch{}
 const lado=()=>innerWidth>innerHeight?'h':'v'
 function acomodar(){for(const k of PIEZAS){const q=LUGAR[lado()][k],e=$(k);e.classList.toggle('mio',!!q);e.style.transform=q?`translate(${q[0]*innerWidth}px,${q[1]*innerHeight}px) translate(-50%,-50%) scale(${q[2]})`:''}}

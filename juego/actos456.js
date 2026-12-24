@@ -77,7 +77,7 @@ function perder456(){const c=E.cap,h=E.vida<=0;finBatalla();telon(h?'Te venciero
 let caeT=2
 function paso456(dt){const c=E.cap,p=pos()
   // Frío: baja en el norte y sube junto al fuego
-  const fuego_=[...FUEGOS,...HOGUERAS.filter(h=>h[2][3])].some(([x,z])=>hypot(x-p.x,z-p.z)<(E.pie?6:9));E.calor=clamp(E.calor+dt*(fuego_?24:p.z<ZN?-100/(don('bruna')?230:135)/(E.carpa===1?2:1)*dif():9),0,100);if(E.calor<=0){E.vida-=dt*1.8;if($('toast').hidden)aviso('Te congelas. ¡Busca fuego!')}
+  const fuego_=[...FUEGOS,...HOGUERAS.filter(h=>h[2][3])].some(([x,z])=>hypot(x-p.x,z-p.z)<(E.pie?6:9));E.calor=clamp(E.calor+dt*(fuego_?24:p.z<ZN?-100/(don('bruna')?230:135)*(E.pie&&nada?3:1)/(E.carpa===1?2:1)*dif():9),0,100);if(E.calor<=0){E.vida-=dt*1.8;if($('toast').hidden)aviso('Te congelas. ¡Busca fuego!')}
   if(c===22&&!E.pie&&!E.pio)return void buscarPio();if(c===24&&!E.oferta&&!E.pie&&E.aliados&&agua(E.bx,E.bz)>3)return void hOferta()
   if(c===19||c===22||c===21){caeT-=dt;const cerca=c===19||hypot(p.x-49,p.z-301)<46;if(caeT<0&&cerca){caeT=(c===21?3.6:c===19?1.15:E.pio===1?1.05:1.25)*(.7+Math.random()*.6);const a=Math.random()*PI*2,pv=E.pie?vpie:vel,dx=E.pie?sin(cara):cos(E.bh),dz=E.pie?cos(cara):-sin(E.bh),k=pv*.9+Math.random()*3-1,x=p.x+dx*k+cos(a)*1.8,z=p.z+dz*k+sin(a)*1.8,pie=E.pie
       lanzar(c===19?x+1.5:47,c===19?z-1:298,x,z,1.5,(u,v)=>{suena(c===19?'hielo':'lava',u,v);for(let i=0;i<12;i++)chispa(u,.7,v,Math.random()*5-2.5,2+Math.random()*3,Math.random()*5-2.5,.8,.18,c===19?(i%2?'#ffffff':'#a9d3ee'):(i%2?'#ff8a35':'#3a2a30'),9,1);if(pie){if(E.pie&&hypot(E.x-u,E.z-v)<1.35){E.vida-=9;tiembla=.4;hud();aviso('¡Quema! Sal de los círculos rojos.')}}else alcance(u,v,1.9,c===19?9:10)},1,0)}

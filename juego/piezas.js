@@ -121,12 +121,24 @@ function andar(g,v,dt,pose){const h=g.h,t=luzU.uT.value+g.id0*1.7,o=g.v+=(min(1,
   if(pose==='saluda'){R(4,-.2,0,2.55+sin(t*8)*.3);R(6,0,0,sin(t*8)*.35)}
   if(pose==='pesca'){R(1,-.08);R(3,-1.15,0,.35);R(4,-1.25+sin(t*2)*.05,0,-.1);R(5,-.5);R(6,-.35)}
   if(pose==='tira'){R(1,-.4);R(3,-2.1,0,.3);R(4,-2.3,0,-.1);R(5,-.5);R(6,-.4)}
-  if(pose==='antorcha'){R(3,-1.0+s*.1*o,0,-.15);R(5,-1.0);R(4,-.15);R(6,-.2)}
+  // Agacharse, saltar y nadar
+  if(pose==='agacha'){R(0,0,s*.08*o);R(7,-.98-s*o*.38);R(8,-.98+s*o*.38);R(9,1.62+.3*o*max(0,c));R(10,1.62+.3*o*max(0,-c));R(1,.62+sin(t*1.9)*.02,-s*.12*o);R(2,-.5+sin(t*.7)*.04,sin(t*.8)*.45*(1-o));R(3,-.75+s*.35*o,0,-.2);R(4,-.75-s*.35*o,0,.2);R(5,-.75);R(6,-.75)}
+  if(pose==='salta'){R(1,-.06);R(2,-.12);R(3,-1.2,0,-.85);R(4,-1.2,0,.85);R(5,-.5);R(6,-.5);R(7,-.95);R(9,1.25);R(8,.18);R(10,.95)}
+  if(pose==='nada'){const a=t*5.2;R(0,1.36,0,sin(a)*.16);R(1,.05,-sin(a)*.22);R(2,-1.0,sin(a)*.2);R(3,-a,0,-.16);R(4,-a-PI,0,.16);R(5,-.35-.45*max(0,sin(a)));R(6,-.35-.45*max(0,-sin(a)));for(const l of[0,1]){R(7+l,sin(t*11+l*PI)*.3-.05);R(9+l,.22+.2*sin(t*11+l*PI+1))}}
+  if(pose==='flote'){const a=t*2.6;R(0,.12);R(1,.04,sin(t*.9)*.1);R(2,-.12,sin(t*.7)*.4);for(const l of[0,1]){const e=l?1:-1;R(3+l,-.95+cos(a)*.18,0,e*(.62+sin(a)*.38));R(5+l,-.5);R(7+l,-.35+sin(a*1.6+l*PI)*.45,0,e*.1);R(9+l,.75+cos(a*1.6+l*PI)*.4)}}
+  // Los guardias: firmes con la lanza, recostados en ella, con frío en los pies, o corriendo con la lanza por delante
+  if(pose==='cierra'){R(1,.12);R(4,-1.35+sin(t*3)*.06,0,-.05);R(6,-.25)}
+  const vela_=pose==='guardia'||pose==='antorcha'
+  if(vela_){const k=1-o,m=sin(t*.8);h[0].position.x+=m*.025*k;R(1,.03+.12*o+sin(t*1.9)*.02,sin(t*.42)*.24*k-s*.14*o,-m*.04*k);R(2,-.04,sin(t*.42+.5)*.6*k+sin(t*1.1)*.42*o);R(8,s*q-.02,0,.09*k);R(7,-s*q-.02,0,-.09*k)}
+  if(pose==='descansa'){const m=sin(t*.6);h[0].position.x=.07;R(0,0,.12,-.07);R(1,.13+sin(t*1.7)*.03,-.16,-.1);R(2,.05+m*.1,m*.5,.08);R(8,.02,0,.1);R(7,-.34,0,.2);R(9,.42);R(3,-.35,0,-.3);R(5,-1.35)}
+  if(pose==='frio'){const p=sin(t*6.5);R(7,-.55*max(0,p));R(9,1.0*max(0,p));R(8,-.55*max(0,-p));R(10,1.0*max(0,-p));h[0].position.x=p*.03;R(1,.12,sin(t*3.2)*.06,-p*.05);R(2,.1,sin(t*.9)*.3);R(3,-.95+sin(t*9)*.05,0,.25);R(5,-1.5)}
+  if(pose==='persigue'){R(1,.3,-s*.16*o);R(2,-.22);R(3,s*q*1.1,0,-.16);R(5,-1.1)}
+  if(g.lanza&&(vela_||pose==='descansa'||pose==='frio'||pose==='señala'&&g.zurdo))R(4,-.5-s*.1*o,0,pose==='descansa'?-.12:.13),R(6,-1.0);if(pose==='persigue')R(4,-.3-s*.12*o,0,.12),R(6,-1.15)
   if(pose==='rodilla'){R(1,.16);R(3,-1.25+sin(t*1.7)*.06,.25,.1);R(4,-1.25-sin(t*2.1)*.06,-.25,-.1);R(5,-.3);R(6,-.3);R(7,.05);R(9,1.45);R(8,-.05);R(10,1.5);R(2,.12+sin(t*4.7)*.03,sin(t*.8)*.08)}
   // Lo que hace la gente mientras vive: recoger, mirar lejos, atender, martillar, barrer…
   if(pose==='recoge'){const k=suave(.5-.75*cos(t*1.25)),u=sin(t*5)*.1*k;R(1,.1+.95*k,.1*k);R(2,-.35*k+.1,sin(t*.8)*.1);R(3,-.35-.25*k,0,.06);R(5,-.6);R(4,-.95-.35*k+u,0,-.12);R(6,-1.25*(1-k)-.12);R(7,-.75*k);R(9,1.15*k);R(8,-.3*k);R(10,.75*k);g.hunde=.13*k}else g.hunde=0
   if(pose==='señala'){const z=g.zurdo;R(1,.08,z?.1:-.1);R(2,-.05,.08);R(z?3:4,-1.52+sin(t*7)*.04,0,z?.03:-.03);R(z?5:6,-.06);if(!z){R(3,-1.0,0,-.15);R(5,-1.0)}}
-  if(pose==='otea'){const w=sin(t*.7)*.42;R(1,-.02,w);R(2,-.08,w*.6);R(4,-2.05,-.3,.12);R(6,-1.75);R(3,-.1,0,-.16);R(5,-.9)}
+  if(pose==='otea'){if(g.lanza){R(4,-.5,0,.13);R(6,-1.0)}const w=sin(t*.7)*.42;R(1,-.02,w);R(2,-.08,w*.6);for(const l of g.lanza?[0]:[1]){R(3+l,-2.05,l?-.3:.3,l?.12:-.12);R(5+l,-1.75)}if(!g.lanza){R(3,-.1,0,-.16);R(5,-.9)}}
   if(pose==='estira'){const k=suave(.75+.6*sin(t*1.6));R(1,-.2*k,0,sin(t*1.6)*.1);R(2,-.3*k);R(3,-2.95*k,0,.12);R(4,-2.95*k,0,-.12);R(5,-.5+.3*k);R(6,-.5+.3*k)}
   if(pose==='atiende'){const w=sin(t*.9);R(1,.14+sin(t*2.2)*.04,w*.32);R(2,.16,w*.3);R(3,-1.02+sin(t*2.6)*.22,.15);R(5,-.6-sin(t*2.6)*.25);R(4,-1.02-sin(t*2.3)*.22,-.15);R(6,-.6+sin(t*2.3)*.25)}
   if(pose==='martilla'){const k=max(0,sin(t*5.2))**.6;R(1,.24-.16*k);R(2,.16);R(3,-.75,.3);R(5,-.75);R(4,-.95-1.15*k);R(6,-.4-.9*k)}
@@ -134,20 +146,31 @@ function andar(g,v,dt,pose){const h=g.h,t=luzU.uT.value+g.id0*1.7,o=g.v+=(min(1,
   if(pose==='remueve'){R(1,.18,sin(t*2)*.1);R(2,.2);R(4,-1.05+cos(t*2.8)*.16,sin(t*2.8)*.32);R(6,-.35);R(3,-.4,0,-.25);R(5,-1.3)}
   if(pose==='come'||pose==='bebe'){const k=suave(.5+.8*sin(t*(pose==='come'?2.4:1.5)));R(2,pose==='bebe'?-.34*k:.06+sin(t*11)*.05*k,0);R(4,-.75-.62*k,-.35*k,-.12);R(6,-.85-1.12*k);R(3,-.42,0,.06);R(5,-.75)}
   if(pose==='susto'){R(1,-.3+sin(t*8)*.14,sin(t*5)*.12,sin(t*6.3)*.24);R(2,-.22,sin(t*7)*.3);R(3,-1.75+sin(t*12)*.5,0,-.62);R(4,-1.75+cos(t*11)*.5,0,.62);R(5,-.55);R(6,-.55)}
+  // Con la antorcha encendida, el brazo izquierdo es solo para ella
+  if(g.tea?.visible&&pose!=='susto'){R(3,-.78+s*.07*o+sin(t*1.3)*.03,0,-.2);R(5,-1.12)}
   // Sentado: en un banco (asiento) o en el suelo
   if(g.asiento){h[0].position.x=0;const u=pose==='susto'?.5+sin(t*10)*.25:0;R(0);for(const l of[0,1]){R(7+l,-1.46-u*.5,l?.1:-.1);R(9+l,1.36-u*1.4+sin(t*.8+l*2)*.04)}if(!pose){R(3,-.45,0,.07);R(4,-.45,0,-.07);R(5,-.8);R(6,-.8);R(1,.07+sin(t*1.9)*.03,sin(t*.31)*.12)}}
   if(pose==='sienta'){R(0);h[0].position.x=0;R(1,.2+sin(t*1.9)*.035);R(2,-.02+sin(t*.5)*.07,sin(t*.37)*.42);R(3,-.86,0,.14);R(4,-.86,0,-.14);R(5,-.42);R(6,-.42);R(7,-2.0,0,-.12);R(8,-1.9+sin(t*.9)*.04,0,.12);R(9,1.5);R(10,1.36)}
   // La capa es tela: cuelga derecha aunque el cuerpo se incline, el viento de correr la levanta, y al girar se queda atrás. Sentado, la punta descansa en el suelo
   {const n=min(1,dt*7),gi=dt?clamp(wrap(g.rotation.y-(g.gy??g.rotation.y),PI*2)/dt,-6,6):0;g.gy=g.rotation.y;const a=max(.05,.07-h[1].rotation.x)+.3*o+sin(t*2.3)*.02;g.c1=(g.c1??a)+(a-(g.c1??a))*n;const b=pose==='remo'||pose==='sienta'||g.asiento?.5:pose==='rodilla'?.35:.26*o+(g.c1-a)*.9+sin(t*2.9+g.f)*(.035+.1*o);g.c2=(g.c2??b)+(b-(g.c2??b))*min(1,dt*9);g.c3=(g.c3||0)+(gi*.07-(g.c3||0))*n
    R(11,g.c1,0,g.c3*.5+sin(t*1.4)*.03);R(14,g.c2,0,g.c3+sin(t*2.1+1)*(.03+.05*o))}
-  g.baja=(g.baja||0)+((pose==='sienta'?h[0].y0*.77:g.asiento?max(0,h[0].y0-.23):pose==='rodilla'?.21:pose==='remo'?.27:0)-(g.baja||0))*min(1,dt*(pose==='sienta'?4:7));h[0].position.y-=g.hunde;h[0].position.y-=g.baja
+  g.baja=(g.baja||0)+((pose==='sienta'?h[0].y0*.77:g.asiento?max(0,h[0].y0-.23):pose==='rodilla'?.21:pose==='agacha'?h[0].y0*.34:pose==='remo'?.27:0)-(g.baja||0))*min(1,dt*(pose==='sienta'?4:7));h[0].position.y-=g.hunde;h[0].position.y-=g.baja
   // La boca se abre al hablar; los ojos parpadean cada tanto
   h[12].scale.y=g.dice||pose==='habla'&&!callan?.25+.75*abs(sin(t*9.7)*cos(t*5.9+1)):.2;h[13].scale.y=(t*.9+g.id0)%3.6<.12?.12:1
   // De una pose a otra se pasa en un cuarto de segundo, no de golpe
   if(pose!==g.pose){if(g.pose!==undefined){g.de=h.map(q=>q.ultimo?.clone()||q.quaternion.clone());g.mez=0}g.pose=pose}
   if(g.de){g.mez+=dt*(pose==='sienta'?2:4);if(g.mez<1)h.forEach((q,i)=>q.quaternion.copy(g.de[i].clone().slerp(q.quaternion,suave(g.mez))));else g.de=null}
   for(const q of h)(q.ultimo||=new T.Quaternion).copy(q.quaternion)
+  if(g.lanza||g.tea)empunar(g,o,dt,pose)
 }
+// La lanza parada en el suelo, o apuntando; la antorcha siempre con el fuego hacia arriba
+const eQ=new T.Euler(0,0,0,'YXZ'),eK=new T.Quaternion()
+function empunar(g,o,dt,pose){const n=dt?min(1,dt*9):1,meta=pose==='señala'&&!g.zurdo?1.3:pose==='persigue'?1.02:pose==='descansa'?-.13:.03+.1*o;g.lp=(g.lp??meta)+(meta-(g.lp??meta))*n;g.getWorldQuaternion(mQ);eQ.setFromQuaternion(mQ);const giro=eQ.y
+  for(const l of[0,1]){const q=l?g.lanza:g.tea,H=g.h[5+l];if(!q?.visible)continue;H.updateWorldMatrix(true,false);H.getWorldQuaternion(mQ).invert();q.quaternion.copy(mQ).multiply(eK.setFromEuler(eQ.set(l?g.lp:.1+.22*o,giro,l&&pose==='persigue'?-.12:0)));const s=q.scale.x;q.position.copy(B2[l]).multiplyScalar(s)
+    // El pie de la lanza nunca atraviesa el piso: la mano corre por el palo
+    if(l){mP.copy(q.position).applyMatrix4(H.matrixWorld);const k=cos(g.lp),sube=g.position.y+.02+.05*o*(1+abs(sin(g.f)))-(mP.y-s*1.01*k);if(k>.8)q.position.addScaledVector(mP.set(0,1,0).applyQuaternion(q.quaternion),clamp(sube/k,-.35,.6))}
+    else if(q.fuego){const u=t0_()*9+g.id0*4;q.fuego.scale.set(1+sin(u*1.7)*.1,1+sin(u)*.12+sin(u*2.3)*.09,1+cos(u*1.3)*.1);q.fuego.rotation.set(sin(u*.7)*.12-.25*o,0,sin(u*.9)*.14)}}}
+const t0_=()=>luzU.uT.value
 // Lleva la mano (l: 0 o 1) a un punto del mundo: dobla hombro y codo como un brazo de verdad
 const mP=new T.Vector3(),mD=new T.Vector3(),mE=new T.Vector3(),mQ=new T.Quaternion(),B2=[new T.Vector3(-.03,-.29,.02),new T.Vector3(.03,-.29,.02)],medida=g=>g.h[5].position.length()/.2886
 function mano(g,l,punto){const h=g.h,H=h[3+l],C=h[5+l],a=C.position.length(),b=B2[l].length()*medida(g);h[1].worldToLocal(mP.copy(punto)).sub(H.position);const d=clamp(mP.length(),.12,a+b-.004);mD.copy(mP).normalize()
@@ -208,7 +231,7 @@ const PUERTAS=[]
 function ventana(b,x,y,z,w,h,lado,suelo,pos='#2f7f86'){const X=lado.endsWith('x'),e_=lado[0]==='-'?-1:1,f=(c,u,v,a,e,g)=>X?b.box(c,x+g*e_,y+v,z+u,.06,e,a):b.box(c,x+u,y+v,z+g*e_,a,e,.06);X?b.add(BX(),'#ffd27a',x,y+h/2,z,.05,h,w,0,0,0,2):b.add(BX(),'#ffd27a',x,y+h/2,z,w,h,.05,0,0,0,2)
   f(WK,0,-.05,w+.12,.06,.03);f(WK,0,h,w+.12,.05,.02);f(WK,0,0,.035,h,.02);f(WK,0,h*.5,w,.03,.02);if(pos)for(const s of[-1,1])f(tono2(pos,.9+s*.1),s*(w*.5+.08),-.02,.12,h+.05,.03);{const [a,e]=b.en(x,z);VENTANAS.push([a,y+h/2,e,b.r+(X?PI/2:0)+(e_<0?PI:0),w,y-suelo])}}
 // La puerta queda apuntada: por ella se entra (casas.js). [x,y,z,hacia dónde mira,cuál es,qué hay dentro]
-function puerta(b,x,y,z,w,H,c,arco,tipo,id){b.box(WD,x,y,z,w+.12,H+.05,.06);if(arco)b.add(CY(1,1,16),WD,x,y+H,z,(w+.12)/2,.06,(w+.12)*.42,PI/2).add(CY(1,1,16),c,x,y+H-.01,z+.02,w/2,.05,w*.34,PI/2);else b.box(WD,x,y+H,z+.02,w+.24,.1,.12);for(const s of[-1,1])b.box(tono2(c,1+s*.09),x+s*w*.25,y,z+.02,w*.485,H,.05);for(const v of[.2,.72])b.box('#3a3038',x,y+H*v,z+.045,w*.9,.035,.02);b.add(SP(6),'#ffc857',x+w*.12,y+H*.48,z+.07,.03).box('#8b8fa6',x,y-.02,z+.15,w+.16,.09,.28);const [a,e]=b.en(x,z);PUERTAS.push([a,y,e,b.r,id,tipo])}
+function puerta(b,x,y,z,w,H,c,arco,tipo,id){b.box(WD,x,y,z,w+.12,H+.05,.06);if(arco)b.add(CY(1,1,16),WD,x,y+H,z,(w+.12)/2,.06,(w+.12)*.42,PI/2).add(CY(1,1,16),c,x,y+H-.01,z+.02,w/2,.05,w*.34,PI/2);else b.box(WD,x,y+H,z+.02,w+.24,.1,.12);for(const s of[-1,1])b.box(tono2(c,1+s*.09),x+s*w*.25,y,z+.02,w*.485,H,.05);for(const v of[.2,.72])b.box('#3a3038',x,y+H*v,z+.045,w*.9,.035,.02);b.add(SP(6),'#ffc857',x+w*.12,y+H*.48,z+.07,.03).box('#8b8fa6',x,y-.02,z+.15,w+.16,.09,.28);const [a,e]=b.en(x,z);PUERTAS.push([a,y,e,b.r,id,tipo,w*b.s,H*b.s,c])}
 // Flores en la ventana
 function jardinera(b,x,y,z,w,k){b.box(WD,x,y-.13,z+.1,w+.1,.1,.14);for(let i=0;i<4;i++){const u=x+(i-1.5)*w/3.6;b.add(mataG(i%2),'#5fae66',u,y-.03,z+.11,.085,.1,.07).add(SP(5),['#e4576e','#ffc857','#ffffff','#e88d67'][(i+k)%4],u,y+.06,z+.13,.035)}}
 // Techo de tejas: filas que se montan una sobre otra, cada teja con su tono, con la caída un poco hundida

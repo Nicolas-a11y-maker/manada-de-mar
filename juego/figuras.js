@@ -100,16 +100,21 @@ function person(b,x,y,z,r,o={}){const k=o.s||.62,sk=SK[o.k||0],c=o.c||'#e4572e',
   if(o.lg)pon('melena',pelo)
   if(o.h==='tri'){pon('nuca',pelo);pon('tricornio',D);pon('galon','#d9a441');pon('pluma','#fdf0d5')}
   else if(o.h==='hood'){pon('capucha',c,o.gr);pon('capa',tono2(c,.9))}
-  else if(o.h==='guard'){pon('nuca',pelo);pon('casco3','#9fb0ce');pon('penacho','#d5482c');pon('peto','#8fa1c2');H(6).add(CY(1,1,8),'#8a4b2f',.375,1.07,.06,.022,2.15,.022).add(SP(8),'#dfe7f2',.375,2.27,.06,.055,.19,.016).add(CY(.8,1,8),'#b9863a',.375,2.1,.06,.032,.07,.032)}
+  else if(o.h==='guard'){pon('nuca',pelo);pon('casco3','#9fb0ce');pon('penacho','#d5482c');pon('peto','#8fa1c2');if(!o.suelta)H(6).add(CY(1,1,8),'#8a4b2f',.375,1.07,.06,.022,2.15,.022).add(SP(8),'#dfe7f2',.375,2.27,.06,.055,.19,.016).add(CY(.8,1,8),'#b9863a',.375,2.1,.06,.032,.07,.032)}
   else if(o.h==='band'){pon('nuca',pelo);pon('panuelo',o.hc||'#ffc857')}
   else if(o.h==='chef'){pon('nuca',pelo);pon('cofia','#ffffff')}
   else if(o.h==='piel'){pon('gorroPiel',o.hc||'#dfe7f2');pon('ribete','#ffffff')}
   else pon('pelo',pelo)
-  if(o.torch){H(5).add(CY(.8,1,8),WK,-.375,.82,.08,.027,.55,.027).add(CY(1.1,.8,8),'#3a2620',-.375,1.09,.08,.045,.1,.045).add(LLAMA(),'#ffb347',-.375,1.26,.08,.1,.32,.1,0,0,0,1).add(LLAMA(),'#fff0a8',-.375,1.195,.09,.055,.19,.055,0,0,0,1)}
   b.h=0;b.at(...old)}
 // Una llama: gota con la punta torcida
 const LLAMA=()=>pr('llama',()=>{const g=new T.SphereGeometry(1,10,9),p=g.attributes.position;for(let i=0;i<p.count;i++){const y=(p.getY(i)+1)/2,k=(1-y)**.55*Math.sqrt(y)*1.75;const a=atan2(p.getZ(i),p.getX(i));p.setXYZ(i,cos(a)*k*(1+.12*sin(a*3))+.25*y*y*sin(y*4),y-.5,sin(a)*k)}g.computeVertexNormals();return g})
-function muneco(o,p=scene){const b=new Build();person(b,0,0,0,0,o);const g=b.done(p,HUESOS,o.s||.62);g.v=0;g.f=rnd(MATS.length+g.id)*6;g.id0=g.id%17;g.userData.vivo=1;return g}
+// La misma llama, con su color: casi blanca abajo, amarilla al medio y naranja en la punta
+const fuegoG=()=>pr('fuego',()=>{const g=LLAMA().clone(),p=g.attributes.position,c=[],a=new T.Color('#fff6c4'),b=new T.Color('#ffb52e'),d=new T.Color('#ff6a1c'),q=new T.Color();for(let i=0;i<p.count;i++){const y=p.getY(i)+.5;q.copy(y<.4?a:b).lerp(y<.4?b:d,suave(y<.4?y/.4:(y-.4)/.5));c.push(q.r,q.g,q.b)}g.setAttribute('color',new T.Float32BufferAttribute(c,3));return g})
+// La lanza y la antorcha van empuñadas: cuelgan de la mano (un solo molde para todos), y empunar() las mantiene derechas haga lo que haga el brazo
+const moldes=[],enPuno=(g,l,f)=>{if(!moldes[l]){const m=moldes[l]=new T.Group(),b=new Build();b.liso=1;f(b,m);b.done(m)}const o=moldes[l].clone(),s=medida(g);o.fuego=o.getObjectByName('fuego');o.scale.setScalar(s);o.position.copy(B2[l]).multiplyScalar(s);g.h[5+l].add(o);return o}
+const lanzaDe=g=>enPuno(g,1,b=>{b.add(CY(1,1,8),'#8a4b2f',0,.12,0,.027,2.2,.027).add(CY(.75,1,8),'#c9973f',0,1.2,0,.042,.1,.042).add(CY(0,1,4),'#e6edfa',0,1.44,0,.085,.42,.03).add(CY(1,0,4),'#c3cfe6',0,1.2,0,.085,.08,.03).add(CY(1,1,8),'#59405a',0,-.96,0,.034,.1,.034);for(const q of[-1,1])b.add(SP(6),'#d5482c',q*.035,1.07,.01,.035,.12,.02,0,0,q*.25)})
+const teaDe=g=>enPuno(g,0,(b,o)=>{b.add(CY(.8,1,8),WK,0,.1,0,.03,.6,.03).add(CY(1.15,.8,8),'#2b1c18',0,.42,0,.055,.14,.055);const l=new Build(),f=new T.Group();f.name='fuego';l.add(fuegoG(),'#ffffff',0,.19,0,.13,.5,.13,0,0,0,1).add(fuegoG(),'#ffffff',.045,.12,.03,.08,.3,.08,0,1,-.2,1);l.done(f);f.position.y=.47;o.add(f)})
+function muneco(o,p=scene){const b=new Build();person(b,0,0,0,0,{...o,suelta:1});const g=b.done(p,HUESOS,o.s||.62);if(o.h==='guard')g.lanza=lanzaDe(g);if(o.torch)g.tea=teaDe(g);g.v=0;g.f=rnd(MATS.length+g.id)*6;g.id0=g.id%17;g.userData.vivo=1;return g}
 
 // ---------- Animales y piedra tallada, esculpidos igual que la ropa
 const par=(f)=>[-1,1].flatMap(f),TALLAS={

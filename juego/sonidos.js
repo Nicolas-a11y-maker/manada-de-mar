@@ -151,7 +151,7 @@ function ambiental(dt){const u=reloj,on=modo==='menu',p=on?{x:ESCENA.x+5,z:ESCEN
 let kP=0,kG=[],velP=0,tCar=0,tLat=0
 function suelo(x,z){if(muelle(x,z)&&!enPuerto(x,z)||z>309.4&&z<311&&x>69&&x<77.4)return'madera';if(enPuerto(x,z))return'piedra';if(z<ZN)return'nieve';if(z>281&&x<81)return'ceniza';if(abs(x-216)<8.3&&abs(z-58)<8.3)return'piedra';return orilla(x,z)>-1.9?'arena':'hierba'}
 function cuerpos(dt){
-  const k=floor(yo.f/PI);if(k!==kP){kP=k;if(E.pie&&vpie>.7&&modo==='juego')PASO[suelo(E.x,E.z)](.55+vpie*.12,k%2?.07:-.07)}
+  const k=floor(yo.f/PI);if(k!==kP){kP=k;if(E.pie&&vpie>.7&&modo==='juego'&&!alto&&hondura(E.x,E.z)<.25)PASO[suelo(E.x,E.z)]((.55+vpie*.12)*(agachado?.45:1),k%2?.07:-.07)}
   RONDAS.forEach((r,i)=>{const m=floor(r.o.f/PI);if(m!==kG[i]){kG[i]=m;if(r.o.visible&&r.esp<=0&&modo==='juego'){const [v,p]=donde(r.x,r.z,13);if(v>.06)PASO.piedra(v*1.1,p)}}})
   if(!E.pie&&E.nivel&&modo==='juego'){if(vel>2.6&&!velP){velP=1;S.vela(.7,0)}else if(vel<1.4)velP=0}
   if(modo==='pesca'&&pez?.q&&(tCar-=dt)<0){tCar=entre(.7,1.5);S.carrete(entre(.5,1),0)}

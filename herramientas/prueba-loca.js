@@ -18,8 +18,8 @@ const {chromium}=require('playwright'),path=require('path'),assert=require('asse
         const w=W(E.bh-bh),o2=barca.getObjectByName('tim');if(abs(w)>.2)nota('el barco gira de golpe '+w.toFixed(2));if(!E.pie&&hypot(E.bx-bx,E.bz-bz)>1.2)nota('el barco salta '+hypot(E.bx-bx,E.bz-bz).toFixed(1));if(E.pie&&hypot(E.x-X,E.z-Z)>.5)nota('la persona salta')
         if(rem!==undefined&&o2===obj&&abs(o2.remos[0][0].rotation.y-rem)>.3)nota('el remo salta')
         const wv=W(casco.a-ca);vv=wv*pb<0&&abs(wv)>.006?vv+1:vv*.96;pb=wv;if(vv>7){nota('el barco tiembla');vv=0}
-        if(E.pie&&!pisable(E.x,E.z))nota('la persona está fuera del suelo');if(!E.pie&&agua(E.bx,E.bz)<-.3)nota('el barco está en tierra '+agua(E.bx,E.bz).toFixed(2))
-        if(E.pie&&!camina())nota('la persona no puede moverse');function camina(){return[[.06,0],[-.06,0],[0,.06],[0,-.06],[.04,.04],[-.04,.04],[.04,-.04],[-.04,-.04]].some(([a,b])=>pisable(E.x+a,E.z+b))}
+        if(E.pie&&!alto&&!apto(E.x,E.z))nota('la persona está fuera del suelo');if(!E.pie&&agua(E.bx,E.bz)<-.3)nota('el barco está en tierra '+agua(E.bx,E.bz).toFixed(2))
+        if(E.pie&&!alto&&!camina())nota('la persona no puede moverse');function camina(){return[[.06,0],[-.06,0],[0,.06],[0,-.06],[.04,.04],[-.04,.04],[.04,-.04],[-.04,-.04]].some(([a,b])=>apto(E.x+a,E.z+b))}
         const M=meta();if(!M||typeof M[0]!=='string'||/undefined|NaN/.test(M[0]))nota('objetivo roto '+M);E.vida=max(E.vida,30);E.casco=max(E.casco,30);if(i%300===0)await new Promise(r=>setTimeout(r))}
       return mal},[c,SEM]);const m=[...r,...new Set(er)];if(m.length)mal.push('cap '+c+': '+m.join(' | '));await p.close()}}))
   await b.close();console.log(mal.sort((a,b)=>parseInt(a.slice(4))-parseInt(b.slice(4))).join('\n'));if(mal.length){console.log('FALLO');process.exit(1)}console.log('Todo bien')})().catch(e=>{console.error('FALLO',e.message);process.exit(1)})

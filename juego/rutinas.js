@@ -7,12 +7,10 @@ const luzG=new T.PlaneGeometry(1,1);luzG.rotateX(-PI/2)
 function manchaLuz(c,s){const o=new T.Mesh(luzG,new T.MeshBasicMaterial({map:luzT,color:c,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-3}));o.scale.setScalar(s);o.visible=false;scene.add(o);return o}
 // Cuelga algo de un hueso, puesto donde estaría con el muñeco de pie
 function cuelga(g,h,f){const b=new Build();b.liso=1;f(b);const o=b.done(g.h[h]),s=medida(g);o.scale.setScalar(s);o.position.set(-HUESOS[h][1]*s,-HUESOS[h][2]*s,-HUESOS[h][3]*s);return o}
-function antorcha(o){const palo=cuelga(o,5,b=>b.add(CY(.8,1,8),WK,-.375,.82,.08,.03,.58,.03).add(CY(1.1,.8,8),'#2b1c18',-.375,1.1,.08,.055,.13,.055)),fuego=new T.Group(),k=medida(o)
-  const l=new Build();l.add(LLAMA(),'#ff8a2b',0,.17,0,.15,.46,.15,0,0,0,1).add(LLAMA(),'#ffc04a',0,.12,.01,.1,.33,.1,0,0,0,1).add(LLAMA(),'#fff3b8',0,.07,.02,.055,.2,.055,0,0,0,1);l.done(fuego);fuego.position.set(-.375,1.15,.08);palo.add(fuego);palo.visible=false
-  return{palo,fuego,suelo:manchaLuz('#ff9a3c',7.5),k}}
+function antorcha(o){const palo=o.tea=teaDe(o);palo.visible=false;return{palo,fuego:palo.fuego,suelo:manchaLuz('#ff9a3c',3.4)}}
 const fP=new T.Vector3()
 function lumbre(r,n,dt){const on=n>.22;r.palo.visible=r.suelo.visible=on;r.o.zurdo=!on;if(!on)return
-  const t=reloj*9+r.v*40,k=1+sin(t)*.12+sin(t*2.3)*.09;r.fuego.scale.set(1+sin(t*1.7)*.1,k,1+cos(t*1.3)*.1);r.fuego.rotation.set(sin(t*.7)*.12,0,sin(t*.9)*.14);r.suelo.position.set(r.x+sin(r.a)*1.15,SUELO+.09,r.z+cos(r.a)*1.15);r.suelo.material.opacity=n*(.42+sin(t)*.035);r.suelo.material.color.set(r.m===2?'#ff6a35':'#ff9a3c')
+  const t=reloj*9+r.v*40;r.suelo.position.set(r.x+sin(r.a)*.5,SUELO+.09,r.z+cos(r.a)*.5);r.suelo.material.opacity=n*(.2+sin(t)*.02);r.suelo.material.color.set(r.m===2?'#ff6a35':'#ff9a3c')
   if(Math.random()<dt*4){r.fuego.getWorldPosition(fP);chispa(fP.x,fP.y+.2,fP.z,Math.random()*.5-.25,.9+Math.random()*.6,Math.random()*.5-.25,.7,.07,'#ffb347',0,1)}}
 function apagar(r){r.palo.visible=r.suelo.visible=false}
 for(const r of RONDAS)Object.assign(r,antorcha(r.o),{m:0,ve:0})
@@ -22,7 +20,7 @@ const GLO=Array.from({length:4},()=>{const e=document.createElement('div');e.cla
 function globo(g,x,quien,ms=0){const q=GLO.find(q=>q.g===g)||GLO.reduce((a,b)=>b.t<a.t?b:a);Object.assign(q,{g,x,quien,n:-1,t0:reloj,t:ms/1000||1.7+x.length*.055,t1:0});q.e.textContent=x;q.e.classList.toggle('grita',x.startsWith('¡'))}
 function globos(dt){const on=modo==='juego'&&!cine,p=pos();for(const q of GLO){if(q.t<=0){q.e.hidden=true;continue}q.t-=dt;if(!on||!q.g.visible||q.g.parent&&!q.g.parent.visible){q.e.hidden=true;continue}
   q.g.h[2].getWorldPosition(gP);const d=hypot(gP.x-p.x,gP.z-p.z),n=floor((reloj-q.t0)*17);if(n!==q.n&&n<min(q.x.length,34)){q.n=n;const k=suave((17-d)/14);if(k>.04)Son.hablar(q.quien,q.x,n,k*.7);q.g.dice=1}else if(n>=min(q.x.length,34))q.g.dice=0
-  gP.y+=.55;gP.project(cam);const x=(gP.x*.5+.5)*innerWidth,y=(.5-gP.y*.5)*innerHeight;q.e.hidden=d>19||x<-40||x>innerWidth+40||y<0||y>innerHeight+30;if(!q.e.hidden)q.e.style.transform=`translate(${clamp(x,95,innerWidth-95).toFixed(1)}px,${max(y,58).toFixed(1)}px) translate(-50%,-100%)`}}
+  gP.y+=.55;gP.project(cam);const x=(gP.x*.5+.5)*innerWidth,y=(.5-gP.y*.5)*innerHeight;q.e.hidden=d>19||x<-40||x>innerWidth+40||y<0||y>innerHeight+30;if(!q.e.hidden)q.e.style.transform=`translate(${clamp(x,95,innerWidth-95).toFixed(1)}px,${max(y,!$('eye').hidden&&innerWidth>innerHeight&&abs(x-innerWidth/2)<200?122:58).toFixed(1)}px) translate(-50%,-100%)`}}
 
 // ---------- Los guardias se hablan entre ellos
 const CHARLAS=[['¿Todo en orden por allá?','Todo en orden. Y con sueño.'],['¿Viste algo?','Una capucha roja, dicen. Yo solo veo gatos.'],['Me duelen los pies.','A mí me duele el sueldo.'],['¿Quién apagó ese farol?','El viento. Siempre es el viento.'],['Dicen que es un lobezno.','Pues que no muerda.'],['¿Trajiste pan?','Me lo comí en la otra esquina.'],['Atento a la calle grande.','Tú atiende la tuya.'],['La almiranta quiere resultados.','Y yo quiero sopa.']]
@@ -72,12 +70,14 @@ function buscarVida(add){for(const q of PUEBLO)if(q.g?.visible)add(q.g.position.
 
 // ---------- Tu personaje, quieto: respira, mira a lo lejos, se estira y al rato se sienta
 let tOc=0
-function ocio(dt){if(modo!=='juego'||vpie>.05||alerta>0||caza.modo===1||RONDAS.some(r=>r.m===2)){tOc=0;return''}tOc+=dt;const t=tOc;return t<5?'':t<8.5?'otea':t<11?'':t<14?'estira':t<16.5?'':'sienta'}
+function ocio(dt){if(modo!=='juego'||agachado||vpie>.05||alerta>0||caza.modo===1||RONDAS.some(r=>r.m===2)){tOc=0;return''}tOc+=dt;const t=tOc;return t<5?'':t<8.5?'otea':t<11?'':t<14?'estira':t<16.5?'':'sienta'}
 
 // ---------- La tripulación a bordo: casi siempre sentada. Come, bebe, conversa, se levanta a mirar el barco, y con una ola grande se agarra de lo que puede
 const DICEN={nilo:['¿Falta mucho?','Vi un pez del tamaño de un barril.','Si nos hundimos, yo nado y ustedes me siguen.','¡Otra gaviota! Van cuarenta.'],berta:['El que no come no rema.','Hoy hay sopa. Mañana también.','Ese nudo está mal hecho. Ya lo arreglo.'],vera:['Viento del este. Buena señal.','Cosme todavía me debe tres monedas.','Dormí con un ojo abierto. Como siempre.'],simon:['Al cangrejo no le gusta esta corriente.','En mis tiempos el mar era más grande.','Un cañón limpio es un cañón contento.'],bruna:['Esto no es frío. Frío es otra cosa.','El hielo cruje antes de abrirse. Escucha siempre.'],yo:['Papá decía que el mar no olvida.','Sigo siendo quien soñó con esto.']},SUSTOS=['¡Ay, me voy a caer!','¡Agárrense!','¡Uy, uy, uy!','¡Esa vino con ganas!']
-let tCh=14,tSu=0
-function tripulacion(dt){if(!dt)return;const inc=abs(barca.rotation.x)+abs(barca.rotation.z),sacude=!E.pie&&(inc>.17||tiembla>.22),y=tim?.[1]||.5;tSu-=dt;if(sacude&&tSu<0&&modo==='juego'&&remeros.length){tSu=10;const o=uno_(remeros.filter(o=>o.visible));if(o)globo(o,uno_(SUSTOS),NOM[o.quien])}
+let tCh=14,tSu=0,rumboA=0,tCurva=0,prisa=0
+function tripulacion(dt){if(!dt)return;// Se asustan de verdad por algo: una curva cerrada a buena velocidad, un rato largo a toda marcha, un golpe o una ola enorme
+  const inc=abs(barca.rotation.x)+abs(barca.rotation.z),giro=abs(wrap(E.bh-rumboA,PI*2))/dt;rumboA=E.bh;tCurva=!E.pie&&abs(vel)>3&&giro>1.05?min(2,tCurva+dt):max(0,tCurva-dt*2);prisa=prisa<0?min(0,prisa+dt):!E.pie&&abs(vel)>[3.2,4.4,5.2][E.nivel]?prisa+dt:max(0,prisa-dt*4);if(prisa>42)prisa=-1.6
+  const sacude=!E.pie&&(tCurva>.8||prisa<0||inc>.5||tiembla>.22),y=tim?.[1]||.5;tSu-=dt;if(sacude&&tSu<0&&modo==='juego'&&remeros.length){tSu=10;const o=uno_(remeros.filter(o=>o.visible));if(o)globo(o,uno_(SUSTOS),NOM[o.quien])}
   const calma=!E.pie&&modo==='juego'&&!bat.on&&!sacude&&caza.modo!==1
   if(calma&&(tCh-=dt)<0){tCh=24+Math.random()*26;const o=uno_(remeros.filter(o=>o.visible&&DICEN[o.quien]));if(o){globo(o,uno_(DICEN[o.quien]),NOM[o.quien]);for(const q of remeros)if(q!==o)q.mirar={o,t:3.5};if(o.est)o.est.hab=2.5}}
   for(const [i,o] of remeros.entries()){o.visible=!gente[o.quien]?.sigue;if(!o.visible)continue;const [sx_,sz_,sr]=o.sitio,q=o.est||={k:'',t:3+i*2.5,n:i};o.position.y=y;let pose='',v=0
