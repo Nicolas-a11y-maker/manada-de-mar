@@ -7,14 +7,17 @@ const suaveT=lienzo(64,(g,n)=>{const d=g.createRadialGradient(n/2,n/2,0,n/2,n/2,
 
 // ---------- La luz que sale de cada ventana: cae en el suelo con la forma de sus cristales
 const charcoM=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-2,uniforms:{uN:{value:0}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:'uniform float uN;varying vec2 u;void main(){float b=.03+u.y*.17,x=abs(u.x-.5)*2.;float a=smoothstep(1.,1.-b*2.6,x)*pow(1.-u.y,1.35)*smoothstep(0.,.06,u.y);a*=1.-.5*(1.-smoothstep(.0,.07+u.y*.12,abs(u.x-.5)))*(1.-u.y);a*=1.-.4*(1.-smoothstep(.0,.05,abs(u.y-.34)));gl_FragColor=vec4(vec3(1.,.66,.27)*a*uN*.8,1.);}'})
-{const p=[],u=[],y=SUELO+.075;for(const [x,,z,X,w,h] of VENTANAS){const l=1.1+h*.85,a=w*.62,b=w*1.25,o=.06;const q=X?[[x+o,z+a],[x+o,z-a],[x+l,z-b],[x+l,z+b]]:[[x-a,z+o],[x+a,z+o],[x+b,z+l],[x-b,z+l]],t=[[0,0],[1,0],[1,1],[0,1]];for(const i of[0,2,1,0,3,2]){p.push(q[i][0],y,q[i][1]);u.push(...t[i])}}
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));var charcos=new T.Mesh(g,charcoM);charcos.frustumCulled=false;charcoM.side=T.DoubleSide;scene.add(charcos)}
+  fragmentShader:'uniform float uN;varying vec2 u;void main(){float b=.03+u.y*.17,x=abs(u.x-.5)*2.;float a=smoothstep(1.,1.-b*2.6,x)*pow(1.-u.y,1.35)*smoothstep(0.,.06,u.y);a*=1.-.5*(1.-smoothstep(.0,.07+u.y*.12,abs(u.x-.5)))*(1.-u.y);a*=1.-.4*(1.-smoothstep(.0,.05,abs(u.y-.34)));gl_FragColor=vec4(vec3(1.,.66,.27)*a*uN*.55,1.);}'})
+const charcos=new T.Mesh(new T.BufferGeometry(),charcoM);charcos.frustumCulled=false;charcoM.side=T.DoubleSide;scene.add(charcos)
 // Halo de faroles y fogatas
 const luzT=lienzo(128,(g,n)=>{const d=g.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);for(let i=0;i<=12;i++){const k=i/12;d.addColorStop(k,`rgba(255,255,255,${((1-k)**2.6).toFixed(3)})`)}g.fillStyle=d;g.fillRect(0,0,n,n)}),haloM=new T.PointsMaterial({map:luzT,color:'#ff9f45',transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,size:60})
-{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(FAROLES.filter(f=>f[3]!==0).flatMap(f=>f.slice(0,3)),3));var halos=new T.Points(g,haloM);halos.frustumCulled=false;scene.add(halos)}
-// Luces que se ven en el agua: faroles y ventanas cerca de la costa
-const REFLEJOS=[...FAROLES.map(([x,y,z])=>[x,y,z,1]),...VENTANAS.map(([x,y,z,X])=>[x+(X?.1:0),y,z+(X?0:.1),.6])].filter(([x,,z])=>agua(x,z)>-5)
+const halos=new T.Points(new T.BufferGeometry(),haloM);halos.frustumCulled=false;scene.add(halos)
+// Luces que se ven en el agua: faroles y ventanas cerca de la costa. Todo se rehace cuando se arma o se suelta una parte del mundo
+let REFLEJOS=[]
+alArmar=()=>{const p=[],u=[],y=SUELO+.075;for(const [x,,z,r,w,h] of VENTANAS){const l=1.1+h*.85,a=w*.62,b=w*1.25,o=.06,c=cos(r),s=sin(r),q=[[-a,o],[a,o],[b,l],[-b,l]].map(([i,j])=>[x+i*c+j*s,z-i*s+j*c]),t=[[0,0],[1,0],[1,1],[0,1]];for(const i of[0,2,1,0,3,2]){p.push(q[i][0],y,q[i][1]);u.push(...t[i])}}
+  const F=(g,n,l,k)=>g.setAttribute(n,new T.Float32BufferAttribute(l,k));charcos.geometry.dispose();const g=charcos.geometry=new T.BufferGeometry();F(g,'position',p,3);F(g,'uv',u,2);halos.geometry.dispose();F(halos.geometry=new T.BufferGeometry(),'position',FAROLES.filter(f=>f[3]!==0).flatMap(f=>f.slice(0,3)),3)
+  REFLEJOS=[...FAROLES.map(([x,y,z])=>[x,y,z,1]),...VENTANAS.map(([x,y,z,r])=>[x+sin(r)*.1,y,z+cos(r)*.1,.6])].filter(([x,,z])=>agua(x,z)>-5)}
+apuntarLuces()
 
 // ---------- Chispas: gotas, humo, brasas, nieve. Un solo dibujo para todas
 const NP=320,parts=Array.from({length:NP},()=>({t:9,d:1})),paG=new T.BufferGeometry(),paP=new Float32Array(NP*3),paC=new Float32Array(NP*4),paS=new Float32Array(NP);paG.setAttribute('position',new T.BufferAttribute(paP,3));paG.setAttribute('col',new T.BufferAttribute(paC,4));paG.setAttribute('tam',new T.BufferAttribute(paS,1))
@@ -77,7 +80,7 @@ function dibujar(){
   if(!rt){ren.setRenderTarget(null);ren.render(scene,ojo);return}
   const {a,b1,b2,s1,s2}=rt,w=a.width,h=a.height;if(cal>2&&marO.visible&&(turno||primero)){const s=ren.shadowMap.needsUpdate;ren.shadowMap.needsUpdate=false;reflejar();ren.shadowMap.needsUpdate=s}ren.setRenderTarget(a);ren.render(scene,ojo);{const gl=ren.getContext();gl.invalidateFramebuffer(gl.FRAMEBUFFER,[gl.COLOR_ATTACHMENT0,gl.DEPTH_ATTACHMENT])} // ya está copiado: que el teléfono no lo guarde
   const n=noche(horaV)
-  brilloM.uniforms.t.value=a.texture;brilloM.uniforms.p.value.set(1/w,1/h);brilloM.uniforms.k.value=.93-n*.3;pinta(brilloM,b1);for(let i=1;i<3;i++){borraM.uniforms.t.value=b1.texture;borraM.uniforms.p.value.set(4*i/w,0);pinta(borraM,b2);borraM.uniforms.t.value=b2.texture;borraM.uniforms.p.value.set(0,4*i/h);pinta(borraM,b1)}
+  brilloM.uniforms.t.value=a.texture;brilloM.uniforms.p.value.set(1/w,1/h);brilloM.uniforms.k.value=.93-n*.14;pinta(brilloM,b1);for(let i=1;i<3;i++){borraM.uniforms.t.value=b1.texture;borraM.uniforms.p.value.set(4*i/w,0);pinta(borraM,b2);borraM.uniforms.t.value=b2.texture;borraM.uniforms.p.value.set(0,4*i/h);pinta(borraM,b1)}
   if(s1&&(cine||modo!=='habla')){copiaM.uniforms.t.value=a.texture;copiaM.uniforms.p.value.set(1/w,1/h);pinta(copiaM,s1);borraM.uniforms.t.value=s1.texture;borraM.uniforms.p.value.set(1.6/w,0);pinta(borraM,s2);borraM.uniforms.t.value=s2.texture;borraM.uniforms.p.value.set(0,1.6/h);pinta(borraM,s1)}
   const R=rinconM.uniforms;R.d.value=a.depthTexture;R.p.value.set(1/w,1/h);R.r.value=cine?ren.getPixelRatio()*9:min(34,px*.32);pinta(rinconM,rt.o);const f=finalM.uniforms;f.o.value=rt.o.texture;f.h.value.set(1/rt.o.width,1/rt.o.height);f.t.value=a.texture;f.d.value=a.depthTexture;f.b.value=b1.texture;f.s.value=s1?.texture||b1.texture;f.p.value.set(1/w,1/h);f.f.value=.16+n*.42;f.mi.value=s1&&(cine||modo!=='habla')?.8:0;if(cine)f.fo.value=cine.foco;pinta(finalM,null)
 }

@@ -11,10 +11,10 @@ const VIEJA={cap:24,x:0,z:0,bx:152,bz:61,bh:0,pie:0,vida:90,comida:80,agua:75,ca
     (async()=>{ // entera: sigue el juego sin repetir lo que ya se dijo
       const p=await nueva(),r=await p.evaluate(()=>rueda(4000));console.log('entera:',r.planos+1,'planos,',r.textos.length,'textos');assert(r.bocas>40,'nadie mueve la boca');assert.equal(r.textos.length,12)
       await p.waitForFunction(()=>modo==='habla',null,{polling:50});const f=await p.evaluate(()=>({t:hablante,x:E.x,cap:E.cap,intro:E.intro,cine,mira:[mira.x,mira.z],cielo:cielo3.visible,mar:marO.scale.x,hijos:scene.children.filter(o=>o.isSprite).length,m:$('cine').hidden}))
-      assert.deepEqual(f,{t:'Tú',x:-9.8,cap:0,intro:1,cine:null,mira:[-9.8,-8],cielo:false,mar:1,hijos:0,m:true});assert.match(await p.evaluate(async()=>{$('say').click();await new Promise(r=>setTimeout(r,120));return $('say').textContent}),/barca/)})(),
+      assert.deepEqual(f,{t:'Tú',x:-46,cap:0,intro:1,cine:null,mira:[-46,-14],cielo:false,mar:1,hijos:0,m:true});assert.match(await p.evaluate(async()=>{$('say').click();await new Promise(r=>setTimeout(r,120));return $('say').textContent}),/barca/)})(),
     (async()=>{ // saltada: el juego dice con texto lo que faltó
       const p=await nueva();await p.evaluate(()=>rueda(300));await p.click('#salta');await p.waitForFunction(()=>modo==='habla',null,{polling:50});assert.equal(await p.evaluate(()=>hablante),'Guardia')
-      assert(await p.evaluate(()=>!cine&&marO.visible&&E.x===-9.8))})(),
+      assert(await p.evaluate(()=>!cine&&marO.visible&&E.x===-46))})(),
     (async()=>{ // verla otra vez desde Ajustes, con otra persona al mando
       const p=await abre(VIEJA),antes=await p.evaluate(()=>JSON.stringify(E));await p.evaluate(()=>{verAjustes(alMenu);[...document.querySelectorAll('#hoja button')].find(q=>q.textContent.startsWith('Ver la escena')).click()});await p.waitForFunction(()=>cine,null,{polling:50})
       await p.evaluate(()=>{rueda(500);guardar()});assert.equal(await p.evaluate(()=>localStorage.getItem('manada-1')),antes,'la escena tocó la partida');await p.waitForFunction(()=>!ocupado,null,{polling:50});assert(await p.evaluate(()=>manadaAtras()&&!cine))

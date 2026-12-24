@@ -16,9 +16,9 @@ const leerDiario=()=>new Promise(ok=>{modo='pausa';$('hud').hidden=true;$('box')
 
 // ---------- Caer, buscar, encontrar o despedirse
 const enEscena=()=>[12,13,14,19,22,25,26,27,38,39].includes(E.cap),resto=()=>max(1,Math.ceil(E.busca.t/330*24))
-function lejos(x,z,r){const [Z0,Z1]=limZ();for(let i=0;i<240;i++){const a=Math.random()*PI*2,q=r*(.75+Math.random()*.5)*(i>120?.6:1),u=x+cos(a)*q,v=z+sin(a)*q;if(u>LIM.x0+6&&u<LIM.x1-6&&v>Z0+6&&v<Z1-6&&agua(u,v)>3.5&&caja(u,v)>20&&hypot(u-LOBO.x,v-LOBO.z)>LOBO.r+4&&hypot(u-101,v+147.6)>25)return[u,v]}return[x,z]}
+function lejos(x,z,r){const [Z0,Z1]=limZ();for(let i=0;i<240;i++){const a=Math.random()*PI*2,q=r*(.75+Math.random()*.5)*(i>120?.6:1),u=x+cos(a)*q,v=z+sin(a)*q;if(u>LIM.x0+6&&u<LIM.x1-6&&v>Z0+6&&v<Z1-6&&agua(u,v)>3.5&&caja(u,v)>20&&hypot(u-LOBO.x,v-LOBO.z)>LOBO.r+4&&hypot(u-140,v+217.6)>25)return[u,v]}return[x,z]}
 async function caer(){
-  if(enEscena())return perderActos();const k=E.jefe,mar_=E.vida<=0;E.vida=85;E.casco=max(E.casco,65);E.comida=max(50,E.comida);E.agua=max(50,E.agua);caza.modo=0;caza.frio=25;if(E.cazador)[caza.x,caza.z]=[184,72]
+  if(enEscena())return perderActos();const k=E.jefe,mar_=E.vida<=0;E.vida=85;E.casco=max(E.casco,65);E.comida=max(50,E.comida);E.agua=max(50,E.agua);caza.modo=0;caza.frio=25;if(E.cazador)[caza.x,caza.z]=[261.5,103.4]
   if(E.pie){E.pie=0;vel=0;muelleA=null}
   if(E.busca){const q=E.busca.k;E.perdidos[q]=1;E.busca=null;escribe(PERDIDA[q],k)}
   const h=manada().filter(q=>q!==k);if(!h.length)return finManada(k)

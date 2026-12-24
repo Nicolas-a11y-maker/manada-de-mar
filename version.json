@@ -1,8 +1,8 @@
 {
-  "code": 13,
-  "name": "1.4",
+  "code": 14,
+  "name": "1.5",
   "appMinima": 11,
-  "zip": "versiones/juego-13.zip",
-  "sha256": "8a3c1aa1e549382675cf31a2e453e5d0e691895c818d5bac3b558cb079368a3a",
-  "notas": "Ya no hay espacio invisible: cada caja, casa y roca choca donde se ve. Zoom de tres distancias con la lupa o pellizcando. Saltar aparece en todas las escenas y conversaciones. La capa se mueve como tela. Los textos ya no tapan las caras."
+  "zip": "versiones/juego-14.zip",
+  "sha256": "bfa3d2e8b635705cf6105a443cd91ddda176422d0fce7733efd9bcfb9b969695",
+  "notas": "Un pueblo grande para empezar, con calles y casas sueltas. Islas más separadas. Solo se carga lo que tienes cerca. Luces de noche suaves. Quien se une camina hasta el barco. Las personas mueven las manos. La cámara ya no queda tapada."
 }

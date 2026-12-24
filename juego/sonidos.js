@@ -134,9 +134,9 @@ function ambiental(dt){const u=reloj,on=modo==='menu',p=on?{x:ESCENA.x+5,z:ESCEN
   if((ta-=dt)<0){ta=.22;const lento=(a,b)=>.5+.5*sin(u*a+sin(u*b)*2),gr=on?0:gris,fr=on?0:friV,dn=d<0?clamp(1+d/12,.25,1):1
     const es=cine?1.7:1;pon('mar',(.2+.13*lento(.21,.07))*dn*(1+gr*.7)*es,300+240*lento(.13,.05)+gr*260+(cine?260:0));pon('mar2',(.05+.08*lento(.33,.11))*dn*(1+gr)*es,(cine?900:620)+320*lento(.19,.09),sin(u*.07)*.5)
     pon('estela',mov>.6?min(.13,mov*.018):0,620+mov*130);const vi=.012+gr*.09+fr*.055+min(.02,mov*.003);pon('viento',vi*(.5+lento(.37,.13)),330+280*lento(.23,.17)+gr*220,sin(u*.11)*.6);pon('viento2',(gr*.03+fr*.05)*lento(.51,.2),800+700*lento(.31,.12),-sin(u*.09)*.6)
-    pon('lluvia',!on&&lluvia.visible?gr*.085:0);const vo=!on&&braV>.05?donde(36,203,75):[0,0];pon('volcan',vo[0]*(E.cap===22?1.6:.8),70+40*lento(.7,.3),vo[1])
-    let fu=[0,0];if(!on)for(const f of [...FUEGOS,...HOGUERAS.filter(h=>h[2][3]),[41.6,57.4],[131.6,118],[229.4,152]]){const q=donde(f[0],f[1],11);if(q[0]>fu[0])fu=q}C.f=fu;pon('fuego',fu[0]*.13,280+80*az(),fu[1])
-    let ge=0;if(!on)for(const [x,z,s] of [[157,43,E.cap>=9],[226,151,E.cap>=13],[6,2,E.cap>=27],[218,223,E.cap>=32]])if(s)ge=max(ge,donde(x,z,24)[0]);pon('gente',ge*.1*(1-nn*.6)*(.6+.4*lento(.9,.4)),440+240*lento(1.3,.7))}
+    pon('lluvia',!on&&lluvia.visible?gr*.085:0);const vo=!on&&braV>.05?donde(47,298,75):[0,0];pon('volcan',vo[0]*(E.cap===22?1.6:.8),70+40*lento(.7,.3),vo[1])
+    let fu=[0,0];if(!on)for(const f of [...FUEGOS,...HOGUERAS.filter(h=>h[2][3]),[50.6,78.4],[188.6,169],[328.4,221]]){const q=donde(f[0],f[1],11);if(q[0]>fu[0])fu=q}C.f=fu;pon('fuego',fu[0]*.13,280+80*az(),fu[1])
+    let ge=0;if(!on)for(const [x,z,s] of [[221,61,E.cap>=9],[325,220,E.cap>=13],[6,2,E.cap>=27],[314,329,E.cap>=32]])if(s)ge=max(ge,donde(x,z,24)[0]);pon('gente',ge*.1*(1-nn*.6)*(.6+.4*lento(.9,.4)),440+240*lento(1.3,.7))}
   if(C.f?.[0]>.1&&az()<dt*7*C.f[0])S.chispa(C.f[0],C.f[1])
   if(tOla<0){tOla=entre(2.6,5.6);if(cerca_>.05){const [gx,gz]=gradiente(orilla,p.x,p.z),s=d>0?-1:1;S.oleada(cerca_*(on?.8:1),clamp((gx-gz)*.7*s*.8+entre(-.15,.15),-.8,.8))}}
   if(tCru<0){tCru=entre(3.5,9);if(!on&&!E.pie){if(az()<.6)S.crujido(.35+mov*.07,entre(-.4,.4));else S.casco(.6+mov*.06,entre(-.5,.5));if(E.nivel&&mov>3&&az()<.45)S.vela(.22,entre(-.3,.3))}}
@@ -145,7 +145,7 @@ function ambiental(dt){const u=reloj,on=modo==='menu',p=on?{x:ESCENA.x+5,z:ESCEN
 
 // ---------- Lo que se oye al moverse: los pasos suenan cuando el pie toca el suelo; los remos, desde juego.js, cuando la pala toca el agua
 let kP=0,kG=[],velP=0,tCar=0,tLat=0
-function suelo(x,z){if(muelle(x,z)&&!enPuerto(x,z)||z>214.4&&z<216&&x>58&&x<66.4)return'madera';if(enPuerto(x,z))return'piedra';if(z<ZN)return'nieve';if(z>186&&x<70)return'ceniza';if(abs(x-152)<8.3&&abs(z-40)<8.3)return'piedra';return orilla(x,z)>-1.9?'arena':'hierba'}
+function suelo(x,z){if(muelle(x,z)&&!enPuerto(x,z)||z>309.4&&z<311&&x>69&&x<77.4)return'madera';if(enPuerto(x,z))return'piedra';if(z<ZN)return'nieve';if(z>281&&x<81)return'ceniza';if(abs(x-216)<8.3&&abs(z-58)<8.3)return'piedra';return orilla(x,z)>-1.9?'arena':'hierba'}
 function cuerpos(dt){
   const k=floor(yo.f/PI);if(k!==kP){kP=k;if(E.pie&&vpie>.7&&modo==='juego')PASO[suelo(E.x,E.z)](.55+vpie*.12,k%2?.07:-.07)}
   RONDAS.forEach((r,i)=>{const m=floor(r.o.f/PI);if(m!==kG[i]){kG[i]=m;if(r.o.visible&&r.esp<=0&&modo==='juego'){const [v,p]=donde(r.x,r.z,13);if(v>.06)PASO.piedra(v*1.1,p)}}})
@@ -177,7 +177,7 @@ const TEMAS_={
   maravilla:{t:.24,n:6,r:60,e:LID,p:[[0,1,0,4],[0,4,1,0],[3,4,0,0]],f:['0-2-4- 7-----','4--5-- 7-6-4-','9----- 7-----','2-4-7- 6-----','7-6-4- 2-4---'],mel:'campanilla',arp:1,col:1,baj:1,calla:0},
   final:{t:.25,n:6,r:55,e:MAYOR,p:[[0,4,5,3],[0,3,4,0],[5,3,0,4]],f:['0-2-4- 7---5-','4-5-7- 9-7-5-','7-5-4- 2-4---','4-2-0- 1-2---','9-7-5- 4-----','0-0-2- 4-5-7-'],mel:'acordeon',col:1,arp:1,baj:1,calla:12}}
 function cual(){if(modo==='menu')return'menu';if(cine?.tema)return cine.tema;const c=E.cap,p=pos();if(bat.on)return'batalla';if(modo==='pausa')return tema||'mar';if(c===19||c===22||c===38||c===12||c===7||caza.modo===1)return'peligro';if(alerta>.35)return'peligro';if(c===0||c===1||c===25)return'sigilo';if(c>=9&&!E.p2&&E.pie&&enPatio(E.x,E.z))return'sigilo';if(c===39)return'final'
-  if(c>=31&&c<=34&&nieblaV>.3)return'niebla';if(p.z<ZN)return'norte';if(c>=20&&p.z>186&&p.x<76)return'fuego';if(hypot(p.x-154,p.z-42)<20||c>=27&&hypot(p.x,p.z)<30||c>=13&&hypot(p.x-226,p.z-150)<20)return'puerto';if(noche(E.hora)>.6)return'noche';return E.pie?'tierra':'mar'}
+  if(c>=31&&c<=34&&nieblaV>.3)return'niebla';if(p.z<ZN)return'norte';if(c>=20&&p.z>281&&p.x<87)return'fuego';if(hypot(p.x-218,p.z-60)<20||c>=27&&hypot(p.x,p.z)<30||c>=13&&hypot(p.x-325,p.z-219)<20)return'puerto';if(noche(E.hora)>.6)return'noche';return E.pie?'tierra':'mar'}
 const MEL_={cuerda:(m,d,t,v)=>toca(m,{v:v*.5,t,eco:.4,m:1}),acordeon:(m,d,t,v)=>{for(const q of[-7,6])nota({f:hz(m),d:d+.06,v:v*.075,a:.045,s:.75,w:'sawtooth',lp:1500,de:q,t,m:1,eco:.25})},flauta:(m,d,t,v)=>{nota({f:hz(m),d:d+.1,v:v*.17,a:.06,s:.7,t,vib:13,m:1,eco:.6});nota({f:hz(m)*2,d,v:v*.025,a:.05,t,m:1});soplo({f:hz(m)*2,d:min(.16,d),v:v*.03,a:.03,q:3,t,m:1})},campanilla:(m,d,t,v)=>{for(const [k,a] of [[1,.15],[2.76,.045],[5.4,.018]])nota({f:hz(m)*k,d:2.4/k,v:v*a,t,m:1,eco:.8})},metal:(m,d,t,v)=>{for(const q of[-6,5])nota({f:hz(m),d:d+.05,v:v*.07,a:.03,s:.7,w:'sawtooth',lp:700,lp2:1900,de:q,t,m:1,eco:.3})}}
 let tema='',prox=0,comp=0,pa=0,prog,frase='',ultF='',callar=0,capa=3,oct=0
 const grado=(T,g)=>T.r+T.e[(g%7+7)%7]+12*floor(g/7),valor=c=>c==='z'?-1:c==='x'?-2:+c

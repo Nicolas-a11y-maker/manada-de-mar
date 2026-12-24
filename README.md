@@ -51,6 +51,7 @@ El APK necesita `aapt apksigner zipalign android-sdk-platform-23 dalvik-exchange
 - 0.9 · Escena de cine al comenzar, personajes que mueven la boca y parpadean, y la historia sin letreros de actos.
 - 1.0 · Todo rehecho sin formas de bolas y cajas: personajes modelados, casas con tejas, palmeras con hojas y luz del faro suave.
 - 1.4 · Cada cosa choca con su forma real, tres distancias de cámara, Saltar en todas partes, capa de tela y nadie se mete dentro de otro al hablar.
+- 1.5 · Un pueblo grande para empezar, islas más separadas, solo se carga lo que está cerca, luces de noche suaves, quien se une camina hasta el barco, manos y pasos con vida y cámara que nunca queda tapada.
 - 1.3 · Islas completas con arena, pasto y palmeras, cielo vivo, manos en los remos, textos sin franjas negras, voz nueva, música equilibrada y Súper alto más ligero.
 - 1.2 · App nueva: la pantalla gira sola y las actualizaciones reintentan si algo falla. Esta se instala con el APK.
 - 1.1 · Una voz cuenta la historia, música en cada escena, 40 escenas de cine, decisiones que cambian el juego y siete finales. Todo con formas más naturales.

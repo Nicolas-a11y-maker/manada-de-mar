@@ -54,10 +54,10 @@ const pon3=(g,x,z,a,y=SUELO)=>{g.visible=true;g.position.set(x,y,z);g.rotation.y
 function camina(g,A,B,v,t,dt,pose='',t0=0){const l=hypot(B[0]-A[0],B[1]-A[1]),r=clamp((t-t0)*v/l,0,1),va_=r>0&&r<1;pon3(g,A[0]+(B[0]-A[0])*r,A[1]+(B[1]-A[1])*r,atan2(B[0]-A[0],B[1]-A[1]),SUELO-(muelle(g.position.x,g.position.z)&&g.position.x>PX+.2?.06:0));andar(g,va_?v:0,dt,pose)
   const n=floor(g.f/PI);if(va_&&n!==g.paso)Son.pisa(g.position.x,g.position.z,.4+v*.12);g.paso=n;return !va_}
 
-const IN=[-9.8,-8],CASA_=(x,y,z)=>[CASA.x+x,SUELO+y,CASA.z+z]
+const IN=INICIO,CASA_=(x,y,z)=>[CASA.x+x,SUELO+y,CASA.z+z]
 const COMIENZO=[
  // El faro encendido, desde el agua
- {d:7.5,hora:.782,abre:42,faro:1,foco:22,negro:'entra',mira:[84,52],cam:[[104,1.1,66],[99.5,1.5,63]],ve:[[86,5.4,51],[84.5,5.2,50.6]],dicen:[[1.2,'','Hace diez años, en esta costa había un faro que nunca se apagaba.']]},
+ {d:7.5,hora:.782,abre:42,faro:1,foco:22,negro:'entra',mira:[113,73],cam:[[133,1.1,87],[128.5,1.5,84]],ve:[[115,5.4,72],[113.5,5.2,71.6]],dicen:[[1.2,'','Hace diez años, en esta costa había un faro que nunca se apagaba.']]},
  // Del mar al muelle, entre las casas, hasta una ventana con luz
  {d:10,hora:.8,abre:46,faro:1,mira:null,cam:[[33,1.5,7.4],[23,1.4,5.4],[15.5,1.75,4.3],[9.5,1.8,3.7],[4.2,1.75,2.3],[2.1,1.65,3],[1,1.55,3.9],[-1.6,1.4,3.9],[-3.7,1.3,2.5]],ve:[[15,1.7,3.6],[9,1.7,2.6],[4,1.6,2],[-.5,1.5,3.6],[-3,1.45,3],[-4,1.35,1.2],[-4.4,1.25,.8],[-4.49,1.22,.6]],dicen:[[6.4,'','En esta casa vivíamos mi padre y yo.']],
   pasa(t,dt,c){camina(c.a.v1,[2.4,1.4],[9.5,1.5],1.1,t,dt);camina(c.a.v2,[-1.9,-3.6],[-1.8,1.1],1,t,dt,'',2);if(t>5&&!c.p.ladra){c.p.ladra=1;suena('prende')}}},
@@ -83,17 +83,17 @@ const COMIENZO=[
   pasa(t,dt,c){if(camina(c.a.heroe,[-9.4,2.1],[-3.2,2.1],1.15,t,dt))c.a.heroe.rotation.y=1.2}},
  {d:6,hora:.05,abre:42,relleno:1,tema:'sigilo',mira:[-2,1],cam:[[-.9,1.15,4.4],[-1,1.2,3.9]],ve:[[-2.1,1.15,-1],[-2.1,1.25,.6]],dicen:[[.9,'Guardia','¡El gobernador ha muerto! ¡Busquen la capucha roja!','g1']],
   pasa(t,dt,c){if(!c.p.off){c.p.off=1;suena('campana');suena('alerta')}camina(c.a.g1,[-2.3,-5.4],[-2.1,.9],3.3,t,dt,'antorcha');camina(c.a.g2,[-1.5,-8.4],[-1.4,-1],3.1,t,dt,'antorcha');c.luz=c.a.g1.position}},
- {d:5.4,hora:.05,abre:32,relleno:1,tema:'sigilo',mira:IN,cam:[[-8.35,1.5,-7.05],[-8.5,1.5,-7.15]],ve:[[-9.8,1.45,-8]],dicen:[[.6,'Tú','La capucha roja es la mía. Y yo no he hecho nada.','heroe']],
+ {d:5.4,hora:.05,abre:32,relleno:1,tema:'sigilo',mira:IN,cam:[[IN[0]+1.45,1.5,IN[1]+.95],[IN[0]+1.3,1.5,IN[1]+.85]],ve:[[IN[0],1.45,IN[1]]],dicen:[[.6,'Tú','La capucha roja es la mía. Y yo no he hecho nada.','heroe']],
   pasa(t,dt,c){pon3(c.a.heroe,...IN,.95);andar(c.a.heroe,0,dt,c.a.heroe.dice?'habla':'')}},
  // La cámara sube hasta la vista de siempre: ya estás jugando
- {d:3.4,hora:.05,sube:1,tema:'sigilo',mira:IN,cam:[[-8.5,1.5,-7.15]],ve:[[-9.8,1.45,-8]],abre:32,relleno:1,rondas:1,pasa(t,dt,c){pon3(c.a.heroe,...IN,.95);andar(c.a.heroe,0,dt,'')}}]
+ {d:3.4,hora:.05,sube:1,tema:'sigilo',mira:IN,cam:[[IN[0]+1.3,1.5,IN[1]+.85]],ve:[[IN[0],1.45,IN[1]]],abre:32,relleno:1,rondas:1,pasa(t,dt,c){pon3(c.a.heroe,...IN,.95);andar(c.a.heroe,0,dt,'')}}]
 
 // ---------- El proyector
 // Devuelve true si se vio entera y false si se saltó. Con «volver», al terminar regresa al menú
 function pelicula(planos,volver){return new Promise(ok=>{
   const real=E,g=new T.Group(),a={};scene.add(g);for(const k in REPARTO){a[k]=muneco({...REPARTO[k],fino:1},g);a[k].visible=false}
   const casa=new Build(SUELO);casaDentro(casa);const cg=casa.done(g),go=new Build();for(const m of capa3('capucha',1,1.3))go.piel(m,ROPA.c);const gorro=new T.Group(),gm=go.done(gorro);gm.position.y=-1.4*.47;gm.scale.setScalar(.47);g.add(gorro);gorro.visible=false
-  const luz=new T.Sprite(new T.SpriteMaterial({map:luzT,color:'#ffc36a',transparent:true,depthWrite:false,blending:T.AdditiveBlending}));luz.position.set(83.4,SUELO+6.2,50.4);g.add(luz)
+  const luz=new T.Sprite(new T.SpriteMaterial({map:luzT,color:'#ffc36a',transparent:true,depthWrite:false,blending:T.AdditiveBlending}));luz.position.set(112.4,SUELO+6.2,71.4);g.add(luz)
   E=nuevo();armarBarca();E=real;gris=0;Son.callar();$('menu').hidden=$('ver').hidden=$('hud').hidden=$('box').hidden=$('toast').hidden=true;cuerpo.remove('hundir');menu.ajustes=0;parar();modo='cine'
   cine={planos,i:-1,t:0,p:{d:0},a,g,cg,gorro,destello:luz,faro:0,barca:{x:17.6,z:6.3,a:0},foco:5,tema:'recuerdo',dice:null,
     fin(vista){if(!cine)return;scene.remove(g);g.traverse(o=>{o.geometry?.dispose();if(o.isSprite)o.material.dispose();o.skeleton?.dispose?.()});marO.visible=true;faroG.scale.setScalar(1);sol.castShadow=cal>0;E=real;recoger();gente.tomas.visible=bruma.visible=true
@@ -133,7 +133,7 @@ function cuadroCine(dt){
     if(Math.random()<dt*14)chispa(CASA.x-2.5,SUELO+.5,CASA.z+.3+Math.random()*.3-.15,Math.random()*.2,.9+Math.random()*.6,Math.random()*.2-.1,.9,.03,'#ffb347',0,1);if(Math.random()<dt*3)suena('chispa',null,null,.5)}
   else{sol.castShadow=cal>0
     // Tan de cerca, faroles y ventanas queman el suelo: se bajan y vuelven a lo normal cuando la cámara sube. Una luz suave junto a la cámara alumbra la cara
-    const b=p.sube?.5+.5*suave((k-.45)*2):.5;luces.forEach(q=>q.intensity*=b);charcoM.uniforms.uN.value*=b;if(p.relleno){luces[0].position.set(ojoC.x,min(ojoC.y,2)+.4,ojoC.z);luces[0].distance=6;luces[0].intensity=.5*(p.sube?1-suave(k*2):1)}
+    const b=p.sube?.8+.2*suave((k-.45)*2):.8;luces.forEach(q=>q.intensity*=b);charcoM.uniforms.uN.value*=b;if(p.relleno){luces[0].position.set(ojoC.x,min(ojoC.y,2)+.4,ojoC.z);luces[0].distance=6;luces[0].intensity=.5*(p.sube?1-suave(k*2):1)}
     if(c.luz){luces[1].position.set(c.luz.x+.3,2.2,c.luz.z+.6);luces[1].distance=9;luces[1].intensity=.45}}
 }
 // Barcos que pasan a lo lejos. Son sencillos porque siempre están en el horizonte
