@@ -103,7 +103,7 @@ function tripulacion(dt){if(!dt)return;// Se asustan de verdad por algo: una cur
     o.rotation.y+=wrap(ta-o.rotation.y,PI*2)*min(1,dt*6);enMano(o,pose);andar(o,v,dt,pose)}}
 // La vela sube y baja por su palo, y se hincha con el viento
 let izada=1
-function velamen(dt){const q=modo==='juego'||modo==='pesca'||modo==='habla'||modo==='pausa'?E.pie?0:max(avance,remando?1:0):1;izada+=(q-izada)*(dt?min(1,dt*2.2):1);const k=izada;lonas.forEach((o,i)=>{o.scale.set((.12+.88*k)*(1+sin(reloj*1.6+i)*.07*k)*(.72+.42*aire.f*(aFavor()>1?1:.55)),.13+.87*k,1-.06*(1-k));o.rotation.x=sin(reloj*1.1+i)*.012;o.rotation.y=clamp(giroT*.22,-.2,.2)+(modo==='cine'?0:sin(aire.a-E.bh)*.3*k)})}
+function velamen(dt){const q=modo==='juego'||modo==='pesca'||modo==='habla'||modo==='pausa'?E.pie?0:max(avance,remando?1:0):1;izada+=(q-izada)*(dt?min(1,dt*2.2):1);const k=izada;lonas.forEach((o,i)=>{const lle=modo==='cine'?1:suave((cos(aire.a-E.bh)+.7)/.9);o.lle=(o.lle??1)+(lle-(o.lle??1))*(dt?min(1,dt*1.5):1);const hin=.3+.7*o.lle+(1-o.lle)*sin(reloj*7+i)*.12;o.scale.set((.12+.88*k)*(1+sin(reloj*1.6+i)*.07*k)*(.72+.42*aire.f)*hin,.13+.87*k,1-.06*(1-k));o.rotation.x=sin(reloj*1.1+i)*.012;o.rotation.y=clamp(giroT*.22,-.2,.2)+(modo==='cine'?0:clamp(wrap(aire.a-E.bh,PI*2),-.5,.5)*o.lle*k)})}
 
 // ---------- Otros barcos: mercantes que van de puerto en puerto y pescadores anclados. Nunca te estorban: si te acercas, se apartan
 const NAVES=[]

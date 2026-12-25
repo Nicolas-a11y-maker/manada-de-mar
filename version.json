@@ -1,8 +1,8 @@
 {
-  "code": 27,
-  "name": "1.15",
+  "code": 28,
+  "name": "1.16",
   "appMinima": 11,
-  "zip": "versiones/juego-27.zip",
-  "sha256": "16c9aaeb19eaa8f99121cce5015b6f2e03b26f6b9a15ef6d4ad8656df05e1276",
-  "notas": "El mapa casi se triplica: tres puertos nuevos, ocho islas y ocho islotes. Viento suave en la ropa, el pelo, las palmeras, los toldos y el pasto. Lo que dejas lejos se suelta y se congela."
+  "zip": "versiones/juego-28.zip",
+  "sha256": "1949b6204e31d5e03701280ea1c69a6f3e0d6865a7d172ca5ca78243b7890881",
+  "notas": "Física en todo: el viento sopla de cualquier lado y mueve banderas, velas, capa, capucha, ropa, palmeras y pasto. Huellas y polvo en arena, nieve y ceniza. Flores, maleza y pinos en las islas. Con mucho viento el barco se va hacia donde sopla, y el mar ya no atraviesa los barcos."
 }

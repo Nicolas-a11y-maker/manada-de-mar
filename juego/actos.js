@@ -106,7 +106,7 @@ const blanco=()=>bat.e.filter(q=>q.hp>0&&hypot(q.x-E.bx,q.z-E.bz)<alcanza()).sor
 const dar=q=>()=>{if(q.hp<=0)return;q.hp--;q.h=.5;salpica(q.x,q.z,16,1.3);for(let i=0;i<9;i++)chispa(q.x+Math.random()-.5,1.6,q.z+Math.random()-.5,Math.random()*4-2,3+Math.random()*3,Math.random()*4-2,.7,.16,i%2?'#ffb347':'#4b2a22',9,1);suena('impacto',q.x,q.z);if(!q.hp){suena('hundir',q.x,q.z);E.oro+=6;darRara(4);aviso('¡Barco hundido! +6 monedas');bien();hud()}}
 function fuego(){const q=blanco();if(!q||bat.carga>0)return;bat.carga=(don('simon')?.75:enForma('simon')?1.1:1.7)*carga_();practica('simon');tiembla=.15;lanzar(E.bx,E.bz,q.x+cos(q.a)*2.2,q.z-sin(q.a)*2.2,.6,dar(q),0)}
 // Un rayo cae cerca de tu rumbo; el círculo rojo avisa
-const rayo=n=>{const d=vel*.9+Math.random()*3-1;lanzar(0,0,E.bx+cos(E.bh)*d+Math.random()*3-1.5,E.bz-sin(E.bh)*d+Math.random()*3-1.5,1.4,(x,z)=>{relampago=.35;rayoG.position.set(x,0,z);suena('rayo',x,z);alcance(x,z,2,n)},1,1)}
+const rayo=n=>{const d=vel*.9+Math.random()*3-1;lanzar(0,0,E.bx+cos(E.bh)*d+soplo[0]*1.4+Math.random()*3-1.5,E.bz-sin(E.bh)*d+soplo[1]*1.4+Math.random()*3-1.5,1.4,(x,z)=>{relampago=.35;rayoG.position.set(x,0,z);suena('rayo',x,z);alcance(x,z,2,n)},1,1)}
 function pasoActos(dt){
   if(E.cap<9)return;pasoBusca(dt);if(modo!=='juego')return;const p=pos(),dl=hypot(p.x-LOBO.x,p.z-LOBO.z)
   if(E.cap===9&&E.pie&&!E.carpa&&hypot(E.x-PEPITO[0],E.z-PEPITO[1])<5.5&&pisable(E.x,E.z)){hPepito();return}

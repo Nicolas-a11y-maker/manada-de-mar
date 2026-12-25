@@ -1,0 +1,56 @@
+'use strict'
+// Lo que el viento y el peso le hacen al mundo: huellas, polvo que corre, barcos amarrados que se mecen y la maleza del suelo.
+// La fuerza y el rumbo del viento salen de «aire» (travesia.js); la tela y las hojas se mueven en la tarjeta gráfica (piezas.js)
+
+// ---------- Qué hay bajo los pies: arena, nieve, ceniza, hierba, o nada (piedra, madera, agua, adentro)
+function terrenoEn(x,z){if(E.dentro||x<-200||orilla(x,z)>-.05||muelle(x,z)||abs(x-4)<9.4&&abs(z-1.75)<10.7||x<20&&calle(x,z)<.12||z>309.4&&z<311&&x>69&&x<77.4||abs(x-216)<8.3&&abs(z-58)<8.3||PUENTES.some(([a,b,c,d,w])=>abs(x-a)<12&&abs(z-b)<12&&tramo(x,z,[a,b],[c,d])<w+.15))return null
+  const t=ISLAS.find(I=>I.c.some(c=>hypot(c[0]-x,c[1]-z)<c[2]+.6))?.t;return t==='hielo'?'nieve':t==='fuego'?'ceniza':orilla(x,z)>-1.7?'arena':'hierba'}
+
+// ---------- Huellas: un solo dibujo para todas. Cada una nace, se queda un rato y el viento la va borrando
+const NHU=260,HUE={arena:['#5e3a1e',.62,16],nieve:['#335684',.58,26],ceniza:['#120c10',.7,20],hierba:['#2a431f',.36,8]},hueG=new T.BufferGeometry(),hueP=new Float32Array(NHU*12),hueC=new Float32Array(NHU*16),hueT=new Float32Array(NHU*8).fill(-1)
+{const u=new Float32Array(NHU*8),ix=[];for(let i=0;i<NHU;i++){u.set([-1,-1,1,-1,1,1,-1,1],i*8);ix.push(...[0,1,2,0,2,3].map(k=>i*4+k))}hueG.setIndex(ix);for(const [n,a,k] of[['position',hueP,3],['c',hueC,4],['n',hueT,2],['u',u,2]])hueG.setAttribute(n,new T.BufferAttribute(a,k))}
+const hueM=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4,uniforms:{uT:luzU.uT,uNu:luzU.uNu},vertexShader:'attribute vec4 c;attribute vec2 n,u;uniform float uT;varying vec4 k;varying vec2 p;void main(){p=u*1.25;float e=(uT-n.x)/max(n.y,.01);k=vec4(c.rgb,n.x<0.||e<0.||e>1.?0.:c.a*(1.-e*e));gl_Position=k.a>0.?projectionMatrix*viewMatrix*vec4(position,1.):vec4(2.,2.,2.,1.);}',
+  // Planta y talón hundidos, y el borde que se levanta
+  fragmentShader:'uniform float uNu;varying vec4 k;varying vec2 p;void main(){float d=min(length((p-vec2(0.,.34))/vec2(.62,.6)),length((p-vec2(0.,-.6))/vec2(.5,.36))),h=smoothstep(1.02,.7,d),b=smoothstep(1.36,1.12,d)*smoothstep(.92,1.08,d)*uNu*.32;gl_FragColor=vec4(mix(k.rgb,vec3(1.),b/max(h+b,.001)),k.a*(h+b));}'})
+const hueO=new T.Mesh(hueG,hueM);hueO.frustumCulled=false;scene.add(hueO);let iHu=0
+function huella(x,y,z,a,s,t){const [c,f,d]=HUE[t],i=iHu++%NHU,q=new T.Color(c),u=sin(a),v=cos(a);[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([l,m],k)=>{hueP.set([x+(v*l*.085+u*m*.15)*s,y,z+(-u*l*.085+v*m*.15)*s],i*12+k*3);hueC.set([q.r,q.g,q.b,f],i*16+k*4);hueT.set([luzU.uT.value,d/(.6+aire.f*.8)],i*8+k*2)});for(const n of['position','c','n'])hueG.attributes[n].needsUpdate=true}
+// Un paso de alguien: el pie que toca, a su lado del cuerpo
+function pisada(g,lado,s=1){const p=g.position;if(g.parent!==scene||!g.visible||hypot(p.x-mira.x,p.z-mira.z)>19)return;const t=terrenoEn(p.x,p.z),a=g.rotation.y;if(t)huella(p.x+cos(a)*lado*.09*s,SUELO+.012,p.z-sin(a)*lado*.09*s,a+lado*.12,s,t)}
+// Las del lobezno, chicas (va de frente hacia su +x)
+function huellita(g,l){const p=g.position;if(!g.visible||hypot(p.x-mira.x,p.z-mira.z)>19)return;const t=terrenoEn(p.x,p.z),a=g.rotation.y;if(t)huella(p.x+sin(a)*l*.07,SUELO+.012,p.z+cos(a)*l*.07,a+PI/2,.55,t)}
+
+// ---------- El viento levanta un poco de lo que haya en el suelo y lo lleva hacia quien juega
+const POLVO={arena:'#ecd3a0',nieve:'#ffffff',ceniza:'#6a5a5c'};let tPol=0
+function polvo(dt){if(!dt||E.dentro||aire.f<.5||(tPol-=dt)>0)return;tPol=.13/aire.f;const p=pos(),c=cos(aire.a),s=-sin(aire.a),d=1.5+Math.random()*5.5,l=Math.random()*9-4.5,x=p.x-c*d-s*l,z=p.z-s*d+c*l,t=terrenoEn(x,z),v=1.8+aire.f*2.4;if(!t)return
+  if(t==='hierba'){if(Math.random()<.3)chispa(x,SUELO+.3,z,c*v,.55,s*v,1.7,.09,Math.random()<.5?'#a9c96a':'#f3b0bd',.5,.9);return}
+  chispa(x,SUELO+.1,z,c*v,.16,s*v,1.25,.2,POLVO[t],0,.2+aire.f*.12,2.4);for(let i=0;i<2;i++)chispa(x+Math.random()*.6,SUELO+.05,z+Math.random()*.6,c*v*1.2,.35+Math.random()*.4,s*v*1.2,.8,.055,POLVO[t],.9,.8)}
+
+// ---------- Barcos amarrados: cada uno es una pieza suelta que sube y baja con las olas mientras su isla esté puesta
+let FLOTAN=[]
+function fondear(G,x,z,r,L,o){const b=new Build();ship(b,L,o);const g=b.done(G);g.position.set(x,.02,z);g.rotation.y=r;FLOTAN.push({g,x,z,r,G})}
+function mecer(){FLOTAN=FLOTAN.filter(q=>q.G.parent);for(const {g,x,z,r,G} of FLOTAN){const X=x+G.position.x,Z=z+G.position.z;if(hypot(X-mira.x,Z-mira.z)>40)continue;flota(g,X,Z,r+sin(reloj*.35+x)*.05);g.position.x-=G.position.x;g.position.z-=G.position.z}}
+function pasoFisica(dt){polvo(dt);mecer()}
+
+// ---------- Maleza: matas de hoja ancha, espigas y flores de campo. Se atraviesa caminando y el viento la peina
+const petalo=()=>pr('petalo',()=>{const g=new T.SphereGeometry(1,5,3).toNonIndexed();g.hoja=1;g.toNonIndexed=()=>g;return g})
+const florG=()=>pr('flor',()=>{const t=[];for(let i=0;i<5;i++){const a=i*PI*2/5,E=(r,o,h)=>[cos(a+o)*r,h,sin(a+o)*r],o=[0,0,0],l=E(.7,-.5,.12),m=E(1.05,0,.2),n=E(.7,.5,.12);t.push(...o,...m,...l,...o,...n,...m)}const g=mallaT(t),n=g.attributes.normal;for(let i=0;i<n.count;i++)n.setXYZ(i,0,1,0);g.hoja=1;g.toNonIndexed=()=>g;return g})
+const VERDES={hielo:['#a9c7bd','#8fb3aa','#c5d9d2'],fuego:['#8a6a4a','#a8844f','#6b5548'],niebla:['#7f9a7c','#93a585','#6b8470']},FLORES={hielo:['#ffffff','#b9d4ff','#e4576e'],fuego:['#ff9d5c','#e4572e','#ffd27a'],niebla:['#dfe6f2','#c3b4e0','#ffffff']},CAMPO=[['#6fae5a','#8cc46f','#4a9560'],['#ffffff','#ffc857','#f08aa0','#b98ae0','#ff7f6e']]
+function maleza(b,x,z,k,t,y=SUELO){const v=VERDES[t]||CAMPO[0],fl=FLORES[t]||CAMPO[1],q=k%4,li=b.liso;b.liso=1
+  const tallo=(j,n,h,r,w,c)=>{const u=j*PI*2/n+k*1.7,e=r*(.5+rnd(k+j)*.5);b.add(brizna(),c,x+cos(u)*e*.6,y+h*.46,z+sin(u)*e*.6,w,h,w,sin(u)*.4,0,-cos(u)*.4);return[x+cos(u)*e*.6+cos(u)*h*.36,y+h*.9,z+sin(u)*e*.6+sin(u)*h*.36]}
+  if(q===0)for(let j=0;j<7;j++)tallo(j,7,.2+rnd(j*3+k)*.13,.2,.085,v[j%3]) // hoja ancha y baja
+  else if(q===1)for(let j=0;j<6;j++){const h=.4+rnd(j+k)*.26,p=tallo(j,6,h,.14,.035,v[(j+1)%3]);if(j%2)b.add(petalo(),'#d9b866',...p,.026,.085,.026,sin(j)*.3,0,-cos(j)*.3)} // espigas
+  else{const c=fl[(k>>2)%fl.length];for(let j=0;j<5;j++){const h=.26+rnd(j*5+k)*.2,p=tallo(j,5,h,.17,.032,v[j%3]);b.add(florG(),c,...p,.092,.092,.092,0,j);b.add(petalo(),c==='#ffc857'?'#c76b32':'#ffc857',p[0],p[1]+.014,p[2],.024)}for(let j=0;j<4;j++)tallo(j+.5,4,.2,.18,.07,v[(j+k)%3])}
+  b.liso=li}
+// Un pino: pisos de ramas que cuelgan, desiguales, y con la nieve encima donde hace frío
+const ramaG=n=>pr('rama'+n,()=>{const t=[],N=11;for(let i=0;i<N;i++){const a=i*PI*2/N+(rnd(i+n*9)-.5)*.32,l=.8+rnd(i*3+n)*.32,w=.3+rnd(i+n*5)*.07,E=(r,h,o)=>[cos(a+o)*r,h,sin(a+o)*r],A=[0,.62,0],B=E(l*.5,.2,-w),C=E(l*.52,.27,0),D_=E(l*.5,.2,w),F=E(l,-.16-rnd(i+n)*.08,0);t.push(...A,...C,...B,...A,...D_,...C,...B,...C,...F,...C,...D_,...F)}const g=mallaT(t),q=g.attributes.normal;for(let i=0;i<q.count;i++){const s=q.getY(i)<0?-1:1;q.setXYZ(i,q.getX(i)*s,q.getY(i)*s+.35,q.getZ(i)*s)}g.hoja=1;g.toNonIndexed=()=>g;return g})
+function pino(b,x,z,s,k,nieve,y=SUELO){b.mece=1;b.add(CY(.45,1,8),'#6b4632',x,y+.95*s,z,.11*s,1.9*s,.11*s,.02,0,.03);b.mece=0;for(let i=0;i<5;i++){const r=(.92-i*.165)*s,Y=y+(.5+i*.38)*s,g=ramaG((i+k)%3),a=i*1.3+k;b.add(g,['#2f6b52','#3b7a5a','#2a5f4d','#46876a','#3b7a5a'][(i+k)%5],x,Y,z,r,.74*s,r,0,a);if(nieve)b.add(g,'#f4f9ff',x,Y+.17*s,z,r*.72,.62*s,r*.72,0,a)}}
+// Reparte la maleza de una isla sin tapar caminos, casas, cosas ni gente, y los pinos de las del norte
+function* cubrir(I,b,G){const D=circulos(I.v),[dx,dz]=I.d,R=I.v.reduce((a,c)=>a+c[2]*c[2],0),frio=I.t==='hielo',s0=I.v[0][0]*3+I.v[0][1],P=[],no=[...(I.fija?ocupa(I):[]),...CHARCAS.map(([x,z,r])=>[x,z,r+.6])],cosas=I.cosas.map(q=>[q[1]-dx,q[2]-dz]),libre=(x,z,m)=>cosas.every(q=>hypot(q[0]-x,q[1]-z)>m)&&PUEBLO.every(q=>hypot(q.x-dx-x,q.z-dz-z)>m)
+  let n=min(110,round(R*(I.t==='fuego'?.2:.3))+5),p=frio?min(9,round(R*.09)):0;for(let k=0;k<900&&(n||p);k++){let q=rnd(k*3+s0)*R,c=I.v[0];for(const e of I.v)if((q-=e[2]*e[2])<0){c=e;break}const g=rnd(k*7+s0+1)*PI*2,l=Math.sqrt(rnd(k*5+s0+2))*c[2],x=c[0]+cos(g)*l,z=c[1]+sin(g)*l,d=D(x,z)
+    if(p&&d>-3.2&&d<-1.5&&libre(x,z,1.9)&&P.every(o=>hypot(o[0]-x,o[1]-z)>2.6)&&!(PINAR_NO[I.id]||[]).some(o=>hypot(o[0]-x,o[1]-z)<o[2])){p--;P.push([x,z]);pino(b,x,z,.95+rnd(k)*.55,k,1)}
+    else if(n&&d<-1.15&&libre(x,z,.7)&&no.every(o=>hypot(o[0]-x-dx,o[1]-z-dz)>o[2])&&!toca(x+dx,z+dz,.3)&&terrenoEn(x+dx,z+dz)&&(!I.calles||bordeC(I,x,z)>.25)&&!LAVA.some(([a,e])=>hypot(a-x-dx,e-z-dz)<1.1)){n--;maleza(b,x,z,k,I.t)}
+    if(k%12===11)yield dejar(G,b,2e4)}}
+// Donde no caben pinos: los iglús, el barco helado, la ballena y el paso de las hogueras
+const PINAR_NO={boca:[[108.4,-76.4,2.8],[112.6,-72.8,2.4],[110.6,-70.4,2],[116,-73.4,2]],primera:[[97.4,-151,6.2]],ballena:[[251,-150,7.2]],h1:[[84,-97,1.8]],h2:[[142,-94,1.8]],h3:[[130,-124,1.8]]}
+// Una bandera en lo alto de un techo
+const enarbolar=(b,x,y,z,c)=>b.add(CY(.7,1,6),WK,x,y+.55,z,.035,1.1,.035).add(bandera(),c,x,y+.88,z,.74,.4,.8)

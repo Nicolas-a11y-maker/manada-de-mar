@@ -26,7 +26,7 @@ const chispas=new T.Points(paG,paM);chispas.frustumCulled=false;chispas.renderOr
 function chispa(x,y,z,vx,vy,vz,d,tam,c,g=9,a=1,crece=0){if(!cal&&ip%2){ip++;return}const q=parts[ip++%NP];pc.set(c);Object.assign(q,{x,y,z,vx,vy,vz,d,tam,g,a,crece,t:0,r:pc.r,v:pc.g,b:pc.b})}
 function salpica(x,z,n=14,f=1,y=ola(x,z)){if(modo!=='menu')suena('salpica',x,z,n/18);for(let i=0;i<n;i++){const a=Math.random()*PI*2,v=(.5+Math.random()*1.3)*f;chispa(x+cos(a)*.15,y+.05,z+sin(a)*.15,cos(a)*v,(2+Math.random()*2.6)*f,sin(a)*v,.5+Math.random()*.4,(.09+Math.random()*.12)*(.7+f*.3),i%3?'#dff6fa':'#ffffff',9.5,.95)}onda(x,z,f)}
 function moverChispas(dt){parts.forEach((q,i)=>{const v=q.t<q.d;if(v){q.t+=dt;q.vy-=q.g*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;const k=min(1,q.t/q.d);paP.set([q.x,q.y,q.z],i*3);paC.set([q.r,q.v,q.b,q.a*(1-k*k)],i*4);paS[i]=q.tam*(1+q.crece*k)}else paS[i]=0});for(const k of['position','col','tam'])paG.attributes[k].needsUpdate=true}
-const ondG=new T.RingGeometry(.82,1,30);ondG.rotateX(-PI/2);const ondas=Array.from({length:12},()=>{const o=new T.Mesh(ondG,new T.MeshBasicMaterial({color:'#e9fbff',transparent:true,depthWrite:false}));o.visible=false;scene.add(o);return{o,t:9,f:1}});let io=0
+const ondG=new T.RingGeometry(.82,1,30);ondG.rotateX(-PI/2);const ondas=Array.from({length:12},()=>{const o=new T.Mesh(ondG,new T.MeshBasicMaterial({color:'#e9fbff',transparent:true,depthWrite:false,...SIN_CASCO}));o.visible=false;scene.add(o);return{o,t:9,f:1}});let io=0
 const onda=(x,z,f=1)=>{const q=ondas[io++%12];q.t=0;q.f=f;q.o.position.set(x,0,z)}
 
 // ---------- Acabado: sombra en los rincones, resplandor de las luces, color y efecto de miniatura

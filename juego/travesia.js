@@ -6,7 +6,8 @@ const SIN_SUCESOS=[7,10,12,13,14,15,19,22,23,25,26,30,31,35,36,38],marCalmo=()=>
 const impulso=()=>(corr?1.28:1)*(E.corriente>0?1.15:1)*(E.rincon&8?1.08:1)*(E.brio>0?1.1:1)*(plato_(6)?1.07:1)*alCompas()*lona()*(via('tu',2)?1.05:1)*ganas()*(1-averia()*.28)*(1-min(.15,malos().length*(via('tu',2)?.025:.05)))
 // Un solo viento para todo: vela, telas, hojas, humo, capa y sonido. Gira despacio con las horas y sopla a rachas
 const aire={a:.9,f:.5,s:0},aFavor=()=>{const c=cos(E.bh-aire.a);return E.nivel?1+.18*c*min(1,.5+.7*aire.f)*(c<0?contra():1):1}
-function pasoAire(dt){const g=sin(reloj*.23)+sin(reloj*.61+1.3)*.6+sin(reloj*1.7)*.22;aire.a=.9+sin((E.dia+E.hora)*2.3)*.9+sin(reloj*.05)*.15;aire.f=clamp(.5+g*.2+gris*.35+friV*.4,.12,1.3);luzU.uV.value.set(cos(aire.a),-sin(aire.a),E.dentro?.08:aire.f);luzU.uPj.value.set(E.x,E.z,E.pie&&!nada&&!E.dentro?1:0)
+function pasoAire(dt){const g=sin(reloj*.23)+sin(reloj*.61+1.3)*.6+sin(reloj*1.7)*.22;{const d=E.dia+E.hora;aire.a=d*4+sin(d*5)*1.6+sin(reloj*.05)*.2} // en un par de días sopla desde todos lados
+  aire.f=clamp(.5+g*.2+gris*.35+friV*.4,.12,1.3);luzU.uV.value.set(cos(aire.a),-sin(aire.a),E.dentro?.08:aire.f);luzU.uPj.value.set(E.x,E.z,E.pie&&!nada&&!E.dentro?1:0)
   // Las rachas se ven pasar sobre el agua
   if(dt&&!E.dentro&&aire.f>.62&&(aire.s-=dt)<0){aire.s=.16/aire.f;const x=mira.x+Math.random()*24-12,z=mira.z+Math.random()*24-12;if(agua(x,z)>1)for(let i=0;i<5;i++)chispa(x+cos(aire.a)*i*.17,.32,z-sin(aire.a)*i*.17,cos(aire.a)*4.2,0,-sin(aire.a)*4.2,.75,.07,'#ffffff',0,.5)}}
 // Un punto de mar abierto hacia adelante
