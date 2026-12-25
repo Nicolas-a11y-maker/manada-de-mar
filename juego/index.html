@@ -77,7 +77,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #cine p.papel{inset:0 auto auto 0;margin:0;width:max-content;max-width:min(80vw,330px);text-align:left;font-size:20px;line-height:1.24;text-shadow:none;color:#3a2413}#cine .papel #quien,#who{color:#a5301a}
 #salta{position:fixed;z-index:4;pointer-events:auto;top:calc(var(--st) - 6px);right:calc(6px + var(--sr));background:none;font-size:17px;text-shadow:0 0 3px #0a1430e6,0 1px 8px #0a1430d9}
 #salta.tinta{color:#a5301a;text-shadow:none;top:calc(var(--st) + 3px);right:max(calc(14px + var(--sr)),calc(50vw - 236px))}
-#marca{position:fixed;z-index:4;top:calc(var(--st) + 8px);left:0;right:0;margin:auto;width:fit-content;padding:7px 16px;border-radius:8px;background:#0e1a2ee6;color:var(--gold);font:400 22px/1.1 Pirata,serif;pointer-events:none;animation:marca 3.6s both}@keyframes marca{0%,100%{opacity:0}12%,80%{opacity:1}}
+#marca{position:fixed;z-index:4;top:calc(var(--st) + 8px);left:0;right:0;margin:auto;width:fit-content;padding:7px 16px;border-radius:8px;background:#0e1a2ee6;color:var(--gold);font:400 22px/1.1 Pirata,serif;pointer-events:none;animation:marca 3.6s both}@keyframes marca{0%,100%{opacity:0}12%,80%{opacity:1}}#marca.lado{top:auto;bottom:24px}
 #box{position:fixed;z-index:3;left:calc(var(--sl) + 12px);right:calc(var(--sr) + 12px);top:var(--st);margin:auto;max-width:480px;max-height:72%;overflow:auto;padding:0 2px 20px;scrollbar-width:none;animation:cae .4s cubic-bezier(.2,1.1,.4,1) both}@keyframes cae{from{opacity:0;transform:translateY(-16px) rotate(-1deg)}}
 #who{font:400 28px/1 Pirata,serif;margin:0 0 5px}#say{margin:0;font-size:20px;line-height:1.28}#say span{visibility:hidden}
 /* Las decisiones: tablas de naufragio que cuelgan del mapa con cuerdas y se mecen */
@@ -89,6 +89,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @keyframes cuelga{from{opacity:0;transform:translateY(-22px) rotate(4deg)}}@keyframes mece{0%,100%{transform:rotate(-.5deg)}50%{transform:rotate(.5deg)}}
 /* La niebla del acto 7: se ve solo lo que está cerca */
 #niebla{--n:rgb(196,208,214);--m:rgba(196,208,214,.45);position:fixed;inset:0;overflow:hidden;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 22vmin,var(--m) 44vmin,var(--n) 76vmin)}
+#niebla.cerca{background:linear-gradient(var(--n),var(--m) 45%,transparent)}#niebla.cerca i{opacity:.3}
 #niebla i{position:absolute;inset:-30% -60%;opacity:.75;background:radial-gradient(ellipse 22% 9% at 30% 34%,var(--n),transparent),radial-gradient(ellipse 26% 8% at 68% 58%,var(--n),transparent),radial-gradient(ellipse 18% 7% at 44% 76%,var(--n),transparent),radial-gradient(ellipse 20% 8% at 78% 22%,var(--n),transparent);animation:bruma 26s ease-in-out infinite alternate}#niebla i+i{animation-duration:37s;animation-direction:alternate-reverse;top:-60%;bottom:0}
 @keyframes bruma{from{transform:translate(-14%,2%)}to{transform:translate(14%,-3%)}}
 /* Agacharse: el mundo se apaga en las orillas */
@@ -159,7 +160,7 @@ h1 i{display:inline-block;font-style:normal;color:#22304f;opacity:0;transform:tr
 .up{position:absolute;right:calc(var(--sr) + 24px);top:calc(var(--st) + 14px);max-width:270px}#ver{text-align:right;padding-right:calc(var(--sr) + 8px)}
 #rollo{width:min(100%,640px)}#hoja{padding:28px 24px 26px;max-height:calc(100vh - 44px)}#hoja h2{font-size:34px;margin-bottom:6px}#hoja .dos{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}#chk{align-self:end}
 #cine p{top:calc(var(--st) + 4px);width:min(calc(100vw - 230px),32em);font-size:22px}#cine p.papel{max-width:min(40vw,330px);font-size:18px}#quien{font-size:22px}#salta{top:-4px}#salta.tinta{right:calc(14px + var(--sr))}
-#box{left:auto;width:min(48vw,450px);padding-left:22px;max-height:calc(100% - var(--st) - 4px)}#who{font-size:25px;margin:0 0 2px}#say{font-size:18px}#opts{gap:4px;min-height:56px}#opts button{min-height:42px;font-size:17px;padding:7px 20px 8px}
+#box{left:auto;width:min(48vw,450px);padding-left:22px;max-height:calc(100% - var(--st) - 4px)}#marca.lado{top:calc(var(--st) + 8px);bottom:auto;left:calc(var(--sl) + 14px);right:auto}#who{font-size:25px;margin:0 0 2px}#say{font-size:18px}#opts{gap:4px;min-height:56px}#opts button{min-height:42px;font-size:17px;padding:7px 20px 8px}
 #vela,#salto{right:calc(var(--sr) + 156px);bottom:calc(var(--sb) + 14px)}#agacha{right:calc(var(--sr) + 84px)}
 #toast,#fish{left:calc(var(--sl) + 164px);right:calc(var(--sr) + 242px);bottom:calc(var(--sb) + 4px)}
 #hoja .pagina{min-height:5.8em;font-size:18px}#goal{width:min(44vw,320px)}#bars{grid-template-columns:1fr 1fr;width:min(48vw,350px)}

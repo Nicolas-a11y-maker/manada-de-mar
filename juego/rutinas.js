@@ -17,10 +17,13 @@ for(const r of RONDAS)Object.assign(r,antorcha(r.o),{m:0,ve:0})
 
 // ---------- Globos de texto: lo que se dice de pasada, sin detener el juego
 const GLO=Array.from({length:4},()=>{const e=document.createElement('div');e.className='globo';e.hidden=true;$('hud').prepend(e);return{e,t:0}}),gP=new T.Vector3()
-function globo(g,x,quien,ms=0){const q=GLO.find(q=>q.g===g)||GLO.reduce((a,b)=>b.t<a.t?b:a);Object.assign(q,{g,x,quien,n:-1,t0:reloj,t:ms/1000||1.7+x.length*.055,t1:0});q.e.textContent=x;q.e.classList.toggle('grita',x.startsWith('¡'))}
-function globos(dt){const on=modo==='juego'&&!cine,p=pos();for(const q of GLO){if(q.t<=0){q.e.hidden=true;continue}q.t-=dt;if(!on||!q.g.visible||q.g.parent&&!q.g.parent.visible){q.e.hidden=true;continue}
+function globo(g,x,quien,ms=0){if(GLO.some(q=>q.t>0&&q.g!==g&&q.e.textContent===x))return;const q=GLO.find(q=>q.g===g)||GLO.reduce((a,b)=>b.t<a.t?b:a);Object.assign(q,{g,x,quien,n:-1,t0:reloj,t:ms/1000||1.7+x.length*.055,w:0});q.e.textContent=x;q.e.classList.toggle('grita',x.startsWith('¡'))}
+function globos(dt){const on=modo==='juego'&&!cine,p=pos(),ya=[];for(const q of GLO){if(q.t<=0){q.e.hidden=true;continue}q.t-=dt;if(!on||!q.g.visible||q.g.parent&&!q.g.parent.visible){q.e.hidden=true;continue}
   q.g.h[2].getWorldPosition(gP);const d=hypot(gP.x-p.x,gP.z-p.z),n=floor((reloj-q.t0)*17);if(n!==q.n&&n<min(q.x.length,34)){q.n=n;const k=suave((17-d)/14);if(k>.04)Son.hablar(q.quien,q.x,n,k*.7);q.g.dice=1}else if(n>=min(q.x.length,34))q.g.dice=0
-  gP.y+=.55;gP.project(cam);const x=(gP.x*.5+.5)*innerWidth,y=(.5-gP.y*.5)*innerHeight;q.e.hidden=d>19||x<-40||x>innerWidth+40||y<0||y>innerHeight+30;if(!q.e.hidden)q.e.style.transform=`translate(${clamp(x,95,innerWidth-95).toFixed(1)}px,${max(y,!$('eye').hidden&&innerWidth>innerHeight&&abs(x-innerWidth/2)<200?122:58).toFixed(1)}px) translate(-50%,-100%)`}}
+  gP.y+=.55;gP.project(cam);const x=(gP.x*.5+.5)*innerWidth,y=(.5-gP.y*.5)*innerHeight;q.e.hidden=d>19||x<-40||x>innerWidth+40||y<0||y>innerHeight+30;if(q.e.hidden)continue
+  // Si dos hablan pegados, el segundo globo sube encima del primero; si ya no cabe arriba, calla
+  const nuevo_=!q.w;if(nuevo_){q.w=q.e.offsetWidth+6;q.a=q.e.offsetHeight+10}const X=clamp(x,95,innerWidth-95),Y=max(y,!$('eye').hidden&&innerWidth>innerHeight&&abs(x-innerWidth/2)<200?122:58);let v=Y;for(const o of ya.sort((a,b)=>b.y-a.y))if(abs(o.x-X)<(o.w+q.w)/2&&v>o.y-o.a&&v-q.a<o.y)v=o.y-o.a
+  q.sube=nuevo_?Y-v:q.sube+(Y-v-q.sube)*min(1,dt*14);if(v-q.a<0){q.e.hidden=true;continue}ya.push({x:X,y:v,w:q.w,a:q.a});q.e.style.transform=`translate(${X.toFixed(1)}px,${(Y-q.sube).toFixed(1)}px) translate(-50%,-100%)`}}
 
 // ---------- Los guardias se hablan entre ellos
 const CHARLAS=[['¿Todo en orden por allá?','Todo en orden. Y con sueño.'],['¿Viste algo?','Una capucha roja, dicen. Yo solo veo gatos.'],['Me duelen los pies.','A mí me duele el sueldo.'],['¿Quién apagó ese farol?','El viento. Siempre es el viento.'],['Dicen que es un lobezno.','Pues que no muerda.'],['¿Trajiste pan?','Me lo comí en la otra esquina.'],['Atento a la calle grande.','Tú atiende la tuya.'],['La almiranta quiere resultados.','Y yo quiero sopa.']]
@@ -80,7 +83,8 @@ function tripulacion(dt){if(!dt)return;// Se asustan de verdad por algo: una cur
   const sacude=!E.pie&&(tCurva>.8||prisa<0||inc>.5||tiembla>.22),y=tim?.[1]||.5;tSu-=dt;if(sacude&&tSu<0&&modo==='juego'&&remeros.length){tSu=10;const o=uno_(remeros.filter(o=>o.visible));if(o)globo(o,uno_(SUSTOS),NOM[o.quien])}
   const calma=!E.pie&&modo==='juego'&&!bat.on&&!sacude&&caza.modo!==1
   if(calma&&(tCh-=dt)<0){tCh=24+Math.random()*26;const o=uno_(remeros.filter(o=>o.visible&&DICEN[o.quien]));if(o){globo(o,uno_(DICEN[o.quien]),NOM[o.quien]);for(const q of remeros)if(q!==o)q.mirar={o,t:3.5};if(o.est)o.est.hab=2.5}}
-  for(const [i,o] of remeros.entries()){o.visible=!gente[o.quien]?.sigue;if(!o.visible)continue;const [sx_,sz_,sr]=o.sitio,q=o.est||={k:'',t:3+i*2.5,n:i};o.position.y=y;let pose='',v=0
+  for(const [i,o] of remeros.entries()){o.visible=!gente[o.quien]?.sigue;if(!o.visible)continue;if(o.parent!==barca){andar(o,0,dt,modo==='habla'&&hablante===NOM[o.quien]?'habla':'');continue} // bajó a hablar: se queda de pie donde está
+    const [sx_,sz_,sr]=o.sitio,q=o.est||={k:'',t:3+i*2.5,n:i};o.position.y=y;let pose='',v=0
     if(modo==='habla'&&hablante===NOM[o.quien])pose=o.asiento?'habla':'habla';else if(sacude){pose='susto';o.susto=.7}else if((o.susto-=dt)>0)pose='susto'
     else if(calma||modo==='juego'){if((q.t-=dt)<0){q.n++;const r=rnd(q.n*3.7+o.id0);q.k=q.k||!calma?'':r<.26?'come':r<.5?'bebe':r<.72&&E.nivel?'paseo':'';q.t=q.k==='paseo'?9:q.k?4.5+r*4:5+rnd(q.n)*8}pose=q.hab>0?'habla':q.k==='paseo'?'':q.k}else q.k=''
     if(q.hab>0)q.hab-=dt

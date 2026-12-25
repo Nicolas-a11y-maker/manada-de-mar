@@ -86,7 +86,7 @@ const cabeza=(o,v)=>{o.updateWorldMatrix(true,false);return v.setFromMatrixPosit
 let traidos=[]
 // Quien va en el barco baja a hablar si estás en tierra
 function acercar(o){if(!E.pie||o.parent!==barca)return;const de=foco&&!foco.zoom?atan2(foco.x-E.x,foco.z-E.z):cara;for(const [a,r] of [[.95,1],[-.95,1],[1.5,1],[-1.5,1],[2.3,1.1],[-2.3,1.1]]){const x=E.x+sin(de+a)*r,z=E.z+cos(de+a)*r;if(!pisable(x,z)||traidos.some(q=>hypot(q[0].position.x-x,q[0].position.z-z)<.7)||foco&&hypot(foco.x-x,foco.z-z)<.75)continue
-  traidos.push([o,o.position.clone(),o.rotation.y]);scene.add(o);o.scale.multiplyScalar(1/.84);o.position.set(x,SUELO,z);return}}
+  traidos.push([o,o.position.clone(),o.rotation.y]);scene.add(o);o.asiento=0;o.scale.multiplyScalar(1/.84);o.position.set(x,SUELO,z);andar(o,0,1);return}}
 function soltar(){if(girado){girado[0].rotation.y=girado[1];girado=null}for(const [o,p,r] of traidos)if(remeros.includes(o)){barca.add(o);o.position.copy(p);o.rotation.y=r;o.scale.multiplyScalar(.84)}else scene.remove(o);traidos=[];if(cine&&!cine.planos){const p=pos();recoger();mira.set(p.x,.8,p.z);zoom*=.82;panel=0}}
 function quienHabla(){const q=hablante||'',n=q.split(' · ').pop();if(q.startsWith('Tú'))return E.pie?yo:barca.getObjectByName('tim');const r=remeros.find(o=>NOM[o.quien]===n);if(r)return acercar(r),r
   if(/Cazador|padre|Lobo$/.test(n)&&!gente.padre.visible&&caza.o.visible)return capitan;if(/padre|El Lobo|Cazador/.test(n)&&gente.padre.visible)return gente.padre;const g=foco&&[...Object.values(gente),...VECINOS.map(v=>v.g)].find(g=>g.position===foco);if(g&&g.visible)return g;return Object.entries(gente).find(([k,g])=>g.visible&&n.toLowerCase().startsWith(k)&&hypot(g.position.x-pos().x,g.position.z-pos().z)<14)?.[1]||null}

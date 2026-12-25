@@ -1,8 +1,8 @@
 {
-  "code": 19,
-  "name": "1.9",
+  "code": 20,
+  "name": "1.9.1",
   "appMinima": 11,
-  "zip": "versiones/juego-19.zip",
-  "sha256": "bb374e7c7a120d63ae9b9ef3709a27dd1a6a0d6138e162fc2741fa8366274125",
-  "notas": "Ícono nuevo, botones que responden con dos dedos, notas y cocina en las casas, el puesto de Pepito, sucesos en el mar, señales de sigilo y retos distintos en el volcán, el norte y la Isla Callada."
+  "zip": "versiones/juego-20.zip",
+  "sha256": "8568900f5d6ffaca0ab265e558ec190074cbc24f21e32fcebdf46af462eefe51",
+  "notas": "Tu Manada habla de pie y sin deslizarse, los globos de texto ya no se enciman, y la niebla no borra las caras."
 }

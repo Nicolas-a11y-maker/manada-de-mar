@@ -94,7 +94,7 @@ const LOBOS=[['de tu padre','del Lobo'],['a tu padre','al Lobo'],['Tu padre','El
 let hablante=null
 // «Saltar» está siempre en el mismo sitio: en las escenas, en los textos y en las conversaciones, que se saltan hasta la próxima decisión
 let saltando=false,sinPrisa=null
-function verSaltar(){const b=$('salta'),v=!!(cine?.fin||sinPrisa||modo==='habla'&&seSalta);if(b.hidden===v)b.hidden=!v;b.classList.toggle('tinta',modo==='habla')}
+function verSaltar(){const b=$('salta'),v=!!(cine?.fin||sinPrisa||modo==='habla'&&seSalta);if(b.hidden===v)b.hidden=!v;b.classList.toggle('tinta',modo==='habla');$('marca').classList.toggle('lado',modo==='habla')}
 function saltar(){if(cine?.fin)cine.fin(false);else if(sinPrisa)sinPrisa();else if(modo==='habla'&&seSalta){saltando=true;seSalta()}}
 let seSalta=null
 function di(quien,texto,ops=['Seguir']){const vz=voz(quien);if(!vz&&ops.length<2)return Promise.resolve(0);if(ops.length>1)saltando=false;else if(saltando)return Promise.resolve(0);quien=adapta(vz||'Tú');texto=adapta(texto);hablante=quien;callan=false;return new Promise(ok=>{modo='habla';parar();$('toast').hidden=true;$('box').hidden=false;$('hud').hidden=true;$('who').textContent=quien;$('opts').textContent='';let n=0,t0=performance.now()-(calm?1e6:0);seSalta=ops.length<2?()=>{clearInterval(iv);callan=true;ok(0)}:null;const p=$('say'),ya=document.createTextNode(''),falta=document.createElement('span');falta.textContent=texto;p.replaceChildren(ya,falta);$('opts').className=ops.length<2?'uno':''
