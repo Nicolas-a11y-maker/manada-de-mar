@@ -1,8 +1,8 @@
 {
-  "code": 22,
-  "name": "1.10.1",
+  "code": 23,
+  "name": "1.11",
   "appMinima": 11,
-  "zip": "versiones/juego-22.zip",
-  "sha256": "a7188bf241f686ffb3678e15c52eb84673bdfd0b5dac011146d3b6d5d9b9e24b",
-  "notas": "Nueva partida ahora siempre empieza desde el principio, en el puerto. La app tiene un ícono nuevo: para verlo, instala el APK encima."
+  "zip": "versiones/juego-23.zip",
+  "sha256": "b96226bda36eb3d244d7ee944b40480ae535ef6d3af45561a805c0aadde6c7cd",
+  "notas": "Rescata al farolero a tu manera. Acampa con tu Manada de noche. El hambre y el barco roto se notan. Telas con costuras y contorno fino."
 }

@@ -89,7 +89,7 @@ function apartar(b,L,w){let hit=0;const s=sin(b.a),c=cos(b.a);for(const k of[.4,
 // Desde Alto el suavizado lo hace graficos.js; pedirlo también aquí sería pagarlo dos veces
 // shortcut: se decide al abrir; si se baja a Medio o Bajo, los bordes quedan suaves otra vez al volver a abrir el juego
 let suavizado=true;try{suavizado=(JSON.parse(localStorage.getItem('manada-ajustes'))?.calidad??2)<2}catch{}
-const ren=new T.WebGLRenderer({canvas:$('cv'),antialias:suavizado,stencil:false,powerPreference:'high-performance'}),scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,500)
+const ren=new T.WebGLRenderer({canvas:$('cv'),antialias:suavizado,stencil:true,powerPreference:'high-performance'}),scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,500)
 ren.shadowMap.enabled=true;ren.shadowMap.autoUpdate=false;ren.shadowMap.type=T.PCFSoftShadowMap;scene.background=new T.Color()
 const hemi=new T.HemisphereLight(),sol=new T.DirectionalLight('#fff',1);sol.castShadow=true;sol.shadow.mapSize.set(1024,1024);Object.assign(sol.shadow.camera,{left:-20,right:20,top:20,bottom:-20,near:1,far:110});sol.shadow.bias=-.0006;sol.shadow.normalBias=.04;sol.shadow.radius=1.6;hemi.layers.enableAll();sol.layers.enableAll();scene.add(hemi,sol,sol.target)
 const luces=[0,1,2,3,4,5,6,7].map(()=>{const l=new T.PointLight('#ffa860',0,9,1.5);l.layers.enableAll();scene.add(l);return l}),FAROLES=[],FUEGOS=[]

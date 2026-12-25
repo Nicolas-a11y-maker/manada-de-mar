@@ -73,7 +73,7 @@ const PLAZA_A=.5
 // ---------- Rodar una escena dentro de la partida
 const rodar=(planos,tema)=>new Promise(ok=>{const g=new T.Group();scene.add(g);let real=E;const cz=[caza.x,caza.z,caza.a,caza.o.visible]
   const luz=new T.Sprite(new T.SpriteMaterial({map:luzT,color:'#ffc36a',transparent:true,depthWrite:false,blending:T.AdditiveBlending}));luz.position.set(112.4,SUELO+6.2,71.4);g.add(luz);luz.visible=false
-  $('hud').hidden=$('box').hidden=$('toast').hidden=true;parar();modo='cine';sombraM.visible=false;planos=planos.map((p,i)=>({abre:36,...p,...(i===planos.length-1&&{negro:'sale'})}))
+  $('hud').hidden=$('box').hidden=$('toast').hidden=true;parar();modo='cine';sombraM.visible=marcaM.visible=false;planos=planos.map((p,i)=>({abre:36,...p,...(i===planos.length-1&&{negro:'sale'})}))
   cine={planos,i:-1,t:0,p:{d:0},a:{},g,cg:new T.Group(),destello:luz,faro:0,foco:5,tema,vivo:1,dice:null,
     fin(vista){if(!cine)return;scene.remove(g);luz.material.dispose();E=real;[caza.x,caza.z,caza.a]=cz;caza.o.visible=cz[3];for(const k in gente)gente[k].dice=0;sol.castShadow=cal>0;marO.visible=true;recoger();modo='telon';colocar();ok(vista)}}
   $('cine').hidden=false;otroPlano(cine);cuadroCine(0)})
@@ -88,7 +88,7 @@ let traidos=[]
 function acercar(o){if(!E.pie||o.parent!==barca)return;const de=foco&&!foco.zoom?atan2(foco.x-E.x,foco.z-E.z):cara;for(const [a,r] of [[.95,1],[-.95,1],[1.5,1],[-1.5,1],[2.3,1.1],[-2.3,1.1]]){const x=E.x+sin(de+a)*r,z=E.z+cos(de+a)*r;if(!pisable(x,z)||traidos.some(q=>hypot(q[0].position.x-x,q[0].position.z-z)<.7)||foco&&hypot(foco.x-x,foco.z-z)<.75)continue
   traidos.push([o,o.position.clone(),o.rotation.y]);scene.add(o);o.asiento=0;o.scale.multiplyScalar(1/.84);o.position.set(x,SUELO,z);andar(o,0,1);return}}
 function soltar(){if(girado){girado[0].rotation.y=girado[1];girado=null}for(const [o,p,r] of traidos)if(remeros.includes(o)){barca.add(o);o.position.copy(p);o.rotation.y=r;o.scale.multiplyScalar(.84)}else scene.remove(o);traidos=[];if(cine&&!cine.planos){const p=pos();recoger();mira.set(p.x,.8,p.z);zoom*=.82;panel=0}}
-function quienHabla(){const q=hablante||'',n=q.split(' · ').pop();if(q.startsWith('Tú'))return E.pie?yo:barca.getObjectByName('tim');const r=remeros.find(o=>NOM[o.quien]===n);if(r)return acercar(r),r
+function quienHabla(){const q=hablante||'',n=q.split(' · ').pop();if(q.startsWith('Tú'))return E.pie?yo:barca.getObjectByName('tim');const ac=campa?.g.find(m=>NOM[m.k]===n);if(ac)return ac.g;const r=remeros.find(o=>NOM[o.quien]===n);if(r)return acercar(r),r
   if(/Cazador|padre|Lobo$/.test(n)&&!gente.padre.visible&&caza.o.visible)return capitan;if(/padre|El Lobo|Cazador/.test(n)&&gente.padre.visible)return gente.padre;const g=foco&&[...Object.values(gente),...VECINOS.map(v=>v.g)].find(g=>g.position===foco);if(g&&g.visible)return g;return Object.entries(gente).find(([k,g])=>g.visible&&n.toLowerCase().startsWith(k)&&hypot(g.position.x-pos().x,g.position.z-pos().z)<14)?.[1]||null}
 // Para no tapar a nadie se mira la forma real de lo que hay cerca (paredes, techos, árboles, velas): se juntan sus triángulos y se lanzan rayos desde cada sitio posible de la cámara
 function triangulos(x,y,z,R){const l=[],c=new T.Vector3(x,y,z),e=new T.Sphere(),v=[0,1,2].map(()=>new T.Vector3()),ver=o=>{if(!o.visible||o.isSkinnedMesh)return;if(o.isMesh&&(o.material===solid||o.material===vidrio||o.material===glow)){const g=o.geometry,P=g.attributes.position,I=g.index;if(!g.boundingSphere)g.computeBoundingSphere();e.copy(g.boundingSphere).applyMatrix4(o.matrixWorld);if(e.center.distanceTo(c)<e.radius+R)for(let i=0,n=I?I.count:P.count;i<n;i+=3){v.forEach((q,k)=>q.fromBufferAttribute(P,I?I.getX(i+k):i+k).applyMatrix4(o.matrixWorld));const [a,b,d]=v;if(min(a.x,b.x,d.x)<x+R&&max(a.x,b.x,d.x)>x-R&&min(a.z,b.z,d.z)<z+R&&max(a.z,b.z,d.z)>z-R)l.push(a.x,a.y,a.z,b.x-a.x,b.y-a.y,b.z-a.z,d.x-a.x,d.y-a.y,d.z-a.z)}}for(const h of o.children)ver(h)};scene.updateMatrixWorld();ver(scene);return l}
@@ -104,7 +104,7 @@ function mejorToma(x,y,z,a0,o,{radios=[2.5,3.1,1.9],alturas=[.2,.75,1.5,2.4],gir
     if(m<(b?.[0]??99)&&(estorba(X,Z,o,Y)))m+=13;if(!b||m<b[0])b=[m,a,r,h]}
   return[b[1],b[2],b[3],b[0]]}
 // ¿Hay alguien entre la cámara y quien habla?
-const estorba=(x,z,o,y)=>[yo,capitan,...Object.values(gente),...remeros,barca.getObjectByName('tim')].some(g=>{if(g===o||!g?.visible||!E.pie&&g===yo)return false;cabeza(g,pC);const X=pA.x-x,Z=pA.z-z,u=clamp(((pC.x-x)*X+(pC.z-z)*Z)/(X*X+Z*Z),0,1);return u>0&&u<.97&&hypot(x+X*u-pC.x,z+Z*u-pC.z)<.4&&(y===undefined||y+(pA.y-y)*u<pC.y+1.25*(g.h?.[0]?.y0||.4)/.6*.62)})
+const estorba=(x,z,o,y)=>[yo,capitan,...Object.values(gente),...remeros,...(campa?.g.map(m=>m.g)||[]),barca.getObjectByName('tim')].some(g=>{if(g===o||!g?.visible||!E.pie&&g===yo)return false;cabeza(g,pC);const X=pA.x-x,Z=pA.z-z,u=clamp(((pC.x-x)*X+(pC.z-z)*Z)/(X*X+Z*Z),0,1);return u>0&&u<.97&&hypot(x+X*u-pC.x,z+Z*u-pC.z)<.4&&(y===undefined||y+(pA.y-y)*u<pC.y+1.25*(g.h?.[0]?.y0||.4)/.6*.62)})
 let toma=null,girado=null
 function encuadrar(){ // elige dónde va la cámara para esta frase
   const o=quienHabla(),p=pos(),otro=o===yo||o?.name==='tim'?foco||(E.pie?null:remeros[0]&&cabeza(remeros[0],pC)):E.pie?yo.position:cabeza(barca.getObjectByName('tim'),pC)
@@ -119,7 +119,7 @@ const lejosDeTodos=(x,z,d,yo_)=>[...Object.values(gente),...VECINOS.map(v=>v.g),
 function separar(){if(!E.pie||lejosDeTodos(E.x,E.z,.95))return;const a0=foco&&!foco.zoom?atan2(E.x-foco.x,E.z-foco.z):cara+PI,x0=foco&&!foco.zoom?foco.x:E.x,z0=foco&&!foco.zoom?foco.z:E.z
   for(const r of[1.05,1.3,1.6])for(const k of[0,.4,-.4,.8,-.8,1.2,-1.2,1.7,-1.7,2.3,-2.3,3.1]){const x=x0+sin(a0+k)*r,z=z0+cos(a0+k)*r;if(pisable(x,z)&&lejosDeTodos(x,z,.95)){E.x=x;E.z=z;return}}}
 function platica(dt){
-  if(!cine){separar();cine={foco:3};sombraM.visible=false;if(E.pie&&foco&&!foco.zoom)cara=atan2(foco.x-E.x,foco.z-E.z);toma=null}
+  if(!cine){separar();cine={foco:3};sombraM.visible=marcaM.visible=false;if(E.pie&&foco&&!foco.zoom)cara=atan2(foco.x-E.x,foco.z-E.z);toma=null}
   const cl=hablante+'|'+(foco?.x??'');if(!toma||toma.cl!==cl&&modo==='habla')toma={...encuadrar(),cl,t:0}
   const q=toma,as=innerWidth/innerHeight;q.t+=dt;const r=q.r*(1-(calm?0:.07*suave(q.t/7))),a=q.a+(calm?0:sin(q.t*.25)*.05);ojoC.set(q.x+sin(a)*r,max(q.h,.9),q.z+cos(a)*r);veC.set(q.x,q.y,q.z);// A bordo, quien habla se vuelve hacia nosotros
   if(girado&&girado[0]!==q.gira){girado[0].rotation.y=girado[1];girado=null}if(q.gira){girado||=[q.gira,q.gira.rotation.y];q.gira.rotation.y=q.a-.5-barca.rotation.y}
@@ -159,5 +159,5 @@ async function epilogo(){foco=null;const id=cualFinal(),l={...leal(),bruna:E.lea
 // Todo lo que lee la voz: lo usan herramientas/voces.js y la prueba. Con otra persona al mando cambian algunas palabras, y eso también se graba
 function narrado(){const s=new Set(),pon=t=>{s.add(t);s.add(LOBOS.reduce((s,[a,b])=>s.replaceAll(a,b),t))};for(const c of [COMIENZO,...Object.values(CINTAS),...Object.values(ULTIMOS)])for(const p of c)for(const l of p.dicen||[])if(typeof l==='string')pon(l);else if(!l[1])s.add(l[2])
   for(const o of [CAPUCHA,LIBRO,Object.values(AUSENTES),Object.values(FALTAS),Object.values(DESTINO).flat(),['Años después.']])o.forEach(pon)
-  for(const f of [vigilar,caer,despedir,finManada,atraparPuerto,paso456,pasoNiebla,pasoMarea,perderActos,perder456])for(const [,q] of String(f).matchAll(/telon\((.*?)(?:\(\)=>|null)/g))for(const [,x] of q.matchAll(/'([^']{25,})'/g))pon(x)
+  for(const f of [vigilar,caer,despedir,finManada,atraparPuerto,paso456,pasoNiebla,pasoMarea,perderActos,perder456,dormirCampa])for(const [,q] of String(f).matchAll(/telon\((.*?)(?:\(\)=>|null)/g))for(const [,x] of q.matchAll(/'([^']{25,})'/g))pon(x)
   return[...s]}

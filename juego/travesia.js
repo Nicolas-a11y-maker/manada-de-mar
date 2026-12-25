@@ -3,7 +3,7 @@
 let ev=null,tEv=36,aOscuras=0,corr=0,nieEv=0,platicaM=null,tPl=7
 const SIN_SUCESOS=[7,10,12,13,14,15,19,22,23,25,26,30,31,35,36,38],marCalmo=()=>!E.pie&&E.cap>=3&&!SIN_SUCESOS.includes(E.cap)&&!bat.on&&caza.modo!==1&&!E.busca&&E.tortuga!==1
 // Lo que empuja al barco de más: seguir a los delfines, una corriente comprada, la mesa de cartas
-const impulso=()=>(corr?1.28:1)*(E.corriente>0?1.15:1)*(E.rincon&8?1.08:1)
+const impulso=()=>(corr?1.28:1)*(E.corriente>0?1.15:1)*(E.rincon&8?1.08:1)*(E.brio>0?1.1:1)*ganas()*(1-averia()*.28)
 // Un punto de mar abierto hacia adelante
 function mirarMar(r0,r1,ang){const [Z0,Z1]=limZ();for(let i=0;i<50;i++){const a=E.bh+(Math.random()*2-1)*ang,r=r0+Math.random()*(r1-r0),x=E.bx+cos(a)*r,z=E.bz-sin(a)*r;if(x>LIM.x0+4&&x<(E.cap<9?174:LIM.x1-4)&&z>Z0+4&&z<Z1-4&&agua(x,z)>5&&agua((x+E.bx)/2,(z+E.bz)/2)>2&&caja(x,z)>20&&!(E.cap<12&&hypot(x-LOBO.x,z-LOBO.z)<LOBO.r+8))return[x,z]}return null}
 

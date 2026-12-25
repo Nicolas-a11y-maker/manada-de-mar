@@ -87,10 +87,13 @@ const sinHornear={},deTexto=(t,C)=>new C(Uint8Array.from(atob(t),c=>c.charCodeAt
 const LADOS={manga:1,puno:1,mano:1,pierna:1,bota:1},hechas={}
 // fino: para las escenas de cerca. En el juego se ve pequeño y alcanza con menos puntos
 const GRANO={cara:.03,pelo:.034,barba:.03,cejas:.016,mano:.03,cuello:.03,cinto:.034,capa:.036,tricornio:.036,galon:.036,ribete:.034,casco3:.034,penacho:.04,pluma:.04}
-function capa3(n,fino,arg){const k=n+(fino?'+':'')+(arg||'');return hechas[k]||=(()=>{const m=horneada(k,()=>aligera(esculpe(CAPAS[n](arg||1),(GRANO[n]||.042)*(fino?.62:1)),fino?.5:n==='cara'?.4:n==='bota'||n==='cinto'?.4:.24));return LADOS[n]?[m,otroLado(m)]:[m]})()}
+function capa3(n,fino,arg){const k=n+(fino?'+':'')+(arg||'');return hechas[k]||=(()=>{const m=horneada(k,()=>aligera(esculpe(CAPAS[n](arg||1),(GRANO[n]||.042)*(fino?.62:1)),fino?.5:n==='cara'?.4:n==='bota'||n==='cinto'?.4:.24));if(n==='capa'){m.P=m.P.map((v,i)=>i%3===1?v:i%3===2?v*1.09-.012:v*1.05) // un poco por fuera del abrigo, y sin forro: asomaba a manchas por la espalda
+    const fu=i=>m.N[i*3]*m.P[i*3]+m.N[i*3+2]*m.P[i*3+2]>-.04,I=[];for(let i=0;i<m.I.length;i+=3)if(fu(m.I[i])||fu(m.I[i+1])||fu(m.I[i+2]))I.push(m.I[i],m.I[i+1],m.I[i+2]);m.I=I}return LADOS[n]?[m,otroLado(m)]:[m]})()}
 
+// De qué está hecha cada capa (2 piel, 3 tela, 4 cuero, 5 pelo, 6 metal) y qué prenda es, para saber dónde van sus costuras
+const HECHO={cara:2,mano:2,cejas:5,pelo:5,melena:5,barba:5,nuca:5,bota:4,cinto:4,galon:6,casco3:6,peto:6,ribete:5,gorroPiel:5,penacho:5,pluma:5},PRENDA={abrigo:1,manga:2,capucha:3,capa:4,delantal:5}
 function person(b,x,y,z,r,o={}){const k=o.s||.62,sk=SK[o.k||0],c=o.c||'#e4572e',c2=tono2(c,.68),pn=o.pn||'#39405e',pelo=o.h==='band'||o.h==='piel'||o.h==='chef'?'#3a2620':o.hc||WK;const old=[b.x,b.y,b.z,b.r,b.s],co=cos(b.r),si=sin(b.r),H=n=>{b.h=n;return b};b.at(b.x+(x*co+z*si)*b.s,b.y+y*b.s,b.z+(-x*si+z*co)*b.s,b.r+r,b.s*k)
-  const pon=(n,col,a)=>{for(const m of capa3(n,o.fino,a))b.piel(m,col)}
+  const pon=(n,col,a)=>{for(const m of capa3(n,o.fino,a))b.piel(m,col,HECHO[n]||3,PRENDA[n]||6)}
   pon('cara',sk);pon('cejas',tono2(pelo,.8));pon('abrigo',c);pon('cuello',c2);pon('cinto',WK);pon('manga',c);pon('puno',o.mg||c2);pon('mano',sk);pon('pierna',pn);pon('bota','#4a2f24')
   // Ojos y boca: huesos aparte para parpadear y hablar
   const e=k<.56?1.2:1,F=n=>SP(o.fino?n:max(4,n*.55|0));H(13);for(const s of[-1,1])b.add(F(12),'#f6efe6',s*.08,1.541,.171,.036*e,.04*e,.02,0,s*.22).add(F(10),'#33201a',s*.077,1.54,.184,.023*e,.03*e,.0125,0,s*.16).add(F(5),'#ffffff',s*.077+.009,1.552,.196,.007*e).add(F(8),'#2b1a18',s*.081,1.541+.034*e,.175,.037*e,.0065,.016,0,s*.22,-s*.05)

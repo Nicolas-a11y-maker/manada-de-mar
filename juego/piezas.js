@@ -18,17 +18,52 @@ float ruido(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mi
 {const k='shadowmap_pars_fragment',c='uv -= f * texelSize;',s=T.ShaderChunk[k];if(s.split(c).length===2)T.ShaderChunk[k]=s.replace(c,c+`
 float e4=texture2DCompare(shadowMap,uv+vec2(-dx,-dy),shadowCoord.z)+texture2DCompare(shadowMap,uv+vec2(2.*dx,-dy),shadowCoord.z)+texture2DCompare(shadowMap,uv+vec2(-dx,2.*dy),shadowCoord.z)+texture2DCompare(shadowMap,uv+2.*texelSize,shadowCoord.z)+texture2DCompare(shadowMap,uv,shadowCoord.z);
 if(e4<.5)return 0.;if(e4>4.5)return 1.;`)}
-const luzU={uT:{value:0},uNu:{value:0},uCi:{value:new T.Color()},uRef:{value:0},uRl:{value:.035},uAz:{value:CUBO},uHaz:{value:new T.Color()}},MATS=[]
-function vivo(o){const m=new T.MeshPhongMaterial({vertexColors:true,side:T.DoubleSide,shininess:14,specular:'#15151c',...o});m.defines={NIVEL:2};MATS.push(m);m.onBeforeCompile=s=>{Object.assign(s.uniforms,luzU)
-  s.vertexShader='uniform float uT;varying vec3 vL,vM;\nfloat position_onda(vec2 p){return sin(uT*6.+p.x*5.+p.y*5.)+sin(uT*3.7+p.x*2.3)*.5;}\n'+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position;vL=position;float vi=length(normal);if(vi>1.02){vec2 vm=(modelMatrix*vec4(position,1.)).xz;float vf=vi>1.06?.085*position_onda(vm):.0;transformed.xz+=vi>1.06?vec2(.3,1.)*vf:vec2(sin(uT*1.7+vm.x*.9+vm.y*.6)+sin(uT*3.1+vm.x*2.7)*.4,cos(uT*1.4+vm.y*1.1))*.035;}').replace('#include <project_vertex>','vM=(modelMatrix*vec4(transformed,1.)).xyz;\n#include <project_vertex>')
-  s.fragmentShader='uniform float uT,uNu,uRef,uRl;uniform vec3 uCi,uHaz;varying vec3 vL,vM;\n'+RUIDO+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+const luzU={uT:{value:0},uNu:{value:0},uCi:{value:new T.Color()},uRef:{value:0},uRl:{value:.035},uAz:{value:CUBO},uHaz:{value:new T.Color()},uRim:{value:new T.Color()}},MATS=[]
+// La ropa vista de cerca. Cada punto de una figura sabe qué es (2 piel, 3 tela, 4 cuero, 5 pelo, 6 metal) y dónde está en el cuerpo:
+// con eso se pintan la trama, las costuras, el dobladillo oscuro y la sal y el barro de los bajos. Solo el metal brilla
+const TELA=`
+  float brillo=1.;vec3 tp=vT.xyz;float ti=floor(vT.w+.5),px=max(fwidth(tp.x),max(fwidth(tp.y),fwidth(tp.z)));
+  if(ti>1.5&&uRef<.5){float cerca=1.-smoothstep(.004,.011,px),man=ruido(tp*vec3(6.,4.,6.)+3.),ax=abs(tp.x);vec3 c0=diffuseColor.rgb;
+    if(ti<2.5){brillo=.12;}
+    else if(ti<3.5){brillo=0.;
+      float tr=sin((tp.x+tp.z)*420.+sin(tp.y*31.)*.8)*sin(tp.y*420.+sin(tp.x*27.)*.8);c0*=1.+tr*(.03+.06*man)*cerca;                                   // trama de lana
+      c0*=.9+.2*ruido(tp*vec3(26.,5.,26.));c0*=.93+.14*man;                                               // caída de la tela y desgaste
+      float cos_=0.,g=.0018+px*.5,pt=smoothstep(-.2,.1,sin(tp.y*210.)),ph=smoothstep(-.2,.1,sin((ax+tp.z)*210.));
+      if(vE<1.5){cos_=max((1.-smoothstep(g,g*2.,abs(tp.z+.012)))*step(.1,ax)*pt,(1.-smoothstep(g,g*2.,abs(tp.y-.522)))*ph); // costado y dobladillo
+        float bx=abs(ax-.115),by=abs(tp.y-.645),bo=max(bx-.046,by-.04);if(tp.z>.05){cos_=max(cos_,(1.-smoothstep(g,g*2.,abs(bo+.007)))*(bx-.046>by-.04?pt:ph));c0*=1.-.2*(1.-smoothstep(.0,.012,abs(bo-.004)));} // bolsillos
+        c0*=1.-.42*smoothstep(.53,.485,tp.y);}
+      else if(vE<2.5){cos_=(1.-smoothstep(g,g*2.,abs(tp.y-1.135-(ax-.23)*.5)))*ph;c0*=1.-.25*smoothstep(.84,.8,tp.y);} // hombro y codo
+      else if(vE<3.5){float r=length(vec2(tp.x/.158,(tp.y-1.488)/.19));if(tp.z>.0){cos_=(1.-smoothstep(.015,.035,abs(r-1.2)))*(abs(tp.y-1.488)<.1?pt:ph);c0*=1.-.3*(1.-smoothstep(.0,.16,abs(r-1.02)));}c0*=1.-.35*smoothstep(1.23,1.165,tp.y);} // capucha
+      else if(vE<4.5){cos_=(1.-smoothstep(g,g*2.,abs(tp.y-.505)))*ph;c0*=1.-.4*smoothstep(.54,.46,tp.y);} // capa
+      c0=mix(c0,c0*1.6+.04,cos_*.5*(1.-smoothstep(.006,.014,px)));
+      float su=smoothstep(.72,.46,tp.y)*(.35+.75*man);c0=mix(c0,vec3(.3,.235,.18)*(.6+.5*dot(c0,vec3(.6))),clamp(su,0.,1.)*.5);}
+    else if(ti<4.5){brillo=.35;float gr=ruido(tp*vec3(70.,45.,70.));c0*=.82+.36*gr*cerca+.18*(1.-cerca);c0*=1.+.5*smoothstep(.62,.8,man);
+      float su=smoothstep(.2,.02,tp.y)*(.45+.8*man);c0=mix(c0,vec3(.46,.38,.29),clamp(su,0.,1.)*.55);
+      c0=mix(c0,vec3(.72,.7,.64),(1.-smoothstep(.0,.014,abs(tp.y-.17-.05*man)))*.28*smoothstep(.35,.6,man));}      // la raya de sal
+    else if(ti<5.5){brillo=.15;c0*=.86+.28*ruido(tp*vec3(48.,9.,48.));}
+    else{brillo=5.;c0*=.86+.28*ruido(tp*vec3(20.,30.,20.));}
+    diffuseColor.rgb=c0;}
+`
+function vivo(o){const m=new T.MeshPhongMaterial({vertexColors:true,side:T.DoubleSide,shininess:14,specular:'#15151c',...o});m.defines={NIVEL:2};if(o?.skinning&&CUBO)m.defines.FIGURA=1;MATS.push(m);m.onBeforeCompile=s=>{Object.assign(s.uniforms,luzU)
+  s.vertexShader='uniform float uT;varying vec3 vL,vM;\n#ifdef FIGURA\nattribute vec4 tela;attribute float prenda;varying vec4 vT;varying float vE;\n#endif\nfloat position_onda(vec2 p){return sin(uT*6.+p.x*5.+p.y*5.)+sin(uT*3.7+p.x*2.3)*.5;}\n'+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position;vL=position;\n#ifdef FIGURA\nvT=tela;vE=prenda;\n#endif\nfloat vi=length(normal);if(vi>1.02){vec2 vm=(modelMatrix*vec4(position,1.)).xz;float vf=vi>1.06?.085*position_onda(vm):.0;transformed.xz+=vi>1.06?vec2(.3,1.)*vf:vec2(sin(uT*1.7+vm.x*.9+vm.y*.6)+sin(uT*3.1+vm.x*2.7)*.4,cos(uT*1.4+vm.y*1.1))*.035;}').replace('#include <project_vertex>','vM=(modelMatrix*vec4(transformed,1.)).xyz;\n#include <project_vertex>')
+  s.fragmentShader='uniform float uT,uNu,uRef,uRl;uniform vec3 uCi,uHaz,uRim;varying vec3 vL,vM;\n#ifdef FIGURA\nvarying vec4 vT;varying float vE;\n#endif\n'+RUIDO+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
 #if NIVEL>0
   float rl=0.;if(uRef<.5){ // en el reflejo del agua la veta no se distingue
   float ve=ruido(vL*vec3(3.1,7.,3.1));
 #if NIVEL>1
   ve=ve*.6+ruido(vL*vec3(11.,19.,11.))*.4;rl=ve;diffuseColor.rgb*=1.-uNu*.2*smoothstep(.5,.72,ruido(vec3(vM.x*.07+uT*.05,3.,vM.z*.07)));
 #endif
+#ifdef FIGURA
+  diffuseColor.rgb*=vT.w>1.5&&vT.w<2.5?.96+.08*ve:.87+.26*ve;}
+#else
   diffuseColor.rgb*=.87+.26*ve;}
+#endif
+#endif
+#if defined(FIGURA)&&NIVEL>1
+${TELA}
+#endif`).replace('#include <specularmap_fragment>',`#include <specularmap_fragment>
+#if defined(FIGURA)&&NIVEL>1
+  specularStrength=brillo;
 #endif`).replace('#include <normal_fragment_maps>',CUBO?`
 #if NIVEL>1
   // Relieve suave: la misma veta levanta un poco la superficie, para que nada parezca plástico liso
@@ -38,6 +73,9 @@ function vivo(o){const m=new T.MeshPhongMaterial({vertexColors:true,side:T.Doubl
   {float mx=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b)),te=.5+.34*(1.-exp((.5-mx)/.34));if(mx>.5)outgoingLight*=mix(te/mx,1.,uNu);}
 #if NIVEL>0
   float bo=1.-clamp(normal.z,0.,1.);outgoingLight+=uCi*diffuseColor.rgb*bo*bo*bo*.55;
+#ifdef FIGURA
+  outgoingLight+=uRim*(min(diffuseColor.rgb,vec3(.42))+.06)*smoothstep(.45,1.,bo)*smoothstep(-.35,.6,normal.y+normal.x*.45); // al hablar, una luz de contra separa la figura del fondo
+#endif
 #endif
   if(!isOrthographic&&uHaz.r>0.)outgoingLight=mix(outgoingLight,uHaz,smoothstep(16.,120.,length(vViewPosition))*.72); // el aire azulea lo lejano`)};return m}
 const solid=vivo(),solidH=vivo({skinning:true}),glow=new T.MeshBasicMaterial({vertexColors:true}),glowH=new T.MeshBasicMaterial({vertexColors:true,skinning:true}),vidrio=new T.MeshBasicMaterial({vertexColors:true})
@@ -91,12 +129,12 @@ class Build{
   trozos(p){const G=new T.Group(),K=12;this.q.forEach((q,i)=>{const m=new Map();for(let t=0;t<q[3].length;t+=3){const a=t*3,k=floor((q[0][a]+q[0][a+3]+q[0][a+6])/3/K)*999+floor((q[0][a+2]+q[0][a+5]+q[0][a+8])/3/K);let s=m.get(k);if(!s)m.set(k,s=[[],[],[],[]]);for(let j=0;j<3;j++)for(let e=a;e<a+9;e++)s[j].push(q[j][e]);s[3].push(0,0,0)}
     for(const s of m.values()){const b=new Build();b.trozo=1;b.q[i]=s;const g=b.done();for(const o of [...g.children]){o.updateMatrix();o.matrixAutoUpdate=false;G.add(o)}}});p?.add(G);return G}
   // Piel esculpida (figuras.js): va en la misma malla, con el peso de sus huesos
-  piel(m,col){(this.pieles||=[]).push([m,col,[this.x,this.y,this.z,this.r,this.s]]);return this}
-  sumarPieles(q,ix,w,I){const [P,N,C]=q,c=new T.Color();for(const [m,col,[x,y,z,r,s]] of this.pieles){const n0=P.length/3,co=cos(r),si=sin(r);c.set(col);for(let i=0;i<m.K.length;i++){const a=m.P[i*3]*s,e=m.P[i*3+1]*s+y,d=m.P[i*3+2]*s,u=m.N[i*3],v=m.N[i*3+2],k=(.64+.36*suave((e-this.base)/1.15))*(m.N[i*3+1]<-.4?.8:1)*m.K[i];P.push(a*co+d*si+x,e,-a*si+d*co+z);N.push(u*co+v*si,m.N[i*3+1],-u*si+v*co);C.push(c.r*k,c.g*k,c.b*k)}
+  piel(m,col,ti=1,pr=0){(this.pieles||=[]).push([m,col,[this.x,this.y,this.z,this.r,this.s],ti,pr]);return this}
+  sumarPieles(q,ix,w,I,te,en){const [P,N,C]=q,c=new T.Color();for(const [m,col,[x,y,z,r,s],ti,pr] of this.pieles){const n0=P.length/3,co=cos(r),si=sin(r);c.set(col);for(let i=0;i<m.K.length;i++){const a=m.P[i*3]*s,e=m.P[i*3+1]*s+y,d=m.P[i*3+2]*s,u=m.N[i*3],v=m.N[i*3+2],k=(.64+.36*suave((e-this.base)/1.15))*(m.N[i*3+1]<-.4?.8:1)*m.K[i];P.push(a*co+d*si+x,e,-a*si+d*co+z);N.push(u*co+v*si,m.N[i*3+1],-u*si+v*co);C.push(c.r*k,c.g*k,c.b*k);if(te){te.push(m.P[i*3],m.P[i*3+1],m.P[i*3+2],ti);en.push(pr)}}
     for(const i of m.I)I.push(i+n0);if(ix){for(const j of m.J)ix.push(j);for(const j of m.W)w.push(j)}}}
   done(p,H,k=1){if(!H&&!this.pieles&&!this.trozo&&this.q[0][3].length>4e4)return this.trozos(p);const G=new T.Group();let sk=null;if(H){const hs=H.map(()=>new T.Bone());H.forEach(([pa,x,y,z],i)=>{const q=pa<0?[0,0,0,0]:H[pa];hs[i].position.set((x-q[1])*k,(y-q[2])*k,(z-q[3])*k);hs[i].y0=hs[i].position.y;if(pa>=0)hs[pa].add(hs[i])});G.add(hs[0]);G.updateMatrixWorld(true);sk=new T.Skeleton(hs);G.h=hs}
-    this.q.forEach((q,i)=>{const pi=!i&&this.pieles;if(!q[0].length&&!pi)return;const g=new T.BufferGeometry(),I=compartir(q),n=q[3].length,ix=[],w=[];if(H)for(let j=0;j<n;j++){ix.push(q[3][j],0,0,0);w.push(1,0,0,0)}if(pi){const l=[...I.array];this.sumarPieles(q,H&&ix,w,l);g.setIndex(l)}else g.setIndex(I);['position','normal','color'].forEach((n,j)=>g.setAttribute(n,new T.Float32BufferAttribute(q[j],3)));let o
-      if(H){g.setAttribute('skinIndex',new T.Uint16BufferAttribute(ix,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(w,4));o=new T.SkinnedMesh(g,i?glowH:solidH);o.bind(sk,new T.Matrix4());g.computeBoundingSphere();g.boundingSphere.radius*=1.7}else o=new T.Mesh(g,[solid,glow,vidrio][i])
+    this.q.forEach((q,i)=>{const pi=!i&&this.pieles;if(!q[0].length&&!pi)return;const g=new T.BufferGeometry(),I=compartir(q),n=q[3].length,ix=[],w=[],te=H&&[],en=[];if(H)for(let j=0;j<n;j++){ix.push(q[3][j],0,0,0);w.push(1,0,0,0);te.push(0,0,0,1);en.push(0)}if(pi){const l=[...I.array];this.sumarPieles(q,H&&ix,w,l,te,en);g.setIndex(l)}else g.setIndex(I);['position','normal','color'].forEach((n,j)=>g.setAttribute(n,new T.Float32BufferAttribute(q[j],3)));let o
+      if(H){if(pi){g.setAttribute('tela',new T.Float32BufferAttribute(te,4));g.setAttribute('prenda',new T.Float32BufferAttribute(en,1))}g.setAttribute('skinIndex',new T.Uint16BufferAttribute(ix,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(w,4));o=new T.SkinnedMesh(g,i?glowH:solidH);o.bind(sk,new T.Matrix4());g.computeBoundingSphere();g.boundingSphere.radius*=1.7}else o=new T.Mesh(g,[solid,glow,vidrio][i])
       o.castShadow=o.receiveShadow=!i;if(!i)o.layers.enable(H?2:1);/* capas 1 y 2: lo que se refleja en el agua */G.add(o)});p?.add(G);return G}
 }
 // ---------- Personas. Huesos: [padre,x,y,z]. 0 cadera 1 torso 2 cabeza 3-4 brazos 5-6 antebrazos 7-8 muslos 9-10 piernas 11 capa 12 boca 13 ojos 14 punta de la capa
