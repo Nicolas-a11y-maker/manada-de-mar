@@ -1,0 +1,44 @@
+// Lo de la 1.13: barco por partes, piezas raras, niveles de la Manada, volcán con caminos cortados, investigación, reliquias, sal, carga fina y nombres. Uso: node herramientas/prueba-mejoras.js
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),assert=require('assert'),J=path.resolve(__dirname,'../juego')
+const ok=(t,v)=>{assert(v,t);console.log('bien: '+t)}
+// Todos los nombres que hablan, de principio a fin. Si aparece otro, o es alguien nuevo o es un error
+const ELENCO=['Tú','Lobezno','Nilo','Berta','Tomás','Vera','Simón','Bruna','Alma','Tu padre','El Cazador','El Lobo','Remedios','Fermín','Cosme','Pepito Pérez','Doña Inés','Nerea','Edelmira','Ulises','Casilda','Valdés','Almiranta Salcedo','El viejo Pío','Lila','Tina','Marga','Bastián','Candelario','Guardia','Mensajero','Hoja rota','Carta de tu padre','El lobo de piedra','Fin','Hombre con barba','Mujer con abrigo','Mujer de gris','Mujer de pelo gris','Niño']
+{const raros=new Set();for(const f of fs.readdirSync(J).filter(f=>f.endsWith('.js')&&!['voces.js','formas.js','three.min.js','choques.js','menu.js'].includes(f))){const t=fs.readFileSync(J+'/'+f,'utf8');for(const m of t.matchAll(/\bdi\('([^']+)'/g))if(!ELENCO.includes(m[1]))raros.add(m[1]+' en '+f);for(const c of t.matchAll(/charla\(\[(.*?)\]\)/gs))for(const m of c[1].matchAll(/\['([A-ZÁÉÍÓÚÑ][^']*)','/g))if(!ELENCO.includes(m[1]))raros.add(m[1]+' en '+f)}
+ok('los nombres coinciden en todo el juego: '+[...raros],!raros.size)}
+;(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']}),err=[],p=await(await b.newContext({viewport:{width:844,height:390},hasTouch:true,reducedMotion:'reduce'})).newPage();p.on('pageerror',e=>err.push(e.stack.slice(0,300)))
+  await p.addInitScript(()=>{window.requestAnimationFrame=()=>0});await p.goto('file://'+J+'/index.html')
+  const r=await p.evaluate(async()=>{dibujar=()=>{};telon=async()=>{modo='telon';setTimeout(()=>modo='juego',90)};AJ.auto=0;let T0=1e6;const R={},vv=n=>{for(let i=0;i<n;i++)cuadro(T0+=40)},espe=async f=>{for(let i=0;i<400&&!f();i++)await new Promise(r=>setTimeout(r,12));if(!f())throw Error('espera '+f+' modo '+modo)},pon=o=>{E={...nuevo(),mal:{},fogata:{},partes:{},xp:{},via:{},hoy:{},hitos:50,intro:1,tuto:1,cap:27,nivel:2,nilo:2,berta:2,vera:2,simon:2,bruna:2,pie:0,bx:95,bz:42,hora:.45,dia:3,nc:6,na:6,nm:40,oro:400,comida:90,agua:90,carpa:1,lealtadNilo:1,lealtadBerta:1,lealtadBruna:2,...o};cerrar();$('menu').hidden=true;entrarAlJuego();modo='juego';$('hud').hidden=false;armarBarca();campa=null;ev=null;tEv=99;caza.modo=0;caza.frio=0;ant=T0;porDecir.length=0;vv(3)}
+    const elige=async(...l)=>{for(const s of l){await espe(()=>modo==='habla'&&[...$('opts').children].some(o=>o.textContent.startsWith(s)||s==='*'));const o=[...$('opts').children];(o.find(o=>o.textContent.startsWith(s))||o[0]).click();await new Promise(r=>setTimeout(r,20))}},pasa=async()=>{for(let i=0;i<300&&modo==='habla';i++){if($('opts').children.length===1)$('opts').firstChild.click();else if($('opts').children.length>1)return;await new Promise(r=>setTimeout(r,12))}}
+    // Barco
+    pon({});const v0=impulso(),a0=aguante();E.bh=aire.a+PI;const c0=aFavor();R.sinRara=[mejorar(0),mejorar(0),mejorar(0),E.partes.velas,E.oro,E.nm];darRara(0);R.conRara=[mejorar(0),mejorar(0),E.partes.velas];R.vela=[impulso()/v0,aFavor()>c0];E.partes.casco=3;E.casco=100;golpe(20);R.casco=100-E.casco;E.partes.bodega=3;R.cabe=CABE();E.oro=0;E.favor=1;R.favor=[mejorar(2),mejorar(2,1),E.favor]
+    E.partes={velas:9,casco:'x',otra:3};R.raro=[parte('velas'),parte('casco')];pon({nivel:1,partes:{velas:3}});R.sinGoleta=parte('velas')
+    // Lo más mejorado posible sigue teniendo tope
+    pon({partes:{velas:3},via:{tu:2},rincon:8,xp:{tu:20}});R.tope=impulso()/v0
+    // Manada: cuatro lecciones por día, tres niveles, un camino
+    pon({});for(let i=0;i<9;i++)practica('nilo');R.dia=E.xp.nilo;for(let d=0;d<9;d++){E.dia++;for(let i=0;i<9;i++)practica('nilo')}R.nivel=[E.xp.nilo,nivelDe('nilo'),pericia('nilo')];verCamino('nilo');[...$('hoja').querySelectorAll('button')].find(b=>b.textContent==='Sombra').click();R.camino=[E.via.nilo,via('nilo',2),via('nilo',1)];E.mal.nilo='fiebre';R.mal=[pericia('nilo'),via('nilo',2)];cerrar();modo='juego'
+    // Vivir la historia enseña a todos
+    pon({cap:9,hitos:8,xp:{tu:3,nilo:3}});R.vivido=[E.xp.tu,nivelDe('nilo'),E.xp.berta]
+    // Volcán: humo agachado no daña, el sur se cierra, y la promesa cuenta
+    pon({cap:21,pie:1,x:56,z:290,lava:190,prio:1,hora:.5});while(!cerrado(CORTES[0]))vv(5);E.x=56.5;E.z=290.5;E.vida=100;agachado=0;vv(20);const h1=E.vida;agachado=1;E.vida=100;vv(20);R.humo=[h1<97,E.vida];agachado=0;R.sur=[cerrado(CORTES[2])];E.x=63;E.z=309;viene(2,'Lila');viene(4,'Tina');R.promesa=[E.promesa,E.lealtadNilo];E.lava=LAVA_T()*.4;vv(2);R.sur.push(cerrado(CORTES[2]));E.x=48.5;E.z=311;E.vida=100;vv(20);R.quema=E.vida
+    pon({cap:21,pie:1,x:66,z:309,lava:LAVA_T()*.4505,prio:2,vecinos:28,lealtadBerta:2});vv(80);R.rota=[E.promesa,E.lealtadBerta];hAlma();await elige('Nos vamos');await pasa();await espe(()=>modo==='juego');R.dejar=[E.cap,E.dejados,E.lealtadBerta]
+    // Investigación: cuatro pistas cruzadas, señalar mal ofende, y dos verdades
+    pon({cap:33,pie:1,x:310,z:327,hojas:0});for(const [i,l] of TESTIGOS){let q=null;const g=CALLADOS[i].position;E.x=g.x+.4;E.z=g.z+.4;buscar78((x,z,r,t,f)=>{if(t==='Preguntar'&&hypot(x-g.x,z-g.z)<.1)q=f});for(let n=0;n<3;n++)q()}R.p1=E.pistas;pista(0);mirarFarol();R.p2=E.pistas
+    let q=acusar();await elige('Fue Casilda','*','Fue Edelmira');await pasa();await elige('Que se sepa');await pasa();R.caso=[await q,E.verdad,E.culpa,E.lealtadNilo,E.raras>>5&1]
+    pon({cap:34,pistas:1});q=acusar();await elige('Sigo');R.sigue=[await q,E.caso]
+    // Reliquias en su sitio, y con efecto; sal; festín
+    const sitio=(x,z)=>[[.9,0],[-.9,0],[0,.9],[0,-.9]].some(([a,b])=>pisable(x+a,z+b));R.sitios=[...RELIQ.map(q=>[q[0],q[1]]),SALINA,FAROL7].filter(([x,z])=>!sitio(x,z)).join('|');pon({cap:9,pie:1});for(const i of RELIQ.keys()){excavar(i);const f=pez.fin;pez=null;modo='juego';$('fish').hidden=true;f(true);seguir();modo='juego'}R.reliq=[E.reliq,E.favor];E.corriente=0;E.pie=1;subir();R.ruta=E.corriente
+    pon({sal:1,esp:1,mal:{nilo:'fiebre',berta:'hambre'}});cocinar(5);R.festin=[malos().length,E.sal,E.esp,E.nc];pon({sal:1});salar();R.salar=[E.sal,E.ahu]
+    // Carga fina: revisan, y cada salida cuesta algo distinto
+    const rev=async(s,o={})=>{pon({fardo:2,oro:50,...o});embargo();await elige(s);await espe(()=>modo!=='habla');await new Promise(r=>setTimeout(r,30));const x=[E.fardo,E.oro,modo];await espe(()=>modo==='juego');return x};R.mar=await rev('Tirarla');R.paga=await rev('«Se');R.abre=await rev('Abrir');pon({fardo:2,sale:[95,42],fx:0,fz:0});E.oro=0;esconderFardo();R.entrega=[E.oro,E.raras>>3&1]
+    // La vela y el faro ya no piden acarrear: piden pulso
+    pon({cap:4,nivel:0,nm:2,pie:1});vela();R.vela2=[modo,pez?.w];pez=null;$('fish').hidden=true;modo='juego';pon({cap:6,nivel:1,nm:0,pie:1});encender();R.faro=modo;pez=null;$('fish').hidden=true;modo='juego'
+    return R})
+  console.log(JSON.stringify(r));const cerca=(a,b,e=.02)=>Math.abs(a-b)<e
+  ok('el nivel 3 pide su pieza rara y gasta lo justo',r.sinRara.join()==='true,true,false,2,370,33'&&r.conRara.join()==='true,false,3'&&cerca(r.vela[0],1.12)&&r.vela[1]);ok('el casco aguanta, la bodega crece y el favor paga las monedas',cerca(r.casco,14,.5)&&r.cabe===14&&r.favor.join()==='false,true,0')
+  ok('datos raros y barcos chicos no rompen nada',r.raro.join()==='3,0'&&r.sinGoleta===0);ok('todo al máximo tiene tope',r.tope<1.4);ok('cuatro lecciones por día, tres niveles y un camino',r.dia===4&&r.nivel.join()==='20,3,3'&&r.camino.join()==='2,true,false'&&r.mal.join()==='0,false')
+  ok('vivir la historia enseña a todos',r.vivido.join()==='4,1,1')
+  ok('bajo el humo se pasa agachado; el sur se cierra y quema',r.humo[0]&&r.humo[1]>98&&r.sur.join()==='false,true'&&r.quema<85);ok('lo prometido cuenta, y dejar gente también',r.promesa.join()==='1,2'&&r.rota.join()==='2,1'&&r.dejar.join()==='22,3,1')
+  ok('las pistas se cruzan, señalar mal ofende y la verdad pesa',r.p1===6&&r.p2===15&&r.caso.join()==='true,1,8,2,1'&&r.sigue.join()==='false,0')
+  ok('se llega a cada reliquia, y sirven',!r.sitios&&r.reliq.join()==='255,1'&&r.ruta>=25);ok('festín y sal',r.festin.join()==='0,0,0,3'&&r.salar.join()==='0,4')
+  ok('la carga fina: tirarla, pagar, entregarla o que la vean',r.mar[0]===0&&r.mar[1]===50&&r.paga[0]===2&&r.paga[1]===35&&r.abre[2]==='telon'&&r.entrega.join()==='45,1');ok('la vela y el faro piden pulso, no acarreo',r.vela2[0]==='pesca'&&r.faro==='pesca')
+  assert.deepEqual(err,[]);console.log('Todo bien');await b.close()})().catch(e=>{console.error('FALLO',e.message);process.exit(1)})

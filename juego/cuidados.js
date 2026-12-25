@@ -2,7 +2,7 @@
 // Cuidar a la Manada: cada quien puede pasarla mal por su cuenta, la comida fresca se pasa y, cuando no alcanza, tú repartes.
 // Nada de barras por persona: un estado corto, un bono que se pierde y una manera clara de atenderlo.
 const MALES={hambre:{es:'tiene hambre',c:'Darle de comer · 1 comida',puede:()=>E.nc>0,no:'No te queda comida.',cura(){E.nc--}},
-  fiebre:{es:'tiene fiebre',c:'Cuidar · 2 agua',puede:()=>E.na>1,no:'Hacen falta 2 de agua.',cura(){E.na-=2}},
+  fiebre:{es:'tiene fiebre',get c(){return via('berta',2)?'Dar un remedio':'Cuidar · 2 agua'},puede:()=>E.na>1||via('berta',2),no:'Hacen falta 2 de agua.',cura(){if(!via('berta',2))E.na-=2}},
   cansancio:{es:'no puede con el sueño',no:'Duerman con fuego o en una casa.'},
   enojo:{es:'no olvida cómo repartiste',c:'Darle tu parte · 1 comida',puede:()=>E.nc>0,no:'No te queda comida. También ayuda hablar junto al fuego.',cura(){E.nc--}}}
 // Lo que se pierde mientras alguien está mal; además, el barco va un poco más lento
@@ -14,8 +14,8 @@ const malos=()=>Object.keys(E.mal).filter(k=>MALES[E.mal[k]]&&abordo(k)&&E.jefe!
 // Como mucho dos a la vez: esto es para cuidarlos, no para llevar cuentas
 function enferma(tipo,k){if(malos().length>1||E.cap<4)return false;const l=otros().filter(q=>!E.mal[q]&&!(tipo==='fiebre'&&q==='bruna'));k=k||l[floor(rnd(E.dia*3.7+l.length)*l.length)];if(!k||E.mal[k])return false;E.mal[k]=tipo;dirLuego(NOM[k]+' '+MALES[tipo].es+'. Mira «Tu Manada» en la bolsa.');hud();return true}
 function decirMal(){const o=remeros.find(o=>o.visible&&MALES[E.mal[o.quien]]);if(o)globo(o,uno_(DICE_MAL[E.mal[o.quien]]),NOM[o.quien]);return!!o}
-function cuidar(k){const m=E.mal[k],q=MALES[m];if(!q?.cura||!q.puede())return;q.cura();delete E.mal[k];const bebe=q===MALES.fiebre;suena(bebe?'beber':'comer');bien();const o=remeros.find(o=>o.quien===k&&o.visible);if(o)globo(o,GRACIAS_[m],NOM[k],3500);hud();guardar();verManada(NOM[k]+': «'+GRACIAS_[m]+'»')}
-function verManada(dicho){vuelve=seguir;const d=document.createElement('div');d.className='gente';for(const k of otros()){const m=E.mal[k],q=MALES[m],f=document.createElement('div'),t=document.createElement('div'),n=parrafo(NOM[k]+(q?' '+q.es:''));n.className='firma';t.append(n,parrafo(AYUDA_[k][q?1:0]+'.'+(q&&(!q.cura||!q.puede())?' '+q.no:'')));f.append(t);if(q?.cura){const b=boton(q.c,()=>cuidar(k),'go');b.disabled=!q.puede();f.append(b)}d.append(f)}
+function cuidar(k){const m=E.mal[k],q=MALES[m];if(!q?.cura||!q.puede())return;q.cura();delete E.mal[k];practica(k);const bebe=q===MALES.fiebre;suena(bebe?'beber':'comer');bien();const o=remeros.find(o=>o.quien===k&&o.visible);if(o)globo(o,GRACIAS_[m],NOM[k],3500);hud();guardar();verManada(NOM[k]+': «'+GRACIAS_[m]+'»')}
+function verManada(dicho){vuelve=seguir;const d=document.createElement('div');d.className='gente';for(const k of ['tu',...otros()]){const m=E.mal[k],q=MALES[m],lv=nivelDe(k),ca=CAMINOS[k],v=E.via[k],f=document.createElement('div'),t=document.createElement('div'),n=parrafo(nomL(k)+(q?' '+q.es:v?' · '+ca[v-1][0]:''));if(ca){const o=document.createElement('i');o.className='nivel';o.textContent='●'.repeat(lv)+'○'.repeat(3-lv);o.setAttribute('role','img');o.setAttribute('aria-label','Nivel '+lv+' de 3');n.append(' ',o)}n.className='firma';t.append(n,parrafo((q?AYUDA_[k][1]+'.':v?ca[v-1][1]:COMO[k]||AYUDA_[k][0]+'.')+(q&&(!q.cura||!q.puede())?' '+q.no:'')));f.append(t);if(q?.cura){const b=boton(q.c,()=>cuidar(k),'go');b.disabled=!q.puede();f.append(b)}else if(ca&&lv>2&&!v)f.append(boton('Escoger camino',()=>verCamino(k),'go'));d.append(f)}
   hoja('gente','Tu Manada',parrafo(typeof dicho==='string'?dicho:malos().length?'Cada quien rema por todos. Hoy alguien te necesita.':'Todos están bien. Se nota en los remos.'),d,boton('Volver',verBolsa))}
 // Avisos que esperan su turno: nunca tapan al que ya se está leyendo
 const porDecir=[];function dirLuego(t){if(!porDecir.includes(t))porDecir.push(t)}
@@ -23,8 +23,8 @@ const porDecir=[];function dirLuego(t){if(!porDecir.includes(t))porDecir.push(t)
 // Cada amanecer: quién durmió, quién no, y qué comida se pasó
 function amanecer(){const l=otros();if(E.durmio===2){for(const k of l)if(E.mal[k]==='cansancio'||E.mal[k]==='fiebre')delete E.mal[k];E.desv=0}
   else if(E.durmio===1){E.desv=0;if(rnd(E.dia*5.3)<.6)enferma('fiebre')}
-  else if(++E.desv>1&&l.length){E.desv=0;if(enferma('cansancio'))dirLuego('Dos noches sin dormir. Acampen con fuego o duerman en una casa.')}
-  E.durmio=0;const f=E.nc-E.ahu,n=floor(f/3);if(n){if(!E.pasada){E.pasada=1;dirLuego('La comida fresca se empieza a pasar. Cómela, o ahúmala en un fuego con Berta.')}else{E.nc-=n;E.cebo+=n;dirLuego(`Se ${n>1?'pasaron':'pasó'} ${n} de comida. Sirve de carnada: con ella pican dos.`)}}hud();guardar()}
+  else if(++E.desv>1+(parte('fanales')>1?1:0)&&l.length){E.desv=0;if(enferma('cansancio'))dirLuego('Dos noches sin dormir. Acampen con fuego o duerman en una casa.')}
+  E.durmio=0;const f=E.nc-E.ahu,n=floor(f/(3+parte('bodega')+(via('berta',1)?4:0)));if(n){if(!E.pasada){E.pasada=1;dirLuego('La comida fresca se empieza a pasar. Cómela, o ahúmala en un fuego con Berta.')}else{E.nc-=n;E.cebo+=n;dirLuego(`Se ${n>1?'pasaron':'pasó'} ${n} de comida. Sirve de carnada: con ella pican dos.`)}}hud();guardar()}
 
 // Cuando no alcanza para todos, alguien pregunta quién come. Lo que decidas, lo recuerdan
 let tHam=0,tRec=0,repartiendo=0

@@ -153,11 +153,11 @@ async function epilogo(){foco=null;const id=cualFinal(),l={...leal(),bruna:E.lea
   Object.assign(p[0],{negro:'entra',dicen:['Años después.',CAPUCHA[E.capucha]]});let i=0
   for(const k of ['nilo','berta','vera','simon','bruna'])if(E[k]===2&&!E.perdidos[k]&&k!==E.jefe){const n=i++;p.push({en:[8.4,1.6,20],hora:.4+n*.06,o:[n%2?25:-25,3.1,1.35,n%2?-5:5,2.7,1.3],m:[k==='nilo'?.95:1.15],abre:34,tras(t,dt){for(const q in gente)gente[q].visible=false;PLAZA.forEach((g,j)=>g.visible=hypot(g.position.x-8.4,g.position.z-1.6)>2);junta([k,8.4,1.6,20,l[k]>1?'habla':''])(t,dt)},dicen:[DESTINO[k][l[k]>1?1:0]]})}
   for(const k of ausentes())p.push({...MUELLE_F,dicen:[AUSENTES[k]]});for(const k of faltas())p.push({...MUELLE_F,o:[-20,4.4,1.4,-5,3.6,1.6],dicen:[FALTAS[k]]})
-  p.push({en:[313,331],hora:.4,o:[20,22,2.6,5,17,2.2],m:[1.6],dicen:[LIBRO[E.libro||1]]})
+  p.push({en:[313,331],hora:.4,o:[20,22,2.6,5,17,2.2],m:[1.6],dicen:[LIBRO[E.libro||1],...(VERDAD[E.verdad]?[VERDAD[E.verdad]]:[])]})
   await cinta([tema,...p,...u],()=>{E.hora=.72;E.capucha===2&&(lilaH.visible=true);E.cap=50;pasarDiario()})
   const r=await di('Fin',tituloFinal(id,anotarFinal(id)),['Seguir navegando','Empezar otra historia']);sigue();if(r)return otraVez();aviso('El mar es tuyo. En el Refugio, el lobo de piedra recuerda otros finales.',9000)}
 // Todo lo que lee la voz: lo usan herramientas/voces.js y la prueba. Con otra persona al mando cambian algunas palabras, y eso también se graba
 function narrado(){const s=new Set(),pon=t=>{s.add(t);s.add(LOBOS.reduce((s,[a,b])=>s.replaceAll(a,b),t))};for(const c of [COMIENZO,...Object.values(CINTAS),...Object.values(ULTIMOS)])for(const p of c)for(const l of p.dicen||[])if(typeof l==='string')pon(l);else if(!l[1])s.add(l[2])
-  for(const o of [CAPUCHA,LIBRO,Object.values(AUSENTES),Object.values(FALTAS),Object.values(DESTINO).flat(),['Años después.']])o.forEach(pon)
+  for(const o of [CAPUCHA,LIBRO,VERDAD.slice(1,3),Object.values(AUSENTES),Object.values(FALTAS),Object.values(DESTINO).flat(),['Años después.']])o.forEach(pon)
   for(const f of [vigilar,caer,despedir,finManada,atraparPuerto,paso456,pasoNiebla,pasoMarea,perderActos,perder456,dormirCampa])for(const [,q] of String(f).matchAll(/telon\((.*?)(?:\(\)=>|null)/g))for(const [,x] of q.matchAll(/'([^']{25,})'/g))pon(x)
   return[...s]}

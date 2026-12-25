@@ -31,6 +31,7 @@ Juego de supervivencia y piratas, en maqueta isométrica. Te culpan de matar al 
 | `herramientas/prueba-actualizar.sh` | Comprueba la descarga de actualizaciones con cortes, bloqueos y copias viejas |
 | `herramientas/prueba-tierra.js` | Quien baja a hablar se queda de pie, y los globos de texto no se enciman |
 | `herramientas/prueba-manada.js` | El rescate y sus salidas, el campamento, y lo que pesan las barras |
+| `herramientas/prueba-mejoras.js` | El taller, los niveles de la Manada, el volcán, la investigación, las reliquias, la carga fina y que los nombres coincidan |
 | `herramientas/prueba-cuidados.js` | Los males de la Manada, repartir, la comida que se pasa, el viento y la arena |
 | `herramientas/prueba-19.js` | Botones con dos dedos, casas, puesto, sucesos del mar, sigilo y retos de la 1.9 |
 | `herramientas/icono.js` | Dibuja el ícono con la goleta del juego |
@@ -59,6 +60,7 @@ El APK necesita `aapt apksigner zipalign android-sdk-platform-23 dalvik-exchange
 - 1.5 · Un pueblo grande para empezar, islas más separadas, solo se carga lo que está cerca, luces de noche suaves, quien se une camina hasta el barco, manos y pasos con vida y cámara que nunca queda tapada.
 - 1.6 · Mar nuevo con olas y espuma, timón y vela, mapa que se destapa al explorar, casas rediseñadas a las que puedes entrar, tres iglesias, guardias con antorcha y voz, y gente que camina, trabaja, se sienta y come.
 - 1.7 · Ya puedes nadar, saltar y agacharte. La vela y los remos pasan al lado del otro pulgar. Guardias con lanza, antorcha derecha y más posturas. Vecinos que abren la puerta, salen, hablan y avisan si ven la capucha roja: seis alertas, y a la sexta te atrapan.
+- 1.13 · El taller de Fermín: siete partes del barco con tres niveles y piezas raras, más mascarón, pintura y campana. Tu Manada crece y cada quien escoge un camino. En el volcán se cierran rutas, prometes a quién sacar primero y puedes dejar gente atrás. En Isla Callada se investiga quién avisó. Ocho reliquias, sal, especias, dos platos nuevos y una carga fina que todos buscan. La vela y el faro ya no piden acarrear tanto.
 - 1.12 · Tu Manada también la pasa mal: hambre, fiebre, sueño o enojo, uno por uno, y se atiende desde la bolsa. Cuando no alcanza la comida, tú repartes y lo recuerdan. La comida fresca se pasa: se ahúma o sirve de carnada. Un solo viento mueve velas, telas, humo y sonido. La arena ya no daña el barco. Pañuelos y arrugas en la ropa.
 - 1.11 · El comienzo ahora es un rescate: Candelario el farolero está en una jaula y hay varias maneras de sacarlo, o de irse sin él. De noche se acampa con la Manada, con fuego o a oscuras. El hambre, la sed y el barco roto se notan al navegar. Contorno fino, telas con costuras, bruma y botones más discretos.
 - 1.10.1 · «Nueva partida» siempre empieza en el puerto: con una partida avanzada saltaba al acto 2. Ícono nuevo de la app: la goleta bajo la luna.

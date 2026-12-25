@@ -100,7 +100,7 @@ function person(b,x,y,z,r,o={}){const k=o.s||.62,sk=SK[o.k||0],c=o.c||'#e4572e',
   // Ojos y boca: huesos aparte para parpadear y hablar
   const e=k<.56?1.2:1,F=n=>SP(o.fino?n:max(4,n*.55|0));H(13);for(const s of[-1,1])b.add(F(12),'#f6efe6',s*.08,1.541,.171,.036*e,.04*e,.02,0,s*.22).add(F(10),'#33201a',s*.077,1.54,.184,.023*e,.03*e,.0125,0,s*.16).add(F(5),'#ffffff',s*.077+.009,1.552,.196,.007*e).add(F(8),'#2b1a18',s*.081,1.541+.034*e,.175,.037*e,.0065,.016,0,s*.22,-s*.05)
   H(12).add(F(10),'#6b1f26',0,1.416,o.b?.193:.177,.043,.026,.016)
-  H(1);for(const u of[1.0,.92,.84])b.add(F(6),'#d9a441',.03,u,.152-(1-u)*.1,.0125,.0125,.008);H(0).add(F(8),'#e0b050',.0,.762,.196,.036,.03,.012).add(F(8),WK,.0,.762,.205,.02,.015,.008)
+  H(1);if(o.in)b.add(F(10),'#8a5a1c',-.085,.95,.17,.036,.036,.014).add(F(10),o.in,-.085,.95,.178,.026,.026,.014);for(const u of[1.0,.92,.84])b.add(F(6),'#d9a441',.03,u,.152-(1-u)*.1,.0125,.0125,.008);H(0).add(F(8),'#e0b050',.0,.762,.196,.036,.03,.012).add(F(8),WK,.0,.762,.205,.02,.015,.008)
   if(o.m)pon('delantal','#f7efe0');if(o.b)pon('barba',o.b)
   if(o.lg)pon('melena',pelo)
   if(o.h==='tri'){pon('nuca',pelo);pon('tricornio',D);pon('galon','#d9a441');pon('pluma','#fdf0d5')}

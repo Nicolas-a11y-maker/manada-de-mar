@@ -1,8 +1,8 @@
 {
-  "code": 24,
-  "name": "1.12",
+  "code": 25,
+  "name": "1.13",
   "appMinima": 11,
-  "zip": "versiones/juego-24.zip",
-  "sha256": "7ec63e0a622c20fa358580875afc5e3175897e5edac0303f691fc76d6cc26dea",
-  "notas": "Cuida a tu Manada: hambre, fiebre, sueño y enojo. Reparte la comida. Ahúmala antes de que se pase. Viento vivo y pañuelos nuevos."
+  "zip": "versiones/juego-25.zip",
+  "sha256": "2ec96c8a75feba02f2d44508444b2be79e9c572de99274917ea3f33790db98e5",
+  "notas": "El taller de Fermín: mejora siete partes del barco. Tu Manada sube de nivel y escoge caminos. Volcán y misterio nuevos, reliquias y contrabando."
 }

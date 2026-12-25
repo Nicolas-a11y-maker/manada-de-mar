@@ -41,6 +41,7 @@ function dibujarMapa(){if(carta.hidden)return;const c=$('cartaC'),r=min(2,device
   const sombra=(t,x,y,s,col='#3a2413')=>{g.font=`400 ${s}px Pirata,serif`;g.textAlign='center';g.lineWidth=4;g.strokeStyle='#f6e8c4d9';g.lineJoin='round';g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y)}
   const s=clamp(vm.k*4.4,15,25);if(visto(-20,0)){const [x,y]=enMapa(-26,31);sombra('El Puerto',x,y,s*1.15)}for(const I of ISLAS){if(I.n==='Islote')continue;const [a,b,q]=I.c[0];if(visto(a,b)){const [x,y]=enMapa(a,b+max(...I.c.map(c=>c[1]+c[2]))-b+5);sombra(I.n,x,y,s)}}
   if(E.cap>=11&&E.cap<13&&visto(LOBO.x,LOBO.z)){const [x,y]=enMapa(LOBO.x,LOBO.z);sombra('La tormenta',x,y,s,'#8e2b1c')}
+  if(E.reliq>>2&1){g.textAlign='center';g.textBaseline='middle';RELIQ.forEach(([a,b],i)=>{if(!hayR(i))return;const [x,y]=enMapa(a,b);sombra('✕',x,y,clamp(vm.k*4.4,18,28),'#2f7f86')});g.textBaseline='alphabetic'}
   // El barco, tú y a dónde vas
   const {hora}=E,barc=enMapa(E.bx,E.bz),yo_=E.dentro?enMapa(...E.sale):enMapa(pos().x,pos().z),t=clamp(vm.k*3.6,15,26);const [mt,mx,mz]=E.dentro?['Sal cuando quieras',NaN,0]:meta()
   if(!isNaN(mx)){let [x,y]=enMapa(mx,mz);const f=x<26||y<26||x>W-26||y>H-26;x=clamp(x,26,W-26);y=clamp(y,26,H-26);g.lineWidth=5;g.strokeStyle='#f6e8c4';for(const col of['#f6e8c4','#c4411b']){g.strokeStyle=col;g.lineWidth=col==='#c4411b'?4:8;g.lineCap='round';g.beginPath();g.moveTo(x-8,y-8);g.lineTo(x+8,y+8);g.moveTo(x+8,y-8);g.lineTo(x-8,y+8);g.stroke()}}
