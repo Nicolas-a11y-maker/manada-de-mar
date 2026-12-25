@@ -92,7 +92,7 @@ function corro(b,x,z,k,t,palma){const v=VERDE_P[t]||VERDE_P.arena,q=t==='fuego'?
 const SIN_PALMA=[[-9.9,28.9],[458.5,39.8]] // ahí ya hay algo sólido
 function* orillar(planta,cs,D,t,libre){const P=[],calido=t!=='fuego'&&t!=='niebla';for(let palma=calido?1:0;palma>=0;palma--){let k=0;for(const [a,c,r] of cs)for(let g=0,n=max(5,round(r*PI*2/1.3));g<n;g++){k++;if(palma&&k%4)continue;const u=(g+rnd(k)*.7)/n*PI*2,q=r-.62-rnd(k*3+a)*1.35,x=a+cos(u)*q,z=c+sin(u)*q,d=D(x,z)
   if(d>(palma?-1:-.5)||d<-2.6||rnd(k*7+c)<.15||P.some(p=>hypot(p[0]-x,p[1]-z)<(palma?5.5:1.6))||!libre(x,z,palma?1.5:.6)||(palma?SIN_PALMA.some(([X,Z])=>hypot(X-planta.en(x,z)[0],Z-planta.en(x,z)[1])<1.5):toca(...planta.en(x,z),.35)))continue
-  P.push([x,z]);planta(x,z,k,palma);if(k%5===4)yield}}}
+  P.push([x,z]);planta(x,z,!palma&&k%4===1&&d>-1.35?k+1:k,palma);if(k%5===4)yield}}}
 // Donde no caben pinos: los iglús, el barco helado, la ballena y el paso de las hogueras
 const PINAR_NO={boca:[[108.4,-76.4,2.8],[112.6,-72.8,2.4],[110.6,-70.4,2],[116,-73.4,2]],primera:[[97.4,-151,6.2]],ballena:[[251,-150,7.2]],h1:[[84,-97,1.8]],h2:[[142,-94,1.8]],h3:[[130,-124,1.8]]}
 // Una bandera en lo alto de un techo

@@ -1,8 +1,8 @@
 {
-  "code": 31,
-  "name": "1.19",
+  "code": 32,
+  "name": "1.19.1",
   "appMinima": 11,
-  "zip": "versiones/juego-31.zip",
-  "sha256": "8f57deb8844c5850a80a0e3fee3e105cb7277bd34bacb2a79f7e6e4130a1d9f9",
-  "notas": "Playas con palmeras, matas y flores, y remolinos chiquitos de arena. Una rival: la Urraca, con cinco tramos de historia en islas que ya conoces, un giro y consecuencias. Todo lo que juntas te dice para qué sirve, y en la bolsa escoges la mejora que buscas."
+  "zip": "versiones/juego-32.zip",
+  "sha256": "fcb2481d29a61eb0b17ccaf7012d7030b45c4d1d7ea3686cee05679ec2a6b1da",
+  "notas": "Arreglos de la 1.19: la escena de las dos capuchas se ve completa y ninguna mata flota sobre el agua. La 1.19 trae playas con vida, la Urraca y recolección con meta."
 }
