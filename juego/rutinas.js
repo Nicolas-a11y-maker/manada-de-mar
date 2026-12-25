@@ -58,8 +58,8 @@ function vecindad(dt){const ahora=cine||modo==='menu'||modo==='telon'
 const PUEBLO=[]
 const vecino=(o,x,z,tareas,frases,cuando,mas={})=>PUEBLO.push({o,g:null,x,z,tareas,frases,cuando,n:0,...mas})
 {const T_=()=>E.cap>=9,P=()=>E.cap>=27,W=(c,s,k,m={})=>({c,s,k,...m})
- vecino(W('#d9a066',.7,2,{lg:1,h:'band',hc:'#2f7f86'}),226,72,['atiende','recoge'],['Si pasas por Isla Brasa, no compres sandalias baratas. Se derriten.','El mar trae de todo. Ayer trajo una puerta.'],T_,{ruta:[[226,72],[230,64],[222,63.5],[234,71]]})
- vecino(W('#6fb3a8',.5,1,{hc:'#4b2a22'}),229,66,['recoge','estira'],['¡A que no me alcanzas!','Yo de grande voy a ser cangrejo.'],T_,{ruta:[[229,66],[222,64.5],[232,71.5],[225,70]],v:2.7,n_:'Niño'})
+ vecino(W('#d9a066',.7,2,{lg:1,h:'band',hc:'#2f7f86'}),226,72,['atiende','recoge'],['Si pasas por Isla Brasa, no compres sandalias baratas. Se derriten.','El mar trae de todo. Ayer trajo una puerta.'],T_,{ruta:[[226,72],[230,64],[222,63.5],[227.4,69.6]]})
+ vecino(W('#6fb3a8',.5,1,{hc:'#4b2a22'}),229,66,['recoge','estira'],['¡A que no me alcanzas!','Yo de grande voy a ser cangrejo.'],T_,{ruta:[[229,66],[222,64.5],[227.2,72],[225,70]],v:2.7,n_:'Niño'})
  vecino(W('#7f8fb8',.74,3,{b:'#dfe7f2',hc:'#dfe7f2'}),233.6,66.6,['sienta','bebe','come'],['En las cabezas de piedra manda el lobo al final. Siempre al final.','He naufragado siete veces. Una me gustó.'],T_)
  vecino(W('#c76b52',.76,0,{h:'band',hc:'#ffc857'}),220.4,67.4,['barre','otea','barre'],['Cosme cuenta sus monedas de noche. Se le oye desde la calle.','Las puertas de aquí casi nunca tienen llave.'],T_)
  vecino(W('#57a868',.68,2,{lg:1,hc:'#a0412d'}),223.2,48.4,['recoge','otea'],['Las matas de fruta crecen solas. Solo hay que meterse en ellas.','Dicen que hay una tortuga que guía a los perdidos.'],T_)

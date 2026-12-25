@@ -41,7 +41,7 @@ const otroLado=m=>({P:m.P.map((v,i)=>i%3?v:-v),N:m.N.map((v,i)=>i%3?v:-v),I:m.I.
 const ang=(x,z)=>atan2(x,z),onda3=(x,y,z)=>sin(x*17+y*9)*sin(y*15-z*11)*sin(z*13+x*7)
 const talle=(x,y,z)=>{let d=eli(0,1.08,-.005,.215,.22,.15)(x,y,z);d=funde(d,eli(0,.84,0,.178,.2,.135)(x,y,z),.09);return funde(d,cap3(-.17,1.195,-.01,.17,1.195,-.01,.082)(x,y,z),.07)}
 // La falda del abrigo: se abre hacia abajo, con ondas, y sigue un poco a las piernas
-const falda=(x,y,z)=>{const t=clamp((.86-y)/.38,0,1),a=ang(x,z),r=.172+.085*t+sin(a*7+1)*.017*t*t+sin(a*4)*.01*t,d=(Math.sqrt(x*x+z*z*1.45)-r)*.86;return max(corta(d,.485+sin(a*5)*.012-y,.035),y-.86)}
+const falda=(x,y,z)=>{const t=clamp((.86-y)/.38,0,1),a=ang(x,z),r=.176+.135*t+sin(a*7+1)*.027*t*t+sin(a*4)*.013*t,d=(Math.sqrt(x*x+z*z*1.45)-r)*.86;return max(corta(d,.485+sin(a*5)*.012-y,.035),y-.86)}
 const CAPAS={
   cara:()=>({k:.045,caja:[-.27,1.2,-.27,.27,1.79,.28],p:[[2,eli(0,1.565,-.015,.193,.2,.2)],[2,eli(0,1.445,.03,.146,.13,.15),.07],[2,eli(0,1.372,.098,.052,.04,.046)],[2,eli(.09,1.452,.115,.062,.055,.052)],[2,eli(-.09,1.452,.115,.062,.055,.052)],[2,cap3(0,1.545,.178,0,1.482,.214,.013,.029),.03],[2,cap3(-.095,1.605,.157,.095,1.605,.157,.02),.04],[2,eli(.194,1.505,-.005,.022,.05,.036),.025],[2,eli(-.194,1.505,-.005,.022,.05,.036),.025],[1,cap3(0,1.18,-.02,0,1.3,-.012,.09,.078)],[2,cap3(0,1.3,-.012,0,1.4,0,.078,.08)]],
     tras:(d,x,y,z)=>{const e=abs(x)-.08,f=y-1.542,g=z-.185;return d+.014*Math.exp(-(e*e+f*f*1.3+g*g)/.0016)},
@@ -54,21 +54,20 @@ const CAPAS={
     tras:(d,x,y,z)=>quita(d,eli(0,1.418,.22,.045,.018,.05)(x,y,z),.015)+sin(ang(x,z-.02)*19+y*24)*.0055}),
   // Cejas, en el color del pelo
   cejas:()=>({k:.01,caja:[-.15,1.58,.1,.15,1.66,.24],p:[[2,cap3(-.128,1.606,.154,-.085,1.63,.18,.007,.011)],[2,cap3(-.085,1.63,.18,-.042,1.63,.193,.011,.009)],[2,cap3(.128,1.606,.154,.085,1.63,.18,.007,.011)],[2,cap3(.085,1.63,.18,.042,1.63,.193,.011,.009)]]}),
-  capucha:g=>{const y=v=>1.51+(v-1.51)*g,z=v=>v-.3*(g-1);return{k:.07,caja:[-.32*g,1.12,-.5*g,.32*g,y(1.88),.29],p:[[2,eli(0,y(1.565),z(-.045),.25*g,.262*g,.25*g)],[2,cap3(0,y(1.72),z(-.14),.02,y(1.71),z(-.33),.14*g,.05)],[2,cap3(.02,y(1.71),z(-.33),.05,y(1.62),z(-.42),.05,.022)],[2,eli(0,1.36,-.01,.2,.12,.18)],[1,eli(0,1.24,-.015,.235,.085,.185)]],
-    tras:(d,x,Y,Z)=>quita(d,eli(0,y(1.488),.225,.158,.19+.02*(g-1),.2)(x,Y,Z),.035)+sin(ang(x,Z)*8+Y*17)*.0055+onda3(x,Y,Z)*.008,
-    tinte:(x,Y,Z)=>1-.6*suave((.03-eli(0,y(1.488),.225,.158,.19+.02*(g-1),.2)(x,Y,Z))/.03)*suave((.24-Z)/.08)}},
-  capa:()=>({caja:[-.4,.4,-.4,.4,1.26,.1],p:[[11,()=>0]],tras:(_,x,y,z)=>{const t=clamp((1.24-y)/.8,0,1),a=ang(x,-z),R=.185+.13*t+sin(a*8+y*2)*.02*t+sin(a*3+1)*.012*t,r=Math.sqrt(x*x*.85+z*z*1.1);return corta(corta(corta(abs(r-R)-.024,y-1.235),.44+sin(a*6)*.02-y),(abs(a)-1.35)*.25)},peso:(x,y)=>{const t=suave((1.22-y)/.22),u=suave((1-y)/.34);return[[14,u],[11,(1-u)*t],[1,(1-u)*(1-t)]].filter(q=>q[1]>0)}}),
-  abrigo:()=>({k:.05,caja:[-.33,.45,-.29,.33,1.3,.29],p:[[1,talle],[0,falda]],tras:(d,x,y,z)=>quita(d,cap3(0,.74,.27,0,.4,.3,.012,.085)(x,y,z),.03)+onda3(x,y,z)*.007+sin(y*46+x*13)*.0035*suave((1-y)/.15)*suave((y-.72)/.1),
+  capucha:g=>{const y=v=>1.51+(v-1.51)*g,z=v=>v-.3*(g-1);return{k:.07,caja:[-.38*g,1.08,-.5*g,.38*g,y(1.95),.34],p:[[2,eli(0,y(1.575),z(-.015),.296*g,.298*g,.276*g)],[2,cap3(0,y(1.72),z(-.14),.02,y(1.71),z(-.33),.14*g,.05)],[2,cap3(.02,y(1.71),z(-.33),.05,y(1.62),z(-.42),.05,.022)],[2,eli(0,1.34,0,.225,.12,.2)],[1,eli(0,1.215,-.01,.3,.085,.225)]],
+    tras:(d,x,Y,Z)=>quita(quita(d,eli(0,y(1.52),z(.06),.236*g,.24*g,.2)(x,Y,Z),.02),eli(0,y(1.51),.28,.215,.235+.02*(g-1),.24)(x,Y,Z),.03)+sin(ang(x,Z)*8+Y*17)*.0055+onda3(x,Y,Z)*.008,
+    tinte:(x,Y,Z)=>1-.66*suave((.025-min(eli(0,y(1.52),z(.06),.236*g,.24*g,.2)(x,Y,Z),eli(0,y(1.51),.28,.215,.235+.02*(g-1),.24)(x,Y,Z)))/.03)*suave((.235-Z)/.07)}},
+  abrigo:()=>({k:.05,caja:[-.4,.43,-.36,.4,1.3,.36],p:[[1,talle],[0,falda]],tras:(d,x,y,z)=>quita(d,cap3(0,.74,.27,0,.4,.3,.012,.085)(x,y,z),.03)+onda3(x,y,z)*.007+sin(y*46+x*13)*.0035*suave((1-y)/.15)*suave((y-.72)/.1),
     peso:(x,y)=>{const t=suave((y-.62)/.22),q=suave((.72-y)/.24)*.6;return[[1,t],[0,(1-t)*(1-q)],[x<0?7:8,(1-t)*q]]},tinte:(x,y,z)=>1-.3*suave((.56-y)/.1)*(abs(x)<.09&&z>.05?1:.4)}),
   // Solapas, cierre y cuello
   cuello:()=>({k:.03,caja:[-.2,.76,-.2,.2,1.35,.22],p:[[1,(x,y,z)=>{const r=Math.sqrt(x*x+(z+.01)**2*1.1)-.112,v=y-1.272+z*.32;return Math.sqrt(r*r+v*v*.5)-.03}],[1,cap3(-.085,1.25,.1,-.018,1.03,.148,.032,.014)],[1,cap3(.085,1.25,.1,.018,1.03,.148,.032,.014)],[1,cap3(0,1.04,.141,0,.8,.128,.012)]]}),
   // Pañuelo al cuello: tapa la unión con la ropa y le da a cada quien su color
   chalina:()=>({k:.035,caja:[-.24,.96,-.22,.24,1.4,.26],p:[[1,(x,y,z)=>{const r=Math.sqrt(x*x+(z+.005)**2*1.05)-.122,v=y-1.292+z*.36;return Math.sqrt(r*r+v*v*.42)-.037}],[1,(x,y,z)=>{const t=clamp((1.27-y)/.17,0,1),w=.105*(1-t)+.012;return max(Math.sqrt((z-.122-t*.035)**2)-.016,(abs(x)-w)*.85,1.09-y,y-1.27)}],[1,eli(.018,1.225,.158,.03,.026,.022)]],tras:(d,x,y,z)=>d+sin(ang(x,z)*7+y*60)*.0035}),
   cinto:()=>({caja:[-.25,.69,-.24,.25,.83,.24],p:[[0,(x,y,z)=>{const r=(Math.sqrt(x*x+z*z*1.45)-.208)*.86,v=y-.762-x*.05;return Math.sqrt(max(0,abs(r)-.012)**2+max(0,abs(v)-.026)**2)-.012}]]}),
-  delantal:()=>({caja:[-.2,.5,0,.2,1.16,.3],p:[[1,(x,y,z)=>corta(corta(funde(talle(x,y,z),falda(x,y,z),.05)-.02,abs(x)-.13-.035*suave((.85-y)/.1)),max(.53-y,y-1.13,.05-z))]],peso:(x,y)=>{const t=suave((y-.62)/.22);return[[1,t],[0,1-t]]}}),
+  delantal:()=>({caja:[-.22,.5,0,.22,1.16,.38],p:[[1,(x,y,z)=>corta(corta(funde(talle(x,y,z),falda(x,y,z),.05)-.02,abs(x)-.13-.035*suave((.85-y)/.1)),max(.53-y,y-1.13,.05-z))]],peso:(x,y)=>{const t=suave((y-.62)/.22);return[[1,t],[0,1-t]]}}),
   peto:()=>({k:.02,caja:[-.29,.8,-.24,.29,1.3,.24],p:[[1,(x,y,z)=>corta(corta(talle(x,y,z)-.024,.85+abs(x)*.12-y),y-1.2-abs(x)*.12)],[1,cap3(0,1.15,.15,0,.92,.158,.012)]]}),
   manga:()=>({k:.045,caja:[.12,.7,-.13,.48,1.32,.15],p:[[1,eli(.17,1.2,-.01,.075,.075,.08)],[4,cap3(.235,1.19,-.005,.342,.955,0,.086,.066)],[6,cap3(.345,.95,0,.374,.785,.02,.066,.064)]],tras:(d,x,y,z)=>d+sin(y*52+z*15+x*9)*.0042*Math.exp(-(((y-.96)/.12)**2))+onda3(x,y,z)*.005}),
-  puno:()=>({k:.02,caja:[.27,.67,-.1,.49,.84,.13],p:[[6,cap3(.369,.8,.018,.377,.722,.024,.074,.079)]],tras:(d,x,y)=>corta(corta(d,.7-y),y-.815)}),
+  puno:()=>({k:.02,caja:[.25,.66,-.12,.51,.84,.15],p:[[6,cap3(.369,.8,.018,.377,.722,.024,.076,.092)]],tras:(d,x,y)=>corta(corta(d,.7-y),y-.815)}),
   mano:()=>({k:.03,caja:[.29,.5,-.05,.47,.75,.15],p:[[6,cap3(.377,.735,.024,.38,.67,.03,.036,.042)],[6,eli(.383,.65,.034,.037,.052,.05)],[6,cap3(.388,.63,.05,.378,.572,.074,.027,.021)],[6,cap3(.386,.625,.018,.376,.568,.04,.027,.02)],[6,cap3(.36,.665,.066,.343,.612,.092,.021,.016),.02]]}),
   pierna:()=>({k:.05,caja:[-.02,.15,-.15,.25,.75,.15],p:[[0,eli(.07,.64,0,.1,.09,.12)],[8,cap3(.1,.58,0,.117,.34,.005,.1,.074)],[10,cap3(.117,.33,.005,.118,.27,-.005,.07,.045)]],tras:(d,x,y,z)=>d+sin(y*50+z*12)*.004*Math.exp(-(((y-.34)/.09)**2))}),
   bota:()=>({k:.045,caja:[0,-.02,-.13,.25,.4,.24],p:[[10,cap3(.118,.335,-.005,.118,.1,-.008,.084,.064)],[10,cap3(.118,.066,-.03,.128,.058,.135,.066,.056)],[10,(x,y,z)=>{const r=Math.sqrt((x-.118)**2+(z+.005)**2)-.09,v=y-.34;return Math.sqrt(r*r+v*v*.4)-.022},.02]],tras:(d,x,y)=>quita(d,y-.004,.012),tinte:(x,y)=>y<.028?.45:1}),
@@ -85,18 +84,25 @@ const CAPAS={
   ribete:()=>({caja:[-.29,1.2,-.02,.29,1.8,.27],p:[[2,(x,y,z)=>{const t=Math.sqrt((x/.178)**2+((y-1.497)/.215)**2),a=atan2(y-1.497,x);return Math.hypot((t-1)*.19,z-.125+.05*abs(cos(a)))-.045+sin(a*23)*.007+sin(a*13+z*50)*.006}]]})
 }
 // Las figuras vienen ya calculadas en formas.js (node herramientas/hornear.js). Si falta alguna, se esculpe aquí mismo
-const sinHornear={},deTexto=(t,C)=>new C(Uint8Array.from(atob(t),c=>c.charCodeAt(0)).buffer),horneada=(k,f)=>{const o=typeof FORMAS==='object'&&FORMAS[k];if(!o)return sinHornear[k]=f();const e=(t,d,C)=>Array.from(deTexto(t,C),v=>v/d);return{P:e(o[0],12000,Int16Array),N:e(o[1],127,Int8Array),I:Array.from(deTexto(o[2],Uint16Array)),W:e(o[3],255,Uint8Array),J:Array.from(deTexto(o[4],Uint8Array)),K:e(o[5],255,Uint8Array)}}
+// Al guardarlas, las normales pierden su medida justa, y esa medida es la que dice qué mueve el viento: se devuelven a 1
+const unas=n=>{for(let i=0;i<n.length;i+=3){const l=hypot(n[i],n[i+1],n[i+2])||1;n[i]/=l;n[i+1]/=l;n[i+2]/=l}return n},sinHornear={},deTexto=(t,C)=>new C(Uint8Array.from(atob(t),c=>c.charCodeAt(0)).buffer),horneada=(k,f)=>{const o=typeof FORMAS==='object'&&FORMAS[k];if(!o)return sinHornear[k]=f();const e=(t,d,C)=>Array.from(deTexto(t,C),v=>v/d);return{P:e(o[0],12000,Int16Array),N:unas(e(o[1],127,Int8Array)),I:Array.from(deTexto(o[2],Uint16Array)),W:e(o[3],255,Uint8Array),J:Array.from(deTexto(o[4],Uint8Array)),K:e(o[5],255,Uint8Array)}}
 const LADOS={manga:1,puno:1,mano:1,pierna:1,bota:1},hechas={}
 // fino: para las escenas de cerca. En el juego se ve pequeño y alcanza con menos puntos
-const GRANO={cara:.03,pelo:.034,barba:.03,cejas:.016,mano:.03,cuello:.03,cinto:.034,capa:.036,tricornio:.036,galon:.036,ribete:.034,casco3:.034,penacho:.04,pluma:.04}
-function capa3(n,fino,arg){const k=n+(fino?'+':'')+(arg||'');return hechas[k]||=(()=>{const m=horneada(k,()=>aligera(esculpe(CAPAS[n](arg||1),(GRANO[n]||.042)*(fino?.62:1)),fino?.5:n==='cara'?.4:n==='bota'||n==='cinto'?.4:.24));if(n==='capa'){m.P=m.P.map((v,i)=>i%3===1?v:i%3===2?v*1.09-.012:v*1.05) // un poco por fuera del abrigo, y sin forro: asomaba a manchas por la espalda
-    const fu=i=>m.N[i*3]*m.P[i*3]+m.N[i*3+2]*m.P[i*3+2]>-.04,I=[];for(let i=0;i<m.I.length;i+=3)if(fu(m.I[i])||fu(m.I[i+1])||fu(m.I[i+2]))I.push(m.I[i],m.I[i+1],m.I[i+2]);m.I=I}return LADOS[n]?[m,otroLado(m)]:[m]})()}
+const GRANO={cara:.03,capucha:.036,pelo:.034,barba:.03,cejas:.016,mano:.03,cuello:.03,cinto:.034,tricornio:.036,galon:.036,ribete:.034,casco3:.034,penacho:.04,pluma:.04}
+// La capa es una sola hoja de tela: nace en el cuello, pasa por encima de los hombros y cae suelta por detrás, con pliegues que se abren abajo
+function manto(fino){const A=fino?40:24,B=fino?22:14,o={P:[],N:[],I:[],W:[],J:[],K:[]},V=(i,j)=>{const v=j/B,u=i/A*2-1,h=suave(v/.24),c=clamp((v-.2)/.8,0,1),a=u*(1.62-.4*c),pl=cos(a*8.5+sin(a*2)*.7+c*.6),q=c**.8,R=.135+.165*h+.1*q+pl*.036*q+sin(a*3+1)*.012*q,y=1.275-.06*h-.05*h*h-.735*c+cos(a*5)*.012*c
+    return[sin(a)*R*(1.08-.02*c),y,-cos(a)*R*(.82+.2*c)-.035*h,pl,c]},id=(i,j)=>j*(A+1)+i
+  for(let j=0;j<=B;j++)for(let i=0;i<=A;i++){const p=V(i,j),a=V(i-.5,j),b=V(i+.5,j),c=V(i,j-.4),d=V(i,j+.4),U=[0,1,2].map(e=>b[e]-a[e]),D=[0,1,2].map(e=>c[e]-d[e]),n=[U[1]*D[2]-U[2]*D[1],U[2]*D[0]-U[0]*D[2],U[0]*D[1]-U[1]*D[0]],l=(n[0]*p[0]+n[1]*.12+n[2]*p[2]<0?-1:1)*(hypot(...n)||1)
+    o.P.push(p[0],p[1],p[2]);o.N.push(...n.map(v=>v/l));o.K.push(1-.2*(.5-.5*p[3])*p[4]);const y=p[1],s=suave((1.17-y)/.16),r=suave((1-y)/.32),t=suave((.74-y)/.26);o.J.push(1,11,14,15);o.W.push(1-s,s*(1-r),s*r*(1-t),s*r*t)
+    if(i<A&&j<B)o.I.push(id(i,j),id(i,j+1),id(i+1,j),id(i+1,j),id(i,j+1),id(i+1,j+1))}
+  return o}
+function capa3(n,fino,arg){const k=n+(fino?'+':'')+(arg||'');return hechas[k]||=n==='capa'?[manto(fino)]:(()=>{const m=horneada(k,()=>aligera(esculpe(CAPAS[n](arg||1),(GRANO[n]||.042)*(fino?.62:1)),fino?.5:n==='cara'?.4:n==='bota'||n==='cinto'||n==='capucha'?.4:.24));return LADOS[n]?[m,otroLado(m)]:[m]})()}
 
 // De qué está hecha cada capa (2 piel, 3 tela, 4 cuero, 5 pelo, 6 metal) y qué prenda es, para saber dónde van sus costuras
 const HECHO={cara:2,mano:2,cejas:5,pelo:5,melena:5,barba:5,nuca:5,bota:4,cinto:4,galon:6,casco3:6,peto:6,ribete:5,gorroPiel:5,penacho:5,pluma:5},PRENDA={abrigo:1,manga:2,capucha:3,capa:4,delantal:5}
-function person(b,x,y,z,r,o={}){const k=o.s||.62,sk=SK[o.k||0],c=o.c||'#e4572e',c2=tono2(c,.68),pn=o.pn||'#39405e',pelo=o.h==='band'||o.h==='piel'||o.h==='chef'?'#3a2620':o.hc||WK;const old=[b.x,b.y,b.z,b.r,b.s],co=cos(b.r),si=sin(b.r),H=n=>{b.h=n;return b};b.at(b.x+(x*co+z*si)*b.s,b.y+y*b.s,b.z+(-x*si+z*co)*b.s,b.r+r,b.s*k)
+function person(b,x,y,z,r,o={}){const k=o.s||.62,sk=SK[o.k||0],c=o.c||'#e4572e',enc=o.h==='hood',ca=enc?tono2(c,.8):c,c2=tono2(c,enc?.56:.68),pn=o.pn||'#39405e',pelo=o.h==='band'||o.h==='piel'||o.h==='chef'?'#3a2620':o.hc||WK;const old=[b.x,b.y,b.z,b.r,b.s],co=cos(b.r),si=sin(b.r),H=n=>{b.h=n;return b};b.at(b.x+(x*co+z*si)*b.s,b.y+y*b.s,b.z+(-x*si+z*co)*b.s,b.r+r,b.s*k)
   const pon=(n,col,a)=>{for(const m of capa3(n,o.fino,a))b.piel(m,col,HECHO[n]||3,PRENDA[n]||6)}
-  pon('cara',sk);pon('cejas',tono2(pelo,.8));pon('abrigo',c);pon('cuello',c2);if(o.pc)pon('chalina',o.pc);pon('cinto',WK);pon('manga',c);pon('puno',o.mg||c2);pon('mano',sk);pon('pierna',pn);pon('bota','#4a2f24')
+  pon('cara',sk);pon('cejas',tono2(pelo,.8));pon('abrigo',ca);pon('cuello',c2);if(o.pc)pon('chalina',o.pc);pon('cinto',WK);pon('manga',enc?tono2(c,.9):c);pon('puno',o.mg||c2);pon('mano',sk);pon('pierna',pn);pon('bota','#4a2f24')
   // Ojos y boca: huesos aparte para parpadear y hablar
   const e=k<.56?1.2:1,F=n=>SP(o.fino?n:max(4,n*.55|0));H(13);for(const s of[-1,1])b.add(F(12),'#f6efe6',s*.08,1.541,.171,.036*e,.04*e,.02,0,s*.22).add(F(10),'#33201a',s*.077,1.54,.184,.023*e,.03*e,.0125,0,s*.16).add(F(5),'#ffffff',s*.077+.009,1.552,.196,.007*e).add(F(8),'#2b1a18',s*.081,1.541+.034*e,.175,.037*e,.0065,.016,0,s*.22,-s*.05)
   H(12).add(F(10),'#6b1f26',0,1.416,o.b?.193:.177,.043,.026,.016)
@@ -104,7 +110,7 @@ function person(b,x,y,z,r,o={}){const k=o.s||.62,sk=SK[o.k||0],c=o.c||'#e4572e',
   if(o.m)pon('delantal','#f7efe0');if(o.b)pon('barba',o.b)
   if(o.lg)pon('melena',pelo)
   if(o.h==='tri'){pon('nuca',pelo);pon('tricornio',D);pon('galon','#d9a441');pon('pluma','#fdf0d5')}
-  else if(o.h==='hood'){pon('capucha',c,o.gr);pon('capa',tono2(c,.9))}
+  else if(o.h==='hood'){pon('capucha',c,o.gr);pon('capa',c)}
   else if(o.h==='guard'){pon('nuca',pelo);pon('casco3','#9fb0ce');pon('penacho','#d5482c');pon('peto','#8fa1c2');if(!o.suelta)H(6).add(CY(1,1,8),'#8a4b2f',.375,1.07,.06,.022,2.15,.022).add(SP(8),'#dfe7f2',.375,2.27,.06,.055,.19,.016).add(CY(.8,1,8),'#b9863a',.375,2.1,.06,.032,.07,.032)}
   else if(o.h==='band'){pon('nuca',pelo);pon('panuelo',o.hc||'#ffc857')}
   else if(o.h==='chef'){pon('nuca',pelo);pon('cofia','#ffffff')}

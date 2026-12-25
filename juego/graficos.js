@@ -40,7 +40,7 @@ const copiaM=pasada({t:tx0(),p:v2()},'uniform sampler2D t;uniform vec2 p;void ma
 // cn: lo más cerca que ve la cámara de cine; 0 con la cámara del juego
 const cnU={value:0},HONDO='uniform highp sampler2D d;uniform vec2 p;uniform float cn;float z(vec2 q){float v=texture2D(d,q).r;return cn>0.?cn*500./(500.-v*(500.-cn)):v*500.;}'
 const rinconM=pasada({cn:cnU,d:tx0(),p:v2(),r:{value:1}},HONDO+`uniform float r;
-float par(float c,vec2 o){float a=z(u+p*.3+o),e=z(u+p*.3-o),k=c-(a+e)*.5;return clamp(k*2.2,0.,1.)*(1.-smoothstep(.12,.75,abs(a-e)*.5+k));}
+float par(float c,vec2 o){float a=z(u+p*.3+o),e=z(u+p*.3-o),k=c-(a+e)*.5;return clamp((k-.045)*2.5,0.,1.)*(1.-smoothstep(.12,.75,abs(a-e)*.5+k));}
 void main(){vec2 c=u+p*.3;float q=z(c),o=0.;for(int i=0;i<PARES;i++){float a=float(i)*2.399,l=(.3+.7*fract(float(i)*.618))*r;o+=par(q,vec2(cos(a),sin(a))*l*p);}
 gl_FragColor=vec4(vec3(min(.55,o/float(PARES)*1.9)),1.);}`);rinconM.defines={PARES:7}
 const finalM=pasada({cn:cnU,fo:{value:5},t:tx0(),d:tx0(),b:tx0(),s:tx0(),o:tx0(),p:v2(),h:v2(),f:{value:.5},mi:{value:0},uI:{value:new T.Matrix4()},ojo:{value:new T.Vector3()},bc:{value:new T.Color()},br:{value:0},ti:luzU.uT},HONDO+`uniform sampler2D t,b,s,o;uniform vec2 h;uniform float f,mi,fo,br,ti;uniform mat4 uI;uniform vec3 ojo,bc;

@@ -35,6 +35,7 @@ Juego de supervivencia y piratas, en maqueta isométrica. Te culpan de matar al 
 | `herramientas/prueba-vinculos.js` | Los encargos, las parejas al remo, Copo, la fama por puerto, el abordaje, la bodega, la cueva, los siete finales y la economía |
 | `herramientas/prueba-levante.js` | El mapa grande: todo lo nuevo se alcanza a pie, lo lejano se suelta y vuelve igual, el mapa viejo se conserva y ninguna función pisa a otra |
 | `herramientas/prueba-viento.js` | El viento sopla de los ocho rumbos, empuja barco y capa, hay huellas en todas las islas y el agua no pasa la borda de ningún barco |
+| `herramientas/prueba-base.js` | La plantilla base: el material funciona en los cuatro niveles, los muros guardan sombra en sus rincones y ninguna hoja acaba en punta |
 | `herramientas/prueba-cuidados.js` | Los males de la Manada, repartir, la comida que se pasa, el viento y la arena |
 | `herramientas/prueba-19.js` | Botones con dos dedos, casas, puesto, sucesos del mar, sigilo y retos de la 1.9 |
 | `herramientas/icono.js` | Dibuja el ícono con la goleta del juego |
@@ -67,6 +68,7 @@ El APK necesita `aapt apksigner zipalign android-sdk-platform-23 dalvik-exchange
 - 1.14 · Cada quien de tu Manada te pide algo suyo, con su propio cierre. Se nota quién rema bien junto a quién y quién choca. Copo gruñe hacia el peligro. En cada puerto hablan por separado de tu capucha, tu barco y tu gente. Un abordaje, una bodega que se inunda y una cueva de contrabandistas. Los siete finales recuerdan a Salcedo, el Refugio y la Manada. La última batalla vuelve a costar, y en Ajustes puedes ver cómo va tu aventura.
 - 1.15 · El mapa casi se triplica: tres puertos nuevos (Puerto Coral, Villa Molinos y Las Pasarelas), ocho islas con nombre y ocho islotes. Cada puerto paga mejor lo que le falta. Viento suave en ropa, pelo, palmeras, árboles, toldos y ropa tendida, y el pasto se abre al pasar. Todo sigue cargando por zonas: lo que queda lejos (casas, rocas, gente y cosas) se suelta y se congela
 - 1.16 · Física en todo: el viento sopla de todos lados y mueve banderas, velas, capa, capucha, ropa, palmeras y pasto hacia donde va; la capa sube al caer y la ropa se arruga al agacharse. Huellas y polvo en arena, nieve y ceniza. Maleza, flores y pinos en las islas. Con vela y viento fuerte el barco se va hacia donde sopla. Los barcos se apoyan en la ola y el mar ya no los atraviesa
+- 1.17 · Pinos esculpidos, de ramas blandas y redondas, con nieve en los lomos. Palmeras nuevas: la copa nace en la punta del tronco y las hojas se mecen más. La ropa se separa del cuerpo: capucha con borde y hueco, capa de una sola tela con pliegues que ondea hasta la punta, abrigos con vuelo y puños anchos. Materiales nuevos sin grano ni relieve de cartón: nieve blanda con sombra azul y destellos, tela como paño, hojas y pasto suaves, y una luz que envuelve las formas. Plantilla base (juego/base.js) con sombras en las esquinas, tela de hilos y hojas recortadas, ya en personajes, árboles y casas. Prueba de viento en Costa Ballena: remolinos, nieve que cae de los pinos y faldones firmes. Se quitan unas púas que el viento sacaba en brazos y gorros
 - 1.12 · Tu Manada también la pasa mal: hambre, fiebre, sueño o enojo, uno por uno, y se atiende desde la bolsa. Cuando no alcanza la comida, tú repartes y lo recuerdan. La comida fresca se pasa: se ahúma o sirve de carnada. Un solo viento mueve velas, telas, humo y sonido. La arena ya no daña el barco. Pañuelos y arrugas en la ropa.
 - 1.11 · El comienzo ahora es un rescate: Candelario el farolero está en una jaula y hay varias maneras de sacarlo, o de irse sin él. De noche se acampa con la Manada, con fuego o a oscuras. El hambre, la sed y el barco roto se notan al navegar. Contorno fino, telas con costuras, bruma y botones más discretos.
 - 1.10.1 · «Nueva partida» siempre empieza en el puerto: con una partida avanzada saltaba al acto 2. Ícono nuevo de la app: la goleta bajo la luna.
@@ -81,3 +83,37 @@ El APK necesita `aapt apksigner zipalign android-sdk-platform-23 dalvik-exchange
 ## Créditos
 
 La voz que cuenta la historia se grabó con Supertonic 3, de Supertone (licencia MIT).
+
+## Plantilla base del aspecto
+
+Vive en `juego/base.js`. Todo lo nuevo nace con ella; lo viejo se pasa cuando toque revisarlo.
+
+1. **Sombras en las esquinas**: donde dos cosas se tocan, oscurece suave (`BASE.tela` en el cuerpo, `rincones()` en lo construido).
+2. **Tela de hilos**: trama de cerca, paño liso de lejos (`BASE.tela`). Sin grano ni relieve de cartón.
+3. **Hojas recortadas**: siempre con `recorte()`, muescas y punta redonda.
+
+| Qué | Plantilla |
+|---|---|
+| Personajes, árboles, pinos, matas y casas | Lista en la 1.17 |
+| Palmeras | Hoja nueva en la 1.17; falta pasarla a `recorte()` |
+| Barcos y velas | Falta |
+| Puestos, toldos, banderas y ropa tendida | Falta |
+| Cajas, barriles, muelles y faroles | Falta |
+| Interiores de las casas | Falta |
+| Animales | Falta |
+| Rocas, volcán e iglús | Falta |
+
+## Viento
+
+Un solo viento (`aire`, en `travesia.js`) para todo: brisa, fuerte y temporal son su fuerza, de .12 a 1.3.
+
+| Qué | Dónde |
+|---|---|
+| Pasto, flores, palmeras y pinos se inclinan hacia donde sopla | Todo el juego |
+| La vela se llena y el barco deriva; se corrige con el timón | Todo el juego |
+| El suelo suelta polvo de arena, nieve o ceniza | Todo el juego |
+| Remolinos chiquitos | En prueba: Costa Ballena |
+| Los pinos dejan caer nieve | En prueba: Costa Ballena |
+| Faldón firme; solo se mueven capa, capucha, pañuelo y pelo | En prueba: Costa Ballena |
+
+Lo que está en prueba pasa a regla base cuando se apruebe (`enPrueba`, en `fisica.js`).

@@ -14,58 +14,32 @@ float ruido(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mi
 // Las luces de farol ya valen 0 fuera de su alcance o apagadas: ahí no se calculan. La imagen es la misma
 {const k='lights_fragment_begin',a='getPointDirectLightIrradiance( pointLight, geometry, directLight );',b='RE_Direct( directLight, geometry, material, reflectedLight );',s=T.ShaderChunk[k],i=s.indexOf(a),j=s.indexOf(b,i)+b.length
  T.ShaderChunk[k]=s.slice(0,i)+'if(pointLight.color.r>0.&&distance(pointLight.position,geometry.position)<pointLight.distance){'+s.slice(i,j)+'}'+s.slice(j)}
+// La luz da un poco la vuelta a las formas: el paso de luz a sombra es blando, no un corte
+{const k='lights_phong_pars_fragment',a='float dotNL = saturate( dot( geometry.normal, directLight.direction ) );',s=T.ShaderChunk[k];if(s.includes(a))T.ShaderChunk[k]=s.replace(a,'float dotNL = saturate( dot( geometry.normal, directLight.direction )*.78+.22 );')}
 // La sombra del sol se lee en 16 puntos para que el borde sea suave. Si las cuatro esquinas y el centro dicen lo mismo, no hay borde y sobran los otros 11
 {const k='shadowmap_pars_fragment',c='uv -= f * texelSize;',s=T.ShaderChunk[k];if(s.split(c).length===2)T.ShaderChunk[k]=s.replace(c,c+`
 float e4=texture2DCompare(shadowMap,uv+vec2(-dx,-dy),shadowCoord.z)+texture2DCompare(shadowMap,uv+vec2(2.*dx,-dy),shadowCoord.z)+texture2DCompare(shadowMap,uv+vec2(-dx,2.*dy),shadowCoord.z)+texture2DCompare(shadowMap,uv+2.*texelSize,shadowCoord.z)+texture2DCompare(shadowMap,uv,shadowCoord.z);
 if(e4<.5)return 0.;if(e4>4.5)return 1.;`)}
-const SUELO_='.55';const luzU={uT:{value:0},uNu:{value:0},uCi:{value:new T.Color()},uRef:{value:0},uRl:{value:.035},uAz:{value:CUBO},uHaz:{value:new T.Color()},uRim:{value:new T.Color()},uV:{value:new T.Vector3(.62,-.78,.5)},uPj:{value:new T.Vector3(0,0,0)}},MATS=[]
-// La ropa vista de cerca. Cada punto de una figura sabe qué es (2 piel, 3 tela, 4 cuero, 5 pelo, 6 metal) y dónde está en el cuerpo:
-// con eso se pintan la trama, las costuras, el dobladillo oscuro y la sal y el barro de los bajos. Solo el metal brilla
-const TELA=`
-  float brillo=1.;vec3 tp=vT.xyz;float ti=floor(vT.w+.5),px=max(fwidth(tp.x),max(fwidth(tp.y),fwidth(tp.z)));
-  if(ti>1.5&&uRef<.5){float cerca=1.-smoothstep(.004,.011,px),man=ruido(tp*vec3(6.,4.,6.)+3.),ax=abs(tp.x);vec3 c0=diffuseColor.rgb;
-    if(ti<2.5){brillo=.12;}
-    else if(ti<3.5){brillo=0.;
-      // Arrugas de tela: pliegues en codo, hombro, cintura y caída, que solo mueven la luz
-      {float w1=ruido(tp*vec3(7.,4.,7.)+9.)*6.,en=vE>1.5&&vE<2.5?exp(-pow((tp.y-.965)/.1,2.))+.6*exp(-pow((tp.y-1.17)/.07,2.)):vE<1.5?.8*exp(-pow((tp.y-.86)/.09,2.))+.35*smoothstep(.72,.55,tp.y):vE<3.5?.5*smoothstep(1.4,1.2,tp.y):0.,ag=clamp((vE-floor(vE+.2))*3.3,0.,1.);en=en*(1.+ag)+ag*.6;
-       float pl=vE<1.5&&tp.y<.72?sin(atan(tp.x,tp.z)*13.+w1):sin(tp.y*48.+w1*1.5+(ax-.28)*(vE<2.5?34.:9.)+tp.z*26.);pl=pl*.5+.5;pl*=pl;en*=smoothstep(.34,.62,ruido(tp*vec3(13.,9.,13.)+5.));rl+=pl*en*.75;diffuseColor.rgb*=1.-(1.-pl)*en*.07;c0=diffuseColor.rgb;}
-      float tr=sin((tp.x+tp.z)*420.+sin(tp.y*31.)*.8)*sin(tp.y*420.+sin(tp.x*27.)*.8);c0*=1.+tr*(.03+.06*man)*cerca;                                   // trama de lana
-      c0*=.9+.2*ruido(tp*vec3(26.,5.,26.));c0*=.93+.14*man;                                               // caída de la tela y desgaste
-      float cos_=0.,g=.0018+px*.5,pt=smoothstep(-.2,.1,sin(tp.y*210.)),ph=smoothstep(-.2,.1,sin((ax+tp.z)*210.));
-      if(vE<1.5){cos_=max((1.-smoothstep(g,g*2.,abs(tp.z+.012)))*step(.1,ax)*pt,(1.-smoothstep(g,g*2.,abs(tp.y-.522)))*ph); // costado y dobladillo
-        float bx=abs(ax-.115),by=abs(tp.y-.645),bo=max(bx-.046,by-.04);if(tp.z>.05){cos_=max(cos_,(1.-smoothstep(g,g*2.,abs(bo+.007)))*(bx-.046>by-.04?pt:ph));c0*=1.-.2*(1.-smoothstep(.0,.012,abs(bo-.004)));} // bolsillos
-        c0*=1.-.42*smoothstep(.53,.485,tp.y);}
-      else if(vE<2.5){cos_=(1.-smoothstep(g,g*2.,abs(tp.y-1.135-(ax-.23)*.5)))*ph;c0*=1.-.25*smoothstep(.84,.8,tp.y);} // hombro y codo
-      else if(vE<3.5){float r=length(vec2(tp.x/.158,(tp.y-1.488)/.19));if(tp.z>.0){cos_=(1.-smoothstep(.015,.035,abs(r-1.2)))*(abs(tp.y-1.488)<.1?pt:ph);c0*=1.-.3*(1.-smoothstep(.0,.16,abs(r-1.02)));}c0*=1.-.35*smoothstep(1.23,1.165,tp.y);} // capucha
-      else if(vE<4.5){cos_=(1.-smoothstep(g,g*2.,abs(tp.y-.505)))*ph;c0*=1.-.4*smoothstep(.54,.46,tp.y);} // capa
-      c0=mix(c0,c0*1.6+.04,cos_*.5*(1.-smoothstep(.006,.014,px)));
-      float su=smoothstep(.72,.46,tp.y)*(.35+.75*man);c0=mix(c0,vec3(.3,.235,.18)*(.6+.5*dot(c0,vec3(.6))),clamp(su,0.,1.)*.5);}
-    else if(ti<4.5){brillo=.35;float gr=ruido(tp*vec3(70.,45.,70.));c0*=.82+.36*gr*cerca+.18*(1.-cerca);c0*=1.+.5*smoothstep(.62,.8,man);
-      float su=smoothstep(.2,.02,tp.y)*(.45+.8*man);c0=mix(c0,vec3(.46,.38,.29),clamp(su,0.,1.)*.55);
-      c0=mix(c0,vec3(.72,.7,.64),(1.-smoothstep(.0,.014,abs(tp.y-.17-.05*man)))*.28*smoothstep(.35,.6,man));}      // la raya de sal
-    else if(ti<5.5){brillo=.15;c0*=.86+.28*ruido(tp*vec3(48.,9.,48.));}
-    else{brillo=5.;c0*=.86+.28*ruido(tp*vec3(20.,30.,20.));}
-    diffuseColor.rgb=c0;}
-`
+const SUELO_='.55';const luzU={uT:{value:0},uNu:{value:0},uCi:{value:new T.Color()},uRef:{value:0},uRl:{value:.016},uFi:{value:0},uAz:{value:CUBO},uHaz:{value:new T.Color()},uRim:{value:new T.Color()},uV:{value:new T.Vector3(.62,-.78,.5)},uPj:{value:new T.Vector3(0,0,0)}},MATS=[]
 function vivo(o){const m=new T.MeshPhongMaterial({vertexColors:true,side:T.DoubleSide,shininess:14,specular:'#15151c',...o});m.defines={NIVEL:2};if(o?.skinning&&CUBO)m.defines.FIGURA=1;MATS.push(m);m.onBeforeCompile=s=>{Object.assign(s.uniforms,luzU)
   // El viento, por cuánto mide la normal: 1.01 se mece desde el pie (troncos), 1.04 además tiembla (hojas, pasto), más de 1.06 es tela colgada, y más suelta cuanto más larga; desde 1.1 es bandera, y lo que pasa de ahí es cuán lejos está del palo
-  s.vertexShader='uniform float uT;uniform vec3 uV,uPj;varying vec3 vL,vM;\n#ifdef FIGURA\nattribute vec4 tela;attribute float prenda;varying vec4 vT;varying float vE;\n#endif\nfloat position_onda(vec2 p){return sin(uT*6.+p.x*5.+p.y*5.)+sin(uT*3.7+p.x*2.3)*.5;}\n'+s.vertexShader.replace('#include <begin_vertex>',`vec3 transformed=position;vL=position;
+  s.vertexShader='uniform float uT,uFi;uniform vec3 uV,uPj;varying vec3 vL,vM;\n#ifdef FIGURA\nattribute vec4 tela;attribute float prenda;varying vec4 vT;varying float vE;\n#endif\nfloat position_onda(vec2 p){return sin(uT*6.+p.x*5.+p.y*5.)+sin(uT*3.7+p.x*2.3)*.5;}\n'+s.vertexShader.replace('#include <begin_vertex>',`vec3 transformed=position;vL=position;
 float vi=length(normal);
 if(vi>1.005){vec3 vm=(modelMatrix*vec4(position,1.)).xyz,vd=vec3(0.);
  if(vi>1.09){float fd=(vi-1.1)*10.,ca=mix(1.2,.08,smoothstep(.1,.65,uV.z)),fa=fd*8.-uT*6.5+vm.x+vm.z,am=.12*min(1.,fd*2.2)*(.5+.5*uV.z);vec2 fp=vec2(-uV.y,uV.x); // bandera: nace en el palo y se tiende hacia donde sopla
   vd=vec3(uV.x*cos(ca)*fd+fp.x*sin(fa)*am,.05*sin(fa*.6)*fd-sin(ca)*fd,uV.y*cos(ca)*fd+fp.y*sin(fa)*am);vNormal=normalize(normalMatrix*(vec3(fp.x-uV.x*cos(fa)*am*8.,.1,fp.y-uV.y*cos(fa)*am*8.)*mat3(modelMatrix)));}
  else if(vi>1.06)vd.xz=uV.xy*.085*clamp((vi-1.06)*50.,0.,1.)*position_onda(vm.xz)*(.55+.9*uV.z);
  else{float vh=clamp(vm.y-${SUELO_},0.,2.6),vq=vh*vh;vd.xz=uV.xy*vq*.013*uV.z*(1.+.6*sin(uT*1.25+dot(vm.xz,vec2(.13,.17))))+vec2(-uV.y,uV.x)*vq*.004*sin(uT*.9+vm.x*.2);
-  if(vi>1.02){vd.xz+=vec2(sin(uT*1.7+vm.x*.9+vm.z*.6)+sin(uT*3.1+vm.x*2.7)*.4,cos(uT*1.4+vm.z*1.1))*.035*(.6+.8*uV.z)+uV.xy*.09*max(0.,uV.z-.35)*(1.+.4*sin(uT*2.3+vm.x*.5));
+  if(vi>1.013){float vp_=(vi-1.013)*37.;vd.xz+=vp_*vec2(sin(uT*1.7+vm.x*.9+vm.z*.6)+sin(uT*3.1+vm.x*2.7)*.4,cos(uT*1.4+vm.z*1.1))*.035*(.6+.8*uV.z)+vp_*uV.xy*.09*max(0.,uV.z-.35)*(1.+.4*sin(uT*2.3+vm.x*.5));if(vi>1.041)vd.y+=(vp_-1.)*(.05+.13*uV.z)*sin(uT*2.1+vm.x*1.3+vm.z*1.7);
    vec2 vp=vm.xz-uPj.xy;float vl=length(vp);vd.xz+=vp/max(vl,.05)*smoothstep(1.,.3,vl)*smoothstep(0.,.4,vh)*step(vh,1.5)*.15*uPj.z;}} // al pasar, el pasto se abre
  transformed+=vd*mat3(modelMatrix);}
 #ifdef FIGURA
 vT=tela;vE=prenda;
 // Ropa y pelo: lo que cuelga se mueve un poco, y lo de arriba queda en su sitio
-{float vy=tela.y,vk=tela.w<2.5?0.:prenda<1.5||prenda>4.5&&prenda<5.5?smoothstep(.84,.5,vy)*.028:prenda>3.5&&prenda<4.5?smoothstep(1.15,.48,vy)*.045:tela.w>4.5&&tela.w<5.5?smoothstep(1.42,1.15,vy)*.013:tela.w<3.5&&tela.w>2.5&&prenda>5.5?smoothstep(1.2,1.06,vy)*step(.08,tela.z)*.014:prenda>2.5&&prenda<3.5?smoothstep(.04,-.12,tela.z)*smoothstep(1.66,1.3,vy)*.014:0.;
- if(vk>0.){vec2 vm=modelMatrix[3].xz;float vo=sin(uT*3.3-vy*7.+tela.x*5.+vm.x*3.+vm.y)*.6+sin(uT*5.3-vy*11.+tela.z*8.+vm.y*2.)*.4;transformed+=vk*(normal*(.5+.5*vo)+vec3(uV.x,0.,uV.y)*mat3(modelMatrix)*uV.z*(.7+.5*vo));
+{float vy=tela.y,vk=tela.w<2.5?0.:prenda<1.5||prenda>4.5&&prenda<5.5?smoothstep(.84,.5,vy)*.028:prenda>3.5&&prenda<4.5?smoothstep(1.12,.48,vy)*.06:tela.w>4.5&&tela.w<5.5?smoothstep(1.42,1.15,vy)*.013:tela.w<3.5&&tela.w>2.5&&prenda>5.5?smoothstep(1.2,1.06,vy)*step(.08,tela.z)*.014:prenda>2.5&&prenda<3.5?smoothstep(.04,-.12,tela.z)*smoothstep(1.66,1.3,vy)*.014:0.;
+ if(vk>0.){float su=prenda<1.5||prenda>4.5&&prenda<5.5?1.-uFi:1.;vec2 vm=modelMatrix[3].xz;float vo=sin(uT*3.3-vy*7.+tela.x*5.+vm.x*3.+vm.y)*.6+sin(uT*5.3-vy*11.+tela.z*8.+vm.y*2.)*.4;transformed+=su*vk*(normal*(.5+.5*vo)+vec3(uV.x,0.,uV.y)*mat3(modelMatrix)*uV.z*(.7+.5*vo));
   // El hueso de la capa sabe para dónde tiran el viento, la carrera, el giro y la caída: el faldón, el pelo y la capucha tiran igual
-  float at=smoothstep(.12,-.1,tela.z);if(prenda<3.5||prenda>4.5){vec3 ba=normalize(mat3(bindMatrixInverse)*(mat3(getBoneMatrix(14.))*vec3(0.,-1.,0.)));transformed+=vec3(ba.x,max(0.,ba.y+1.)*.5,ba.z)*min(vk*4.,.1)*(.3+.7*at);}
+  float at=smoothstep(.12,-.1,tela.z);if(prenda<3.5||prenda>4.5){vec3 ba=normalize(mat3(bindMatrixInverse)*(mat3(getBoneMatrix(14.))*vec3(0.,-1.,0.)));transformed+=vec3(ba.x,max(0.,ba.y+1.)*.5,ba.z)*su*min(vk*4.,.1)*(.3+.7*at);}
 #if NIVEL>1
   // Al agacharse o sentarse, el muslo sube y la tela se arruga
   if(prenda<1.5){vec3 mu=normalize(mat3(getBoneMatrix(7.))*vec3(0.,1.,0.)),mv=normalize(mat3(getBoneMatrix(8.))*vec3(0.,1.,0.)),mc=normalize(mat3(getBoneMatrix(0.))*vec3(0.,1.,0.));float ag=smoothstep(.12,.45,1.-.5*(dot(mu,mc)+dot(mv,mc)));vE+=.3*ag;transformed+=normal*ag*.011*sin(vy*58.+tela.x*17.+tela.z*9.);}
@@ -73,20 +47,29 @@ vT=tela;vE=prenda;
  }}
 #endif`).replace('#include <project_vertex>','vM=(modelMatrix*vec4(transformed,1.)).xyz;\n#include <project_vertex>')
   s.fragmentShader='uniform float uT,uNu,uRef,uRl;uniform vec3 uCi,uHaz,uRim;varying vec3 vL,vM;\n#ifdef FIGURA\nvarying vec4 vT;varying float vE;\n#endif\n'+RUIDO+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+#ifndef FIGURA
+  // Un color con el azul pasado de 3 es rama de pino que guarda nieve: se asienta en lo que mira arriba, con borde irregular
+  float ho=0.,ni=0.,ny=dot(normalize(vNormal),(viewMatrix*vec4(0.,1.,0.,0.)).xyz)*(gl_FrontFacing?1.:-1.);if(diffuseColor.b>3.){diffuseColor.b-=4.;ni=smoothstep(.4,.7,ny+(ruido(vM*vec3(2.6,2.,2.6))*.6+ruido(vM.zxy*6.5)*.4-.5)*.8);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.95,.975,1.),ni);}
+#endif
 #if NIVEL>0
   float rl=0.;if(uRef<.5){ // en el reflejo del agua la veta no se distingue
-  float ve=ruido(vL*vec3(3.1,7.,3.1));
+  // Manchas anchas y blandas, giradas para que no se note ninguna cuadrícula
+  vec3 gv=vec3(vL.x*.8+vL.z*.6+vL.y*.31,vL.y*.93-vL.x*.24,vL.z*.8-vL.x*.6+vL.y*.2);float ve=ruido(gv*1.15)*.65+ruido(gv.zxy*2.9)*.35;
 #if NIVEL>1
-  ve=ve*.6+ruido(vL*vec3(11.,19.,11.))*.4;rl=ve;diffuseColor.rgb*=1.-uNu*.2*smoothstep(.5,.72,ruido(vec3(vM.x*.07+uT*.05,3.,vM.z*.07)));
+  diffuseColor.rgb*=1.-uNu*.2*smoothstep(.5,.72,ruido(vec3(vM.x*.07+uT*.05,3.,vM.z*.07)));
 #endif
 #ifdef FIGURA
-  diffuseColor.rgb*=vT.w>1.5&&vT.w<2.5?.96+.08*ve:.87+.26*ve;}
+  rl=0.;diffuseColor.rgb*=.95+.1*ve;}
 #else
-  diffuseColor.rgb*=.87+.26*ve;}
+#if NIVEL>1
+  rl=ruido(gv*vec3(5.,8.,5.));
+#endif
+${BASE.hojas}
+  rl*=(1.-ni)*(1.-ho);}
 #endif
 #endif
 #if defined(FIGURA)&&NIVEL>1
-${TELA}
+${BASE.tela}
 #endif`).replace('#include <specularmap_fragment>',`#include <specularmap_fragment>
 #if defined(FIGURA)&&NIVEL>1
   specularStrength=brillo;
@@ -99,7 +82,15 @@ ${TELA}
   {float mx=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b)),te=.5+.34*(1.-exp((.5-mx)/.34));if(mx>.5)outgoingLight*=mix(te/mx,1.,uNu);}
 #if NIVEL>0
   float bo=1.-clamp(normal.z,0.,1.);outgoingLight+=uCi*diffuseColor.rgb*bo*bo*bo*.55;
-#ifdef FIGURA
+#ifndef FIGURA
+  // La nieve guarda luz azul en la sombra y las hojas dejan pasar algo de sol
+  outgoingLight+=uCi*(ni*vec3(.05,.085,.15)*(1.-smoothstep(.35,.95,outgoingLight.g))+ho*uNu*diffuseColor.rgb*vec3(.05,.06,.03));
+#if NIVEL>1
+  if(ni>.5&&uRef<.5){vec3 ce=floor(vM*7.),fr=fract(vM*7.)-.5;float az=fract(sin(dot(ce,vec3(12.9,78.2,37.7)))*43758.5);outgoingLight+=step(.93,az)*smoothstep(.16,.02,length(fr))*pow(.5+.5*sin(uT*1.3+az*90.+vViewPosition.x*3.),6.)*.55*(.25+.75*uNu);}
+#endif
+#else
+  // Tela: un vello claro en el contorno, como terciopelo
+  if(vT.w>2.5&&vT.w<3.5)outgoingLight+=diffuseColor.rgb*(uCi*.35+.08*uNu)*bo*bo*(1.-.4*bo);
   outgoingLight+=uRim*(min(diffuseColor.rgb,vec3(.42))+.06)*smoothstep(.45,1.,bo)*smoothstep(-.35,.6,normal.y+normal.x*.45); // al hablar, una luz de contra separa la figura del fondo
 #endif
 #endif
@@ -169,8 +160,8 @@ class Build{
       if(H){if(pi){g.setAttribute('tela',new T.Float32BufferAttribute(te,4));g.setAttribute('prenda',new T.Float32BufferAttribute(en,1))}g.setAttribute('skinIndex',new T.Uint16BufferAttribute(ix,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(w,4));o=new T.SkinnedMesh(g,i?glowH:solidH);o.bind(sk,new T.Matrix4());g.computeBoundingSphere();g.boundingSphere.radius*=1.7}else o=new T.Mesh(g,[solid,glow,vidrio][i])
       o.castShadow=o.receiveShadow=!i;if(!i)o.layers.enable(H?2:1);/* capas 1 y 2: lo que se refleja en el agua */G.add(o)});G.casco=this.casco;this.taparEn(G);p?.add(G);return G}
 }
-// ---------- Personas. Huesos: [padre,x,y,z]. 0 cadera 1 torso 2 cabeza 3-4 brazos 5-6 antebrazos 7-8 muslos 9-10 piernas 11 capa 12 boca 13 ojos 14 punta de la capa
-const HUESOS=[[-1,0,.6,0],[0,0,.64,0],[1,0,1.3,0],[1,-.29,1.2,0],[1,.29,1.2,0],[3,-.36,.92,0],[4,.36,.92,0],[0,-.13,.6,0],[0,.13,.6,0],[7,-.13,.32,0],[8,.13,.32,0],[1,0,1.24,-.14],[2,0,1.416,.17],[2,0,1.541,.17],[11,0,.84,-.24]]
+// ---------- Personas. Huesos: [padre,x,y,z]. 0 cadera 1 torso 2 cabeza 3-4 brazos 5-6 antebrazos 7-8 muslos 9-10 piernas 11 capa 12 boca 13 ojos 14 media capa 15 punta de la capa
+const HUESOS=[[-1,0,.6,0],[0,0,.64,0],[1,0,1.3,0],[1,-.29,1.2,0],[1,.29,1.2,0],[3,-.36,.92,0],[4,.36,.92,0],[0,-.13,.6,0],[0,.13,.6,0],[7,-.13,.32,0],[8,.13,.32,0],[1,0,1.24,-.14],[2,0,1.416,.17],[2,0,1.541,.17],[11,0,.9,-.3],[14,0,.66,-.36]]
 const WD='#8a4b2f',WL='#c07a45',WK='#4b2a22',D='#1c2238',CR='#fdf0d5',SK=['#c98463','#f3c39a','#7d4b35','#e0a77c']
 const tono2=(c,k)=>'#'+new T.Color(c).multiplyScalar(k).getHexString()
 // Gestos con los brazos: [hombro izq. adelante, afuera, codo; hombro der. adelante, afuera, codo; ladea la cabeza, gira el torso]. Al hablar y al esperar
@@ -226,7 +217,7 @@ function andar(g,v,dt,pose){const h=g.h,t=luzU.uT.value+g.id0*1.7,o=g.v+=(min(1,
   // La capa es tela: cuelga derecha aunque el cuerpo se incline, el viento de correr la levanta, y al girar se queda atrás. Sentado, la punta descansa en el suelo
   {const n=min(1,dt*7),gi=dt?clamp(wrap(g.rotation.y-(g.gy??g.rotation.y),PI*2)/dt,-6,6):0;g.gy=g.rotation.y;const wf=E.dentro?.05:aire.f,th=g.rotation.y+(g.parent&&g.parent!==scene?g.parent.rotation.y:0),vz=wf*cos(th+PI/2-aire.a),vx=wf*cos(th-aire.a),py=g.position.y,vy=dt&&abs(py-(g.py??py))<.6?clamp((py-(g.py??py))/dt,-4,4):0;g.py=py // vz: de frente; vx: de lado; vy: al caer, la capa sube, y al saltar se pega
     const a=max(.05,.07-h[1].rotation.x+max(0,vz)*.3-max(0,vy)*.06)+.3*o+max(0,-vy)*.27+sin(t*2.3)*.02+sin(t*5.1)*.05*wf;g.c1=(g.c1??a)+(a-(g.c1??a))*n;const b=pose==='remo'||pose==='sienta'||g.asiento?.5:pose==='agacha'?.5:pose==='rodilla'?.35:.26*o+max(0,-vy)*.16+max(0,vz)*.16+(g.c1-a)*.9+sin(t*2.9+g.f)*(.035+.1*o);g.c2=(g.c2??b)+(b-(g.c2??b))*min(1,dt*9);g.c3=(g.c3||0)+(gi*.07-(g.c3||0))*n
-   g.c4=(g.c4||0)+(vx*.2-(g.c4||0))*n;R(11,g.c1,0,g.c4+g.c3*.5+sin(t*1.4)*.03);R(14,g.c2,0,g.c4*1.2+g.c3+sin(t*2.1+1)*(.03+.05*o))}
+   g.c4=(g.c4||0)+(vx*.2-(g.c4||0))*n;R(11,g.c1,0,g.c4+g.c3*.5+sin(t*1.4)*.03);R(14,g.c2*.6,0,g.c4*.8+g.c3*.7+sin(t*2.1+1)*(.02+.03*o));g.c5=(g.c5||0)+(g.c2-(g.c5||0))*min(1,dt*5);R(15,g.c5*.6+sin(t*4.1+g.f*.5)*(.03+.09*(o+.6*wf)),0,g.c4*.5+g.c3*.6+sin(t*3.3)*(.02+.05*o))} // la punta llega tarde: así ondea
   g.baja=(g.baja||0)+((pose==='sienta'?h[0].y0*.77:g.asiento?max(0,h[0].y0-.23):pose==='rodilla'?.21:pose==='agacha'?h[0].y0*.34:pose==='remo'?.27:0)-(g.baja||0))*min(1,dt*(pose==='sienta'?4:7));h[0].position.y-=g.hunde;h[0].position.y-=g.baja
   // La boca se abre al hablar; los ojos parpadean cada tanto
   h[12].scale.y=g.dice||pose==='habla'&&!callan?.25+.75*abs(sin(t*9.7)*cos(t*5.9+1)):.2;h[13].scale.y=(t*.9+g.id0)%3.6<.12?.12:1
@@ -307,7 +298,7 @@ function ventana(b,x,y,z,w,h,lado,suelo,pos='#2f7f86'){const X=lado.endsWith('x'
 // La puerta queda apuntada: por ella se entra (casas.js). [x,y,z,hacia dónde mira,cuál es,qué hay dentro]
 function puerta(b,x,y,z,w,H,c,arco,tipo,id){b.box(WD,x,y,z,w+.12,H+.05,.06);if(arco)b.add(CY(1,1,16),WD,x,y+H,z,(w+.12)/2,.06,(w+.12)*.42,PI/2).add(CY(1,1,16),c,x,y+H-.01,z+.02,w/2,.05,w*.34,PI/2);else b.box(WD,x,y+H,z+.02,w+.24,.1,.12);for(const s of[-1,1])b.box(tono2(c,1+s*.09),x+s*w*.25,y,z+.02,w*.485,H,.05);for(const v of[.2,.72])b.box('#3a3038',x,y+H*v,z+.045,w*.9,.035,.02);b.add(SP(6),'#ffc857',x+w*.12,y+H*.48,z+.07,.03).box('#8b8fa6',x,y-.02,z+.15,w+.16,.09,.28);const [a,e]=b.en(x,z);PUERTAS.push([a,y,e,b.r,id,tipo,w*b.s,H*b.s,c])}
 // Flores en la ventana
-function jardinera(b,x,y,z,w,k){b.box(WD,x,y-.13,z+.1,w+.1,.1,.14);for(let i=0;i<4;i++){const u=x+(i-1.5)*w/3.6;b.add(mataG(i%2),'#5fae66',u,y-.03,z+.11,.085,.1,.07).add(SP(5),['#e4576e','#ffc857','#ffffff','#e88d67'][(i+k)%4],u,y+.06,z+.13,.035)}}
+function jardinera(b,x,y,z,w,k){b.box(WD,x,y-.13,z+.1,w+.1,.1,.14);for(let i=0;i<4;i++){const u=x+(i-1.5)*w/3.6;b.add(mataG(i%2,1),'#5fae66',u,y-.03,z+.11,.085,.1,.07).add(SP(5),['#e4576e','#ffc857','#ffffff','#e88d67'][(i+k)%4],u,y+.06,z+.13,.035)}}
 // Techo de tejas: filas que se montan una sobre otra, cada teja con su tono, con la caída un poco hundida
 function techo(b,x,y,z,w,c,s){const t=[],cs=[],A=w*.6,B=w*.57,H=w*.74,L=w*.13,F=6,C=new T.Color(c),px=w*.04*(rnd(s)-.5)
   const P=(u,k,o)=>{const hx=A*(1-k)+L*k+o,hz=B*(1-k)+.015*k+o,p=((u%1)+1)%1*4,l=floor(p),v=(p-l)*2-1,[X,Z]=[[v,1],[1,-v],[-v,-1],[-1,v]][l],e=1-.17*(hypot(X,Z)-1)/.414;return[X*hx*e+px*k,H*(k*.62+k*k*.38)+o*.3,Z*hz*e]}
@@ -316,7 +307,7 @@ function techo(b,x,y,z,w,c,s){const t=[],cs=[],A=w*.6,B=w*.57,H=w*.74,L=w*.13,F=
   const g=mallaT(t);g.setAttribute('color',new T.Float32BufferAttribute(cs,3));const li=b.liso;b.liso=1;b.add(g,'#fff',x,y,z);b.liso=li;b.box(tono2(WD,.8),x,y-.03,z,A*1.94,.07,B*1.94);b.add(SP(8),tono2(c,.72),x+px,y+H+.01,z,L*1.25,.05,.06)}
 const CHIMENEAS=[]
 // Paredes de barro: esquinas redondas, el pie más ancho y la cara con un poco de panza. Nada de cajas
-function barro(w,h,d,k=0,pie=.07){const N=36,t=[],R=h<.35?[[0,1],[.75,1],[1,.97],[1,0]]:[[0,1+pie],[.1,1+pie*.3],[.35,.985],[.7,.99],[1,1.015],[1,0]],V=([y,s],i)=>{const a=(i%N)/N*PI*2,c=cos(a),n=sin(a),f=v=>Math.sign(v)*abs(v)**(2/7),q=s*(1+sin(a*2+k+y*2.3)*.012*(y<1?1:0));return[f(c)*w/2*q,y*h,f(n)*d/2*q]};for(let j=0;j<R.length-1;j++)for(let i=0;i<N;i++){const A=V(R[j],i),B=V(R[j],i+1),C=V(R[j+1],i),E=V(R[j+1],i+1);t.push(...A,...C,...B,...B,...C,...E)}const g=suaviza(mallaT(t));g.toNonIndexed=()=>g;return g}
+function barro(w,h,d,k=0,pie=.07){const N=36,t=[],R=h<.35?[[0,1],[.75,1],[1,.97],[1,0]]:[[0,1+pie],[.1,1+pie*.3],[.35,.985],[.72,.99],[.88,1],[1,1.015],[1,0]],V=([y,s],i)=>{const a=(i%N)/N*PI*2,c=cos(a),n=sin(a),f=v=>Math.sign(v)*abs(v)**(2/7),q=s*(1+sin(a*2+k+y*2.3)*.012*(y<1?1:0));return[f(c)*w/2*q,y*h,f(n)*d/2*q]};for(let j=0;j<R.length-1;j++)for(let i=0;i<N;i++){const A=V(R[j],i),B=V(R[j],i+1),C=V(R[j+1],i),E=V(R[j+1],i+1);t.push(...A,...C,...B,...B,...C,...E)}const g=suaviza(mallaT(t));if(h>=.35)rincones(g,(x,y,z)=>{const u=2*abs(x)/w,v=2*abs(z)/d;return min(1,.8*suave((y/h-.72)/.28)+.55*suave(1-y/(h*.35))+.6*suave((min(u,v)-.72)/.24))});g.toNonIndexed=()=>g;return g}
 // Techo a dos aguas: la cumbrera va del frente al fondo, y por delante se ve el triángulo de la pared
 function techoDos(b,x,y,z,w,d,c,pared_,s,alto=.6){const A=w*.6,B=d/2+.17,H=w*alto,F=6,M=max(4,round(d*2.4)),C=new T.Color(c),t=[],cs=[],P=(l,k,v,o)=>[l*(A*(1-k)+o*.5),H*k-.05*sin(k*PI)+o,v]
   for(const l of[-1,1])for(let f=0;f<F;f++)for(let i=-(f%2);i<M;i++){const k0=f/F-.03,k1=min(1,(f+1.12)/F),q=.84+rnd(s+f*31+i*7+l+9)*.3,j=rnd(i*3+f+s)*.016,o_=(f%2?.5:0)/M;for(let e=0;e<2;e++){const u=v=>clamp(-B+(v+o_)*2*B,-B,B),a=u((i+e/2)/M),n=u((i+(e+1)/2)/M),h=v=>v?.036:.004,p0=P(l,k0,a,.03+h(e)+j),p1=P(l,k0,n,.03+h(1-e)+j),p2=P(l,k1,n,h(1-e)*.6),p3=P(l,k1,a,h(e)*.6);l>0?t.push(...p0,...p2,...p1,...p0,...p3,...p2):t.push(...p0,...p1,...p2,...p0,...p2,...p3);for(const v of l>0?[1,.62,1,1,.62,.62]:[1,1,.62,1,.62,.62])cs.push(C.r*q*v,C.g*q*v,C.b*q*v)}}
@@ -351,16 +342,20 @@ function iglesia(b,x,y,z,r,s=1,id='iglesia'){const q=[b.x,b.y,b.z,b.r,b.s];b.at(
   // La torre
   const tx=-W/2-.52*s,tz=f-.75*s,t=1.25*s,H=4.5*s;b.add(barro(t+.2,.3,t+.2,5),'#7f8298',tx,y-.02,tz).add(barro(t,H,t,5),'#cfc5b6',tx,y,tz);for(const v of[.42,.7,1])b.add(barro(t+.12,.1,t+.12,5),'#a39a94',tx,y+H*v-.1,tz);for(const [u,v] of[[0,1],[1,0]]){b.box('#2b2433',tx+u*(t/2),y+H*.76,tz+v*(t/2),u?.06:.5*s,.7*s,v?.06:.5*s);b.add(CY(.45,1,12),'#e0a02e',tx+u*(t/2+.03),y+H*.84,tz+v*(t/2+.03),.15*s,.3*s,.15*s)}ventana(b,tx,y+H*.48,tz+t/2+.01,.24*s,.5*s,'z',y,'')
   techo(b,tx,y+H-.03,tz,t*1.02,'#5b6a8c',9);b.box('#e0b050',tx,y+H+t*.7,tz,.05,.62*s,.05).box('#e0b050',tx,y+H+t*.7+.38*s,tz,.3*s,.05,.05);b.at(...q)}
-// Una hoja de palma: nervio curvo y tiras que cuelgan a los lados
-const hojaG=n=>pr('h'+n,()=>{const t=[],E=k=>[k*1.24,.34*k-.98*k*k*(.85+n*.09),0],N=9;for(let i=0;i<N;i++){const k=.06+i/N*.92,a=E(k),b=E(min(1,k+.115)),l=.36*Math.sqrt(sin(PI*min(.97,k*.86+.13)))*(1-rnd(i+n)*.12);for(const s of[-1,1]){const p=[a[0]+.2*l+.1,a[1]-l*.42,s*l];t.push(...a,...b,...p,...b,b[0]+.16*l+.1,b[1]-l*.3,s*l*.72,...p)}}
-  for(let i=0;i<5;i++){const a=E(i/5),b=E((i+1)/5),w=.022*(1-i/6);t.push(a[0],a[1]+.012,-w,b[0],b[1]+.012,-w,b[0],b[1]+.012,w,a[0],a[1]+.012,-w,b[0],b[1]+.012,w,a[0],a[1]+.012,w)}
-  const g=mallaT(t),q=g.attributes.normal;for(let i=0;i<q.count;i++){const s=q.getY(i)<0?-1:1;q.setXYZ(i,q.getX(i)*s,q.getY(i)*s+.5,q.getZ(i)*s)}g.hoja=1;g.toNonIndexed=()=>g;return g})
+// Lo que se agarra a un tronco: junto a él se mueve con el tronco, y más suelto cuanto más lejos. punta: 1.04 rama, 1.056 hoja larga
+const prende=(g,r0,r1,punta)=>{const p=g.attributes.position;g.vuela=Array.from({length:p.count},(_,i)=>1.012+(punta-1.012)*suave((hypot(p.getX(i),p.getZ(i))-r0)/(r1-r0)));g.toNonIndexed=()=>g;return g}
+// Una hoja de palma: sube, se arquea y cae. Nervio grueso y tiras anchas de punta redonda, dobladas en V
+const hojaG=n=>pr('h'+n,()=>{const t=[],E=k=>[k*1.2,.62*k-1.22*k*k*(.86+n*.07),.05*sin(k*3+n)],N=11;for(let i=0;i<N;i++){const k=.1+i/N*.86,a=E(k),b=E(min(1,k+.1)),l=.4*sin(PI*min(.96,k*.8+.17))**.6*(1-rnd(i+n)*.14);for(const s of[-1,1]){const V=(u,w)=>[a[0]+(b[0]-a[0])*w+u*(.16*l+.12*k),a[1]+(b[1]-a[1])*w+.05*sin(u*PI)-l*(.5*u*u+.08*u),a[2]+(b[2]-a[2])*w+s*l*u],A=V(0,0),B=V(0,1.15),C=V(.6,-.04),D_=V(.6,.98),F=V(.94,.2),G=V(.97,.72);t.push(...A,...B,...D_,...A,...D_,...C,...C,...D_,...G,...C,...G,...F)}}
+  for(let i=0;i<6;i++){const a=E(i/6),b=E((i+1)/6),w=.034*(1-i/7),v=.034*(1-(i+1)/7),q=(p,s,h)=>[p[0],p[1]+h,p[2]+s];t.push(...q(a,-w,0),...q(b,-v,0),...q(b,0,.022),...q(a,-w,0),...q(b,0,.022),...q(a,0,.022),...q(a,0,.022),...q(b,0,.022),...q(b,v,0),...q(a,0,.022),...q(b,v,0),...q(a,w,0))}
+  const g=mallaT(t),q=g.attributes.normal;for(let i=0;i<q.count;i++){const s=q.getY(i)<0?-1:1;q.setXYZ(i,q.getX(i)*s,q.getY(i)*s+.5,q.getZ(i)*s)}return prende(g,.08,1.15,1.056)})
 // Un matorral: muchas hojas apuntando hacia afuera
-const mataG=n=>pr('mt'+n,()=>{const t=[],V=(a,b)=>[cos(a)*cos(b),sin(b),sin(a)*cos(b)];for(let i=0;i<64;i++){const a=i*2.4+n,b=.02+(i/64)*1.35,d=V(a,b),l=.8+rnd(i+n)*.34,w=.13+rnd(i*3)*.06,u=[-sin(a)*w,0,cos(a)*w],m=d.map(v=>v*l*.62),p=[d[0]*l,d[1]*l-.1,d[2]*l];t.push(...m.map((v,j)=>v*.45),...m.map((v,j)=>v+u[j]),...p,...m.map((v,j)=>v*.45),...p,...m.map((v,j)=>v-u[j]))}
-  const g=mallaT(t),p=g.attributes.position,q=g.attributes.normal;for(let i=0;i<p.count;i++)q.setXYZ(i,p.getX(i)+q.getX(i)*.3,p.getY(i)+.35,p.getZ(i)+q.getZ(i)*.3);g.hoja=1;g.toNonIndexed=()=>g;return g})
-function palm(b,x,y,z,s=1){b.mece=1;for(let i=0;i<8;i++)b.add(CY(.78,1,8),i%2?'#a86a45':'#8f5636',x+i*i*.0137*s,y+(i*.265+.13)*s,z,(.135-i*.006)*s,.29*s,(.135-i*.006)*s,0,0,-i*.03);const X=x+.7*s,Y=y+2.2*s
-  for(let i=0;i<11;i++)b.add(hojaG(i%4),['#4fa36b','#3b8a5c','#62b574','#7cbf62'][i%4],X,Y,z,s*(1+rnd(i+x)*.18),s,s,0,-i*PI*2/11+rnd(i*3+z)*.3,rnd(i+z)*.16-.05+(i%2)*.16)
-  for(let i=0;i<3;i++)b.add(SP(7),'#7a4a2a',X+cos(i*2.1)*.1*s,Y-.1*s,z+sin(i*2.1)*.1*s,.085*s);b.mece=0}
+const mataG=(n,chica)=>pr('mt'+n+(chica?'c':''),()=>{const t=[],N=chica?20:36;for(let i=0;i<N;i++){const a=i*2.4+n,b=.02+(i/N)*1.35,d=[cos(a)*cos(b),sin(b),sin(a)*cos(b)],l=.78+rnd(i+n)*.3,w=.19+rnd(i*3)*.06;recorte(t,d.map(v=>v*l*.4),d.map((v,j)=>v*l*.6-(j===1?.08:0)),[-sin(a)*w,0,cos(a)*w],[-d[0]*.02,.07,-d[2]*.02],!chica)}
+  const g=rincones(mallaT(t),(x,y,z)=>.95*suave((.86-hypot(x,y,z))/.5)),p=g.attributes.position,q=g.attributes.normal;for(let i=0;i<p.count;i++)q.setXYZ(i,p.getX(i)+q.getX(i)*.3,p.getY(i)+.35,p.getZ(i)+q.getZ(i)*.3);g.hoja=1;g.toNonIndexed=()=>g;return g})
+// El tronco se curva poco y la copa nace justo en su punta: vista desde arriba, la hoja queda sobre su palo
+function palm(b,x,y,z,s=1){b.mece=1;const a=rnd(x*3+z)*6.3,T_=k=>[x+cos(a)*(.2*k*k-.05*sin(k*PI))*s,y+2.2*k*s,z+sin(a)*(.2*k*k-.05*sin(k*PI))*s];for(let i=0;i<9;i++){const p=T_((i+.5)/9),r=.145-i*.0065+(i?0:.03);b.add(CY(.82,1,9),i%2?'#a86a45':'#8f5636',p[0],p[1],p[2],r*s,.275*s,r*s,sin(a)*.13*i/9,0,-cos(a)*.13*i/9)}
+  const [X,Y,Z]=T_(1);b.add(SP(8),'#7d8a45',X,Y+.02*s,Z,.12*s,.13*s,.12*s)
+  for(let i=0;i<12;i++){const alta=i%3===0;b.add(hojaG(i%4),['#4fa36b','#3b8a5c','#62b574','#7cbf62'][i%4],X,Y+(alta?.07:.02)*s,Z,s*(alta?.86:1)*(1+rnd(i+x)*.14),s,s,0,-i*PI*2/12+rnd(i*3+z)*.24,(alta?.3:0)+rnd(i+z)*.14-.05)}
+  for(let i=0;i<3;i++)b.add(SP(7),'#7a4a2a',X+cos(i*2.1)*.13*s,Y-.12*s,Z+sin(i*2.1)*.13*s,.085*s);b.mece=0}
 // Rocas talladas: varias masas fundidas, con cortes suaves
 const rocaG=n=>pr('r'+n,()=>{const v=i=>rnd(i+n*17)*2-1,C=[0,1,2,3,4].map(i=>{const a=v(i)*3+i*1.26,b=v(i+9)*.8;return[cos(a)*cos(b),sin(b),sin(a)*cos(b),.72+rnd(i+n*5)*.16]}),m=horneada('roca'+n,()=>aligera(esculpe({k:.3,caja:[-1.15,-1.05,-1.15,1.15,1.1,1.15],p:[[0,eli(0,0,0,.92,.9,.92)],[0,eli(v(1)*.4,v(2)*.3-.1,v(3)*.4,.6,.55,.6)]],tras:(d,x,y,z)=>{for(const [a,b,c,e] of C)d=-funde(-d,e-(x*a+y*b+z*c),.12);return d+onda3(x*.35,y*.35,z*.35)*.09}},.22),.2))
   const g=new T.BufferGeometry();g.setIndex(m.I);g.setAttribute('position',new T.Float32BufferAttribute(m.P,3));g.setAttribute('normal',new T.Float32BufferAttribute(m.N,3));return g})

@@ -1,8 +1,8 @@
 {
-  "code": 28,
-  "name": "1.16",
+  "code": 29,
+  "name": "1.17",
   "appMinima": 11,
-  "zip": "versiones/juego-28.zip",
-  "sha256": "1949b6204e31d5e03701280ea1c69a6f3e0d6865a7d172ca5ca78243b7890881",
-  "notas": "Física en todo: el viento sopla de cualquier lado y mueve banderas, velas, capa, capucha, ropa, palmeras y pasto. Huellas y polvo en arena, nieve y ceniza. Flores, maleza y pinos en las islas. Con mucho viento el barco se va hacia donde sopla, y el mar ya no atraviesa los barcos."
+  "zip": "versiones/juego-29.zip",
+  "sha256": "46a566f63eee5b961a4e6ee6df0e635cd2fe85001e95ff67c18d7e9e40a9ccef",
+  "notas": "Pinos y árboles con hojas recortadas, ropa separada del cuerpo, texturas nuevas en nieve, tela y pasto, palmeras derechas y una prueba de viento en Costa Ballena"
 }
