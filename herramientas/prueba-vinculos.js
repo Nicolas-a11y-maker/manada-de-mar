@@ -40,7 +40,7 @@ const ok=(t,v)=>{assert(v,t);console.log('bien: '+t)}
     // Las cuentas: un cruce vacío se mide, y antes del minuto pasa algo
     pon({bx:262,bz:118,bh:0});tEv=1e3;RITMO.n=0;vel=3;avance=1;let max_=0;for(let i=0;i<1800&&!ev;i++){E.bx=262;E.bz=118;caza.frio=60;tPl=99;tPar=99;platicaM=null;vv(1);max_=max(max_,tVacio)}R.vacio=[!!ev,round(max_)];cuenta(1);cuenta(2);verRitmo(seguir);R.ritmo=[resumenR().pillado[0]>0,JSON.parse(localStorage.getItem(KEYR)).c[E.cap][1]>0,$('hoja').textContent.includes('No se manda')];cerrar();modo='juego'
     // Economía del tramo final: con lo que se gana de paso no alcanza para todo, pero sí para escoger
-    const caro=PARTES.length*COSTO.reduce((s,c)=>s+c[0],0)+58,cofres=COSAS.filter(q=>q.t==='cofre').length*25;R.eco=[caro,cofres+45+25+20]
+    const caro=PARTES.length*COSTO.reduce((s,c)=>s+c[0],0)+58,cofres=COSAS.filter(q=>q.t==='cofre').reduce((s,q)=>s+(ISLAS.find(I=>I.id===q.isla)?.fija?5:25),0);R.eco=[caro,cofres+45+25+20]
     pon({});return R})
   if(process.env.VER)console.log(JSON.stringify(r));ok('sin errores '+err,!err.length)
   for(const k of['nilo','berta','vera','simon','bruna'])ok('encargo de '+k+' con cierre y escena',r[k][0]===1&&!r[k][1]&&r[k][2]==='enc'+k[0].toUpperCase()+k.slice(1)&&r[k][3]&&r['meta_'+k][1]);ok('a Berta se le puede ir el barco',r.tarde[0].includes('seis y diez')&&r.tarde[1]==='berta');ok('don Anselmo te ve si te descuidas',r.anselmo);ok('nadie pide dos cosas el mismo día, ni sin confiar, y lo cumplido no se pierde',!r.calma[0]&&!r.espera&&!r.sinFe&&r.firme===2)

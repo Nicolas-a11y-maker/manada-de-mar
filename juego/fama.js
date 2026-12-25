@@ -2,14 +2,14 @@
 // Fama por puerto (capucha, barco y tripulación), abordajes, un naufragio y una cueva, lo que cada final recuerda, y las cuentas de cómo se juega.
 
 // ---------- Cada puerto se fija en tres cosas, y cada una se gana y se quita distinto
-const PUERTOS_F={t:['Bahía Tortuga',[223.3,61.2,.1]],p:['El Puerto',[5.2,-1.8,.4]],r:['El Refugio',[331.5,220.5,-.2]]}
+const PUERTOS_F={t:['Bahía Tortuga',[223.3,61.2,.1]],p:['El Puerto',[5.2,-1.8,.4]],r:['El Refugio',[331.5,220.5,-.2]],l:['Puerto Coral',[477.8,48.9,-.2]],o:['Villa Molinos',[520.6,214.4,.2]],s:['Las Pasarelas',[147.9,444.9,.4]]},LIBRES='los'
 const famaDe=(p,c)=>clamp(E.fam[p+c]|0,0,100),nivelF=(p,c)=>{const v=famaDe(p,c);return v>=60?2:v>=25?1:0}
 // Donde te quieren, que te reconozcan es bueno
-const amigoF=p=>p==='r'||p==='p'&&E.cap>=27
+const amigoF=p=>p==='r'||LIBRES.includes(p)||p==='p'&&E.cap>=27
 const puertoF=(d=1e9)=>{const q=pos(),l=Object.entries(PUERTOS_F).map(([k,[,[x,z]]])=>[hypot(x-(E.dentro?E.sale[0]:q.x),z-(E.dentro?E.sale[1]:q.z)),k]).sort((a,b)=>a[0]-b[0])[0];return l[0]<d?l[1]:''}
 const QUE_F={c:'tu capucha',b:'tu barco',m:'tu Manada'}
 // La capucha solo se comenta donde la vieron. Del barco y de la gente se habla en todas partes
-function sumaF(c,n){if(E.cap<9&&c!=='c')return;const aqui=puertoF(60);for(const p in PUERTOS_F){const k=p===aqui?n:c==='c'?0:n/2;if(!k)continue;const a=nivelF(p,c);E.fam[p+c]=clamp(famaDe(p,c)+round(k),0,100);if(nivelF(p,c)>1&&a<2&&(p!=='p'||E.cap>=27)&&(p!=='r'||E.cap>=13))dirLuego('En '+PUERTOS_F[p][0]+' ya hay un cartel de '+QUE_F[c]+'.')}}
+function sumaF(c,n){if(E.cap<9&&c!=='c')return;const aqui=puertoF(60);for(const p in PUERTOS_F){const k=p===aqui?n:c==='c'?0:n/2;if(!k)continue;const a=nivelF(p,c);E.fam[p+c]=clamp(famaDe(p,c)+round(k),0,100);if(nivelF(p,c)>1&&a<2&&(p!=='p'||E.cap>=27)&&(p!=='r'||E.cap>=13)&&(!LIBRES.includes(p)||visto(...PUERTOS_F[p][1])))dirLuego('En '+PUERTOS_F[p][0]+' ya hay un cartel de '+QUE_F[c]+'.')}}
 const malaF=(p,c)=>p&&!amigoF(p)?nivelF(p,c):0
 const EFECTO={mal:{c:['Nadie te reconoce.','Los guardias te reconocen un poco antes.','Te reconocen antes, y Remedios te paga menos.'],b:['Es un barco más.','El Cazador lo ve desde un poco más lejos.','El Cazador lo ve de más lejos, y Cosme cobra por amarrarlo.']},bien:{c:['Nadie sabe quién eres.','Te saludan por la calle.','Remedios y el puerto te pagan mejor.'],b:['Es un barco más.','Los niños lo señalan desde el muelle.','Lo cuidan: una vez al día te lo reparan gratis.']},m:['Nadie conoce a los tuyos.','Preguntan por cada quien por su nombre.','Una vez al día les dejan algo junto al tablón.']}
 const NIVEL_F=['Nadie habla','Se comenta','Hay cartel']
@@ -30,7 +30,7 @@ const tablones=Object.fromEntries(Object.entries(PUERTOS_F).map(([p,[,[x,z,a]]])
   g.papel=['c','b','m'].map((c,i)=>{const o=new Build(),X=-.6+i*.6,papel_=['#f6e3b8','#f3dcae','#f9ebc8'][i],y=1.18,Z=.055;o.liso=1;o.box(papel_,X,y-.31,Z,.47,.62,.012,(i-1)*.05).add(SP(6),'#c4411b',X,y+.27,Z+.02,.025,.025,.02);const q=(g,c,x,Y,w,h)=>o.add(g,c,X+x,y+Y,Z+.014,w,h,.016)
     if(c==='c')q(SP(12),'#c4411b',0,.03,.15,.17),q(SP(10),'#3a2030',0,0,.09,.11),q(SP(12),'#c4411b',0,-.15,.17,.07);else if(c==='b')q(SP(12),'#6b4a35',0,-.13,.17,.055),q(CY(1,1,6),'#6b4a35',0,.02,.012,.3),q(SP(10),'#c4411b',.06,.05,.075,.11),q(SP(10),'#e8a13a',-.055,.03,.05,.08);else for(const [x,Y,r,k] of[[-.11,-.05,.075,'#8e5a3b'],[.11,-.05,.075,'#e0b08a'],[0,.08,.08,'#c98f64']])q(SP(10),k,x,Y,r,r*1.1),q(SP(10),['#4b2a22','#a0412d','#2b2230'][round(r*1e3+x*9)%3],x,Y+r*.7,r,r*.55);for(const s of[-1,1])q(CY(1,1,5),'#8a4b2f',s*.055,-.255,.045,.018);const m=o.done(g);return[c,m]});return[p,g]}))
 {const t=tapaPaso;tapaPaso=(x,z)=>{if(t?.(x,z))return true;for(const p in tablones){const [bx,bz,a]=PUERTOS_F[p][1],s=sin(a),c=cos(a),en=(x,z)=>abs((x-bx)*c-(z-bz)*s)<1.12&&abs((x-bx)*s+(z-bz)*c)<.36;if(tablones[p].visible&&en(x,z)&&!en(E.x,E.z))return true}return hueco_(x,z)}}
-const hayTablon=p=>p==='t'?E.cap>=9:p==='p'?E.cap>=27:E.cap>=13&&![19,22].includes(E.cap)
+const hayTablon=p=>p==='t'||LIBRES.includes(p)?E.cap>=9:p==='p'?E.cap>=27:E.cap>=13&&![19,22].includes(E.cap)
 function pasoFama(){if(E.famD!==E.dia){E.famD=E.dia;for(const p in PUERTOS_F){E.fam[p+'c']=max(0,famaDe(p,'c')-6);if(!amigoF(p))E.fam[p+'b']=max(0,famaDe(p,'b')-4)}}}
 // Cosme cobra una vez al día por amarrar un barco con cartel
 function cuotaF(){if(puertoF(45)!=='t'||malaF('t','b')<2||E.fam.q===E.dia||!E.oro)return;E.fam.q=E.dia;const n=min(6,E.oro);E.oro-=n;suena('monedas');hud();dirLuego('Cosme vio el cartel de tu barco. Cobra '+n+' monedas por amarrarlo.')}

@@ -1,8 +1,8 @@
 {
-  "code": 26,
-  "name": "1.14",
+  "code": 27,
+  "name": "1.15",
   "appMinima": 11,
-  "zip": "versiones/juego-26.zip",
-  "sha256": "99f2f3df9d2a41f19e9484e47d3b0cfcc6d09d948428603c3074eea611b4ea9d",
-  "notas": "Cada quien de tu Manada te pide algo suyo, con su propio cierre. Se nota quién se lleva bien al remar y Copo avisa del peligro. En cada puerto hablan de tu capucha, tu barco o tu gente. Un abordaje, una bodega que se inunda y una cueva. Los siete finales recuerdan más de lo que hiciste. Arreglado: el pergamino de las Cabezas ya no compite con Excavar."
+  "zip": "versiones/juego-27.zip",
+  "sha256": "16c9aaeb19eaa8f99121cce5015b6f2e03b26f6b9a15ef6d4ad8656df05e1276",
+  "notas": "El mapa casi se triplica: tres puertos nuevos, ocho islas y ocho islotes. Viento suave en la ropa, el pelo, las palmeras, los toldos y el pasto. Lo que dejas lejos se suelta y se congela."
 }

@@ -18,7 +18,7 @@ float ruido(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mi
 {const k='shadowmap_pars_fragment',c='uv -= f * texelSize;',s=T.ShaderChunk[k];if(s.split(c).length===2)T.ShaderChunk[k]=s.replace(c,c+`
 float e4=texture2DCompare(shadowMap,uv+vec2(-dx,-dy),shadowCoord.z)+texture2DCompare(shadowMap,uv+vec2(2.*dx,-dy),shadowCoord.z)+texture2DCompare(shadowMap,uv+vec2(-dx,2.*dy),shadowCoord.z)+texture2DCompare(shadowMap,uv+2.*texelSize,shadowCoord.z)+texture2DCompare(shadowMap,uv,shadowCoord.z);
 if(e4<.5)return 0.;if(e4>4.5)return 1.;`)}
-const luzU={uT:{value:0},uNu:{value:0},uCi:{value:new T.Color()},uRef:{value:0},uRl:{value:.035},uAz:{value:CUBO},uHaz:{value:new T.Color()},uRim:{value:new T.Color()},uV:{value:new T.Vector3(.62,-.78,.5)}},MATS=[]
+const SUELO_='.55';const luzU={uT:{value:0},uNu:{value:0},uCi:{value:new T.Color()},uRef:{value:0},uRl:{value:.035},uAz:{value:CUBO},uHaz:{value:new T.Color()},uRim:{value:new T.Color()},uV:{value:new T.Vector3(.62,-.78,.5)},uPj:{value:new T.Vector3(0,0,0)}},MATS=[]
 // La ropa vista de cerca. Cada punto de una figura sabe qué es (2 piel, 3 tela, 4 cuero, 5 pelo, 6 metal) y dónde está en el cuerpo:
 // con eso se pintan la trama, las costuras, el dobladillo oscuro y la sal y el barro de los bajos. Solo el metal brilla
 const TELA=`
@@ -48,7 +48,21 @@ const TELA=`
     diffuseColor.rgb=c0;}
 `
 function vivo(o){const m=new T.MeshPhongMaterial({vertexColors:true,side:T.DoubleSide,shininess:14,specular:'#15151c',...o});m.defines={NIVEL:2};if(o?.skinning&&CUBO)m.defines.FIGURA=1;MATS.push(m);m.onBeforeCompile=s=>{Object.assign(s.uniforms,luzU)
-  s.vertexShader='uniform float uT;uniform vec3 uV;varying vec3 vL,vM;\n#ifdef FIGURA\nattribute vec4 tela;attribute float prenda;varying vec4 vT;varying float vE;\n#endif\nfloat position_onda(vec2 p){return sin(uT*6.+p.x*5.+p.y*5.)+sin(uT*3.7+p.x*2.3)*.5;}\n'+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position;vL=position;\n#ifdef FIGURA\nvT=tela;vE=prenda;\n#endif\nfloat vi=length(normal);if(vi>1.02){vec2 vm=(modelMatrix*vec4(position,1.)).xz;float vf=vi>1.06?.085*position_onda(vm):.0;vec3 vd=vec3(uV.x,0.,uV.y)*mat3(modelMatrix);transformed.xz+=vi>1.06?vd.xz*vf*(.55+.9*uV.z):vec2(sin(uT*1.7+vm.x*.9+vm.y*.6)+sin(uT*3.1+vm.x*2.7)*.4,cos(uT*1.4+vm.y*1.1))*.035*(.6+.8*uV.z)+vd.xz*(.09*max(0.,uV.z-.35)*(1.+.4*sin(uT*2.3+vm.x*.5)));}').replace('#include <project_vertex>','vM=(modelMatrix*vec4(transformed,1.)).xyz;\n#include <project_vertex>')
+  // El viento, por cuánto mide la normal: 1.01 se mece desde el pie (troncos), 1.04 además tiembla (hojas, pasto), más de 1.06 es tela colgada, y más suelta cuanto más larga
+  s.vertexShader='uniform float uT;uniform vec3 uV,uPj;varying vec3 vL,vM;\n#ifdef FIGURA\nattribute vec4 tela;attribute float prenda;varying vec4 vT;varying float vE;\n#endif\nfloat position_onda(vec2 p){return sin(uT*6.+p.x*5.+p.y*5.)+sin(uT*3.7+p.x*2.3)*.5;}\n'+s.vertexShader.replace('#include <begin_vertex>',`vec3 transformed=position;vL=position;
+float vi=length(normal);
+if(vi>1.005){vec3 vm=(modelMatrix*vec4(position,1.)).xyz,vd=vec3(0.);
+ if(vi>1.06)vd.xz=uV.xy*.085*clamp((vi-1.06)*50.,0.,1.)*position_onda(vm.xz)*(.55+.9*uV.z);
+ else{float vh=clamp(vm.y-${SUELO_},0.,2.6),vq=vh*vh;vd.xz=uV.xy*vq*.013*uV.z*(1.+.6*sin(uT*1.25+dot(vm.xz,vec2(.13,.17))))+vec2(-uV.y,uV.x)*vq*.004*sin(uT*.9+vm.x*.2);
+  if(vi>1.02){vd.xz+=vec2(sin(uT*1.7+vm.x*.9+vm.z*.6)+sin(uT*3.1+vm.x*2.7)*.4,cos(uT*1.4+vm.z*1.1))*.035*(.6+.8*uV.z)+uV.xy*.09*max(0.,uV.z-.35)*(1.+.4*sin(uT*2.3+vm.x*.5));
+   vec2 vp=vm.xz-uPj.xy;float vl=length(vp);vd.xz+=vp/max(vl,.05)*smoothstep(1.,.3,vl)*smoothstep(0.,.4,vh)*step(vh,1.5)*.15*uPj.z;}} // al pasar, el pasto se abre
+ transformed+=vd*mat3(modelMatrix);}
+#ifdef FIGURA
+vT=tela;vE=prenda;
+// Ropa y pelo: lo que cuelga se mueve un poco, y lo de arriba queda en su sitio
+{float vy=tela.y,vk=tela.w<2.5?0.:prenda<1.5||prenda>4.5&&prenda<5.5?smoothstep(.84,.5,vy)*.028:prenda>3.5&&prenda<4.5?smoothstep(1.15,.48,vy)*.045:tela.w>4.5&&tela.w<5.5?smoothstep(1.42,1.15,vy)*.013:tela.w<3.5&&tela.w>2.5&&prenda>5.5?smoothstep(1.2,1.06,vy)*step(.08,tela.z)*.014:0.;
+ if(vk>0.){vec2 vm=modelMatrix[3].xz;float vo=sin(uT*3.3-vy*7.+tela.x*5.+vm.x*3.+vm.y)*.6+sin(uT*5.3-vy*11.+tela.z*8.+vm.y*2.)*.4;transformed+=vk*(normal*(.5+.5*vo)+vec3(uV.x,0.,uV.y)*mat3(modelMatrix)*uV.z*(.7+.5*vo));}}
+#endif`).replace('#include <project_vertex>','vM=(modelMatrix*vec4(transformed,1.)).xyz;\n#include <project_vertex>')
   s.fragmentShader='uniform float uT,uNu,uRef,uRl;uniform vec3 uCi,uHaz,uRim;varying vec3 vL,vM;\n#ifdef FIGURA\nvarying vec4 vT;varying float vE;\n#endif\n'+RUIDO+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
 #if NIVEL>0
   float rl=0.;if(uRef<.5){ // en el reflejo del agua la veta no se distingue
@@ -82,6 +96,8 @@ ${TELA}
 #endif
   if(!isOrthographic&&uHaz.r>0.)outgoingLight=mix(outgoingLight,uHaz,smoothstep(16.,120.,length(vViewPosition))*.72); // el aire azulea lo lejano`)};return m}
 const solid=vivo(),solidH=vivo({skinning:true}),glow=new T.MeshBasicMaterial({vertexColors:true}),glowH=new T.MeshBasicMaterial({vertexColors:true,skinning:true}),vidrio=new T.MeshBasicMaterial({vertexColors:true})
+// Tela o rama que cuelga: f dice, de 0 a 1, qué tan suelta va cada punta
+const suelta=(g,f)=>{const n=g.toNonIndexed(),p=n.attributes.position;n.vuela=Array.from({length:p.count},(_,i)=>1.0605+.0195*clamp(f(p.getX(i),p.getY(i),p.getZ(i)),0,1));n.toNonIndexed=()=>n;return n}
 const cache={},pr=(k,f)=>cache[k]||(cache[k]=f().toNonIndexed())
 const BX=()=>pr('b',()=>new T.BoxGeometry(1,1,1)),CY=(a=1,b=1,n=10)=>{const g=pr(`c${a}_${b}_${n}`,()=>a?new T.CylinderGeometry(a,b,1,n<5?6:n<12?n+3:n):torno([[b,-.5],[b*.64,-.06],[b*.3,.32],[b*.1,.46],[0,.5]],max(8,n)));g.cy=[a,b,n];return g},SP=(n=12)=>pr('s'+n,()=>new T.SphereGeometry(1,n<7?8:n+4,n<7?6:n*.7+1|0)),IC=()=>rocaG(2)
 const torno=(p,n)=>new T.LatheGeometry(p.map(q=>new T.Vector2(...q)),n)
@@ -120,8 +136,8 @@ class Build{
     if(lit===1&&g.cy?.[0]===0)g=LLAMA()
     if(g===BX()&&lit!==2){const m=min(sx,sy,sz),M=max(sx,sy,sz);if(m>.26&&M>.5&&M<5)g=cajaC(sx,sy,sz);else if(m>.07&&M>.3)g=cajaB(sx,sy,sz)}else if(g.cy&&g.cy[0]&&!lit&&min(sx,sz)>.1&&sy>.08)g=cilB(g,min(sx,sz),sy)
     const o=this.o;o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.scale.set(sx,sy,sz);o.updateMatrix();const m=o.matrix.clone();o.position.set(this.x,this.y,this.z);o.rotation.set(0,this.r,0);o.scale.setScalar(this.s);o.updateMatrix();m.premultiply(o.matrix)
-    const nm=new T.Matrix3().getNormalMatrix(m),vto=g===cache.bandera?1.08:g.hoja?1.04:1,v=new T.Vector3,a=g.attributes.position,n=g.attributes.normal,gc=g.attributes.color,c=new T.Color(col),q=this.q[+lit]
-    for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(m);if(this.base===SUELO)tuerce(v,SUELO);q[0].push(v.x,v.y,v.z);const y=v.y;v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize();q[1].push(v.x*vto,v.y*vto,v.z*vto)
+    const nm=new T.Matrix3().getNormalMatrix(m),vue=g.vuela,vto=g===cache.bandera?1.08:g.hoja?1.04:this.mece?1.012:1,v=new T.Vector3,a=g.attributes.position,n=g.attributes.normal,gc=g.attributes.color,c=new T.Color(col),q=this.q[+lit]
+    for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(m);if(this.base===SUELO)tuerce(v,SUELO);q[0].push(v.x,v.y,v.z);const y=v.y;v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize();{const w=vue?vue[i]:vto;q[1].push(v.x*w,v.y*w,v.z*w)}
       // Sombra de contacto: oscurece lo que está cerca del suelo y lo que mira hacia abajo
       const k=lit||this.liso?1:(.64+.36*suave((y-this.base)/1.15))*(v.y<-.4?.72:1);if(gc)q[2].push(gc.getX(i)*c.r*k,gc.getY(i)*c.g*k,gc.getZ(i)*c.b*k);else q[2].push(c.r*k,c.g*k,c.b*k);q[3].push(this.h)
       // Lo que apoya en el suelo no se ve por debajo: fuera
@@ -252,7 +268,7 @@ function hull(L,Wd,H){ // casco: tres tablones de costado, borda y cubierta
 const sail=(w,h,bulge)=>{const g=new T.PlaneGeometry(w,h,10,10),p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i)/h,x=p.getX(i)/w;p.setXYZ(i,bulge*cos(y*PI)*(1-1.6*x*x),p.getY(i)+(y<-.4?.06*h*(1-4*x*x):0),p.getX(i)*(1-.05*cos(y*PI)))}g.computeVertexNormals();return g.toNonIndexed()}
 // Una bandera al viento
 // Ropa tendida entre dos postes
-const telaG=()=>pr('bandera2',()=>{const g=new T.PlaneGeometry(1,1,6,5),p=g.attributes.position;for(let i=0;i<p.count;i++){const v=.5-p.getY(i);p.setXYZ(i,p.getX(i)*(1-.1*v),p.getY(i),sin(p.getX(i)*9+v*2)*.06*(.4+v))}g.computeVertexNormals();g.hoja=1;return g})
+const telaG=()=>pr('bandera2',()=>{const g=new T.PlaneGeometry(1,1,6,5),p=g.attributes.position;for(let i=0;i<p.count;i++){const v=.5-p.getY(i);p.setXYZ(i,p.getX(i)*(1-.1*v),p.getY(i),sin(p.getX(i)*9+v*2)*.06*(.4+v))}g.computeVertexNormals();return suelta(g,(x,y)=>.5-y)})
 function tendedero(b,x,z,l,r=0){const y=SUELO,li=b.liso;b.liso=1;const c=cos(r),s=sin(r),en=u=>[x+c*u,z-s*u];for(const e of[-1,1]){const [a,d]=en(e*l/2);b.add(CY(.8,1,7),WD,a,y+.85,d,.05,1.7,.05,0,0,e*.04)}for(let i=0;i<6;i++){const u=(i-2.5)/6*l,[a,d]=en(u),k=(i-2.5)/3;b.add(CY(1,1,5),'#d9c39a',a,y+1.45+k*k*.17,d,.012,l/5.7,.012,0,r,PI/2+k*.11)}for(let i=0;i<4;i++){const [a,d]=en((i-1.5)*l/4.6),h=.42+rnd(x+i)*.24;const g=telaG();b.add(g,['#fdf0d5','#d8674a','#6fb3c9','#ffc857','#e8e0d0'][(i+abs(round(x)))%5],a,y+1.43-h/2,d,l/5.6,h,1,0,r)}b.liso=li}
 const bandera=()=>pr('bandera',()=>{const g=new T.PlaneGeometry(1,1,10,3),p=g.attributes.position;for(let i=0;i<p.count;i++){const k=.5-p.getX(i);p.setXYZ(i,-k,p.getY(i)*(1-.22*k)+.12*sin(k*5.2)*k,.13*sin(k*7.5)*(.25+k))}g.computeVertexNormals();return g})
 const ARR=new T.Vector3(0,1,0),cabo=(b,x,y,z,u,v,w,r=.018,c='#3a2a24')=>{const d=new T.Vector3(u-x,v-y,w-z),l=d.length(),e=new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(ARR,d.normalize()));return b.add(CY(1,1,4),c,(x+u)/2,(y+v)/2,(z+w)/2,r,l,r,e.x,e.y,e.z)}
@@ -327,9 +343,9 @@ const hojaG=n=>pr('h'+n,()=>{const t=[],E=k=>[k*1.24,.34*k-.98*k*k*(.85+n*.09),0
 // Un matorral: muchas hojas apuntando hacia afuera
 const mataG=n=>pr('mt'+n,()=>{const t=[],V=(a,b)=>[cos(a)*cos(b),sin(b),sin(a)*cos(b)];for(let i=0;i<64;i++){const a=i*2.4+n,b=.02+(i/64)*1.35,d=V(a,b),l=.8+rnd(i+n)*.34,w=.13+rnd(i*3)*.06,u=[-sin(a)*w,0,cos(a)*w],m=d.map(v=>v*l*.62),p=[d[0]*l,d[1]*l-.1,d[2]*l];t.push(...m.map((v,j)=>v*.45),...m.map((v,j)=>v+u[j]),...p,...m.map((v,j)=>v*.45),...p,...m.map((v,j)=>v-u[j]))}
   const g=mallaT(t),p=g.attributes.position,q=g.attributes.normal;for(let i=0;i<p.count;i++)q.setXYZ(i,p.getX(i)+q.getX(i)*.3,p.getY(i)+.35,p.getZ(i)+q.getZ(i)*.3);g.hoja=1;g.toNonIndexed=()=>g;return g})
-function palm(b,x,y,z,s=1){for(let i=0;i<8;i++)b.add(CY(.78,1,8),i%2?'#a86a45':'#8f5636',x+i*i*.0137*s,y+(i*.265+.13)*s,z,(.135-i*.006)*s,.29*s,(.135-i*.006)*s,0,0,-i*.03);const X=x+.7*s,Y=y+2.2*s
+function palm(b,x,y,z,s=1){b.mece=1;for(let i=0;i<8;i++)b.add(CY(.78,1,8),i%2?'#a86a45':'#8f5636',x+i*i*.0137*s,y+(i*.265+.13)*s,z,(.135-i*.006)*s,.29*s,(.135-i*.006)*s,0,0,-i*.03);const X=x+.7*s,Y=y+2.2*s
   for(let i=0;i<11;i++)b.add(hojaG(i%4),['#4fa36b','#3b8a5c','#62b574','#7cbf62'][i%4],X,Y,z,s*(1+rnd(i+x)*.18),s,s,0,-i*PI*2/11+rnd(i*3+z)*.3,rnd(i+z)*.16-.05+(i%2)*.16)
-  for(let i=0;i<3;i++)b.add(SP(7),'#7a4a2a',X+cos(i*2.1)*.1*s,Y-.1*s,z+sin(i*2.1)*.1*s,.085*s)}
+  for(let i=0;i<3;i++)b.add(SP(7),'#7a4a2a',X+cos(i*2.1)*.1*s,Y-.1*s,z+sin(i*2.1)*.1*s,.085*s);b.mece=0}
 // Rocas talladas: varias masas fundidas, con cortes suaves
 const rocaG=n=>pr('r'+n,()=>{const v=i=>rnd(i+n*17)*2-1,C=[0,1,2,3,4].map(i=>{const a=v(i)*3+i*1.26,b=v(i+9)*.8;return[cos(a)*cos(b),sin(b),sin(a)*cos(b),.72+rnd(i+n*5)*.16]}),m=horneada('roca'+n,()=>aligera(esculpe({k:.3,caja:[-1.15,-1.05,-1.15,1.15,1.1,1.15],p:[[0,eli(0,0,0,.92,.9,.92)],[0,eli(v(1)*.4,v(2)*.3-.1,v(3)*.4,.6,.55,.6)]],tras:(d,x,y,z)=>{for(const [a,b,c,e] of C)d=-funde(-d,e-(x*a+y*b+z*c),.12);return d+onda3(x*.35,y*.35,z*.35)*.09}},.22),.2))
   const g=new T.BufferGeometry();g.setIndex(m.I);g.setAttribute('position',new T.Float32BufferAttribute(m.P,3));g.setAttribute('normal',new T.Float32BufferAttribute(m.N,3));return g})
