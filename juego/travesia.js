@@ -36,6 +36,8 @@ const SUCESOS={
     paso(dt){if((ev.to-=dt)<0){ev.to=3.4;suena('boya',ev.x,ev.z,1.8);onda(ev.x,ev.z,2.6);ev.rep=1.1;ev.lado=Math.random()*6.28}if(ev.rep>0&&(ev.rep-=dt)<=0)suena('boya',E.bx+cos(ev.lado)*15,E.bz+sin(ev.lado)*15,.6)
       if(hypot(ev.x-E.bx,ev.z-E.bz)<3.8){E.oro+=8;E.na++;bien();aviso('Encontraste la boya. Alguien dejó un frasco colgado: +8 monedas y +1 agua.');finSuceso();hud()}else if(ev.t<=0)aviso('La niebla se levantó sola. La campana ya no suena.')},
     ve(){const [o]=ev.o;o.visible=hypot(ev.x-mira.x,ev.z-mira.z)<30;flota(o,ev.x,ev.z,1,1.6);o.rotation.z+=ev.to>2.2?sin(ev.to*11)*.16:0}},
+  borrasca:{listo:()=>E.cap>=16&&E.casco>45&&mira.z>ZN+20,pon(){ev={k:'borrasca',x:E.bx,z:E.bz,t:28,to:4,casco:E.casco,o:[]};suena('rayo',E.bx+14,E.bz);aviso('¡Borrasca! Cambia de rumbo y sal de los círculos rojos.',6000)},
+    paso(dt){if(ev.t>2&&(ev.to-=dt)<0){ev.to=1.2+Math.random()*.8;rayo(11)}if(ev.t<=0){bien();aviso(E.casco<ev.casco-10?'Pasó la borrasca. El barco pide madera.':'Pasó la borrasca. Buen timón.')}}},
   patrulla:{listo:()=>noche(E.hora)>.35&&E.cap<27&&caza.frio<20,pon(){const p=mirarMar(19,23,1);if(!p)return;const o=arma_('patrulla',()=>{const o=lancha(),c=new T.Mesh(luzG_,luzM_);c.scale.setScalar(9.5);scene.add(c);return[o,c]});ev={k:'patrulla',x:p[0],z:p[1],a:atan2(-(E.bz-p[1]),E.bx-p[0])+(Math.random()<.5?-.3:.3),t:48,ve:0,vio:0,o};suena('alerta');aviso(voz('Nilo')&&abordo('nilo')?'Nilo: «¡Patrulla al '+haciaDonde(...p)+'! Apaga el farol y recoge la vela».':'¡Patrulla! Apaga el farol y recoge la vela.',7000)},
     paso(dt){const d=hypot(ev.x-E.bx,ev.z-E.bz),brilla=!aOscuras||abs(vel)>2.2,lx=ev.x+cos(ev.a)*3,lz=ev.z-sin(ev.a)*3;ev.vio=brilla&&d<17?min(3,ev.vio+dt):max(0,ev.vio-dt*.7);const va_=ev.vio>1;guiar(ev,va_?E.bx:ev.x+cos(ev.a+sin(ev.t*.35)*.5)*12,va_?E.bz:ev.z-sin(ev.a+sin(ev.t*.35)*.5)*12,va_?3.5:2.1,va_?1.3:.7,dt)
       // Nunca se monta sobre tu barco: lo rodea y sigue
@@ -46,11 +48,11 @@ const echarRed=()=>{const q=ev;tino(38-min(8,E.pescados),ok=>{if(ev!==q)return;s
 const apagarFarol=()=>{aOscuras=aOscuras?0:1;suena(aOscuras?'tapa':'prende',null,null,.7);if(aOscuras&&abs(vel)>2.2)aviso('A oscuras. Ahora recoge la vela: la espuma también se ve.')}
 function embargo(){finSuceso();vel=avance=0;parar();if(cubre())return;const m=ceil_(E.oro*.3),c=min(2,E.nc),w=min(2,E.nm),f=E.fardo;E.oro-=m;E.nc-=c;E.nm-=w;E.fardo=0;caza.frio=max(caza.frio,30);telon('Embargo','«En nombre del gobernador». Se llevan '+[m&&m+' monedas',c&&c+' de comida',w&&w+' de madera',f&&'el fardo escondido'].filter(Boolean).join(', ')+(m+c+w+f?'':'solo tu paciencia')+'. Y ni un recibo.',null,3400)}
 const ceil_=Math.ceil
-function finSuceso(){if(!ev)return;for(const o of ev.o)o.visible=false;ev=null;corr=0;aOscuras=0;tEv=70+Math.random()*40}
+function finSuceso(){if(!ev)return;for(const o of ev.o)o.visible=false;ev=null;corr=0;aOscuras=0;tEv=45+Math.random()*30}
 function pasoTravesia(dt){if(E.corriente>0)E.corriente=max(0,E.corriente-dt)
   if(!marCalmo()){if(ev)finSuceso();aOscuras=0;return}
   if(ev){ev.t-=dt;SUCESOS[ev.k].paso(dt);if(ev&&ev.t<=0)finSuceso()}
-  else if(vel>1.5&&(tEv-=dt)<0){tEv=9;const K=['resto','banco','guias','patrulla','niebla'];for(let i=0;i<5&&!ev;i++){const k=K[(E.sucesos+i)%5];if(!SUCESOS[k].listo())continue;SUCESOS[k].pon();if(ev){E.sucesos+=i+1;for(const o of ev.o)o.visible=true}}}
+  else if(vel>1.5&&(tEv-=dt)<0){tEv=9;const K=['resto','banco','guias','borrasca','patrulla','resto','niebla'];for(let i=0;i<7&&!ev;i++){const k=K[(E.sucesos+i)%7];if(!SUCESOS[k].listo())continue;SUCESOS[k].pon();if(ev){E.sucesos+=i+1;for(const o of ev.o)o.visible=true}}}
   platicar(dt)}
 function verTravesia(dt){nieEv+=((ev?.k==='niebla'?.86:0)-nieEv)*min(1,dt*.9);if(ev)SUCESOS[ev.k].ve?.(modo==='juego'?dt:0)}
 function buscarTravesia(add,c){if(!ev)return;if(ev.k==='patrulla')c.push({d:3.4,x:E.bx,z:E.bz,t:aOscuras?'Encender el farol':'Apagar el farol',fn:apagarFarol});else SUCESOS[ev.k].busca?.(add)}

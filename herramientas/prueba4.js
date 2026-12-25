@@ -2,7 +2,7 @@
 const FIN=+(process.env.FIN||2),JEFE=process.env.JEFE||'yo',JUICIO=+(process.env.JUICIO||0)
 module.exports=async(p,foto,assert)=>{
   const R=+!!process.env.RELEVO
-  await p.evaluate(([f,j,r])=>{localStorage.setItem('manada-1',JSON.stringify({...nuevo(),cap:r?9:15,fin:f,finales:f===3?4:f,nivel:r?1:2,nilo:2,berta:2,vera:2,simon:2,tomas:1,mapa:1,pie:0,bx:r?130:226,bz:r?60:162.5,hora:.35,nc:4,na:5,nm:6,oro:45,intro:1,lealtadNilo:2,lealtadBerta:2,fiebre:2,p2:1,p3:1,p4:1,...(r&&{p4:0,p3:0}),jefe:j,perdidos:j==='yo'?{}:{yo:1}}));Storage.prototype.setItem=()=>{}},[FIN,JEFE,R]);await p.reload()
+  await p.evaluate(([f,j,r])=>{localStorage.setItem('manada-1',JSON.stringify({...nuevo(),cap:r?9:15,fin:f,finales:f===3?4:f,nivel:r?1:2,nilo:2,berta:2,vera:2,simon:2,tomas:1,mapa:1,pie:0,bx:r?130:226,bz:r?60:162.5,hora:.35,nc:10,na:12,nm:6,oro:45,intro:1,lealtadNilo:2,lealtadBerta:2,fiebre:2,p2:1,p3:1,p4:1,...(r&&{p4:0,p3:0}),jefe:j,perdidos:j==='yo'?{}:{yo:1}}));Storage.prototype.setItem=()=>{}},[FIN,JEFE,R]);await p.reload()
   await p.evaluate(p.ayudas);await p.evaluate(p.ayudaSigilo)
   await p.evaluate(()=>{window.L=[];window.dbg=1;{const c=caer;caer=async()=>{L.push('CAE vida '+E.vida.toFixed(0)+' casco '+E.casco.toFixed(0)+' en '+(E.bx|0)+','+(E.bz|0)+' comida '+(E.comida|0));return c()}};window.t=n=>L.push(n+' | cap '+E.cap+' vida '+E.vida.toFixed(0)+' calor '+E.calor.toFixed(0)+' barco '+E.casco.toFixed(0)+' madera '+E.nm+' s '+reloj.toFixed(0));window.vivir=()=>{if(E.vida<45)E.vida=60}
     window.yHaz=async(x,z,r,q,op=0)=>{await ir(x,z,r);if(q==='Hablar')await arrima();acc=buscar();if(!acc||!acc.t.startsWith(q))throw Error('esperaba '+q+', hay '+acc?.t+' cap '+E.cap);accion();await hablar(op)}})

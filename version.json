@@ -1,8 +1,8 @@
 {
-  "code": 20,
-  "name": "1.9.1",
+  "code": 21,
+  "name": "1.10",
   "appMinima": 11,
-  "zip": "versiones/juego-20.zip",
-  "sha256": "8568900f5d6ffaca0ab265e558ec190074cbc24f21e32fcebdf46af462eefe51",
-  "notas": "Tu Manada habla de pie y sin deslizarse, los globos de texto ya no se enciman, y la niebla no borra las caras."
+  "zip": "versiones/juego-21.zip",
+  "sha256": "90ecaeeb27bb2340b675df00e9d91eaa36e858d7a0432cefee6d2d3106d65b7b",
+  "notas": "Sobrevivir ahora importa: el hambre y la sed aprietan, las islas dan menos y hay borrascas con rayos. Ganas más monedas con la historia y al hundir barcos. Conversaciones más cortas."
 }
