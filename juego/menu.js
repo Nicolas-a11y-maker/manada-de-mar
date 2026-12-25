@@ -13,8 +13,9 @@ function escenaMenu(dt){
   menu.t+=dt;menu.a-=dt*.07;avanzar();const {x,z}=ESCENA,t=menu.t,real=E,luz=suave((t-2.6)/.7),r=9.6,a=menu.a
   E={...real,cap:luz>0?8:6,pie:0,cazador:1,finales:0,tortuga:0,busca:null,bx:x+cos(a)*r+1,bz:z+sin(a)*r+1,bh:-a+PI/2,hora:.755+.14*suave((t-.6)/2.3)}
   const b=a*.7+2.6;caza.x=x+cos(b)*18;caza.z=z+sin(b)*18;caza.a=-b-PI/2
-  faroG.position.set(x-.6,SUELO+6.2,z-.6);colocar(dt);cielo();ambiente(dt);capitan.visible=true;luces[1].position.set(x+1.4,5.5,z+1.8);luces[1].intensity=luz*.7;luces[1].distance=11;mar.uLz.value[NLZ-1].set(x-.6,SUELO+6.2,z-.6,luz)
-  const as=innerWidth/innerHeight,ap=as>1&&innerHeight<=560,cerca=t<1.5,aj=menu.ajustes;va.set(cerca?E.bx:x+(ap?1:1.6),aj?5:cerca?.8:2.2,cerca?E.bz:z+(ap?1:1.6));E=real
+  const as=innerWidth/innerHeight,ap=as>1&&innerHeight<=560,cerca=t<1.5,aj=menu.ajustes
+  try{faroG.position.set(x-.6,SUELO+6.2,z-.6);colocar(dt);cielo();ambiente(dt);capitan.visible=true;luces[1].position.set(x+1.4,5.5,z+1.8);luces[1].intensity=luz*.7;luces[1].distance=11;mar.uLz.value[NLZ-1].set(x-.6,SUELO+6.2,z-.6,luz)
+  va.set(cerca?E.bx:x+(ap?1:1.6),aj?5:cerca?.8:2.2,cerca?E.bz:z+(ap?1:1.6))}finally{E=real} // pase lo que pase, el estado del menú no se cuela en la partida
   const k=1-Math.exp(-dt*(cerca?6:1.7)),zz=cerca?4.6:aj?7.5:ap?8.6:as<.8?16:11.5;mira.lerp(va,k);zoom+=(zz-zoom)*(1-Math.exp(-dt*1.5));panel+=((cerca||aj?0:ap?.12:as<.8?.05:.17)*zoom-panel)*k;menu.lado=(menu.lado||0)+((ap&&!cerca&&!aj?.26:0)-(menu.lado||0))*k;apuntar(as,menu.lado)
 }
 // ---------- Transición: la ola cubre todo, cambia la escena detrás y baja
@@ -24,10 +25,11 @@ function salpicar(b){if(calm)return;const r=b.getBoundingClientRect();for(let i=
 let ocupado=false
 async function ola2(boton,cambio){if(ocupado)return;ocupado=true;sonido();parar();if(boton){salpicar(boton);suena('tabla');await espera(240)}oleaje();cuerpo.add('tapa');await espera(1230);cuerpo.remove('flota');cerrar();cambio();await espera(120);cuerpo.remove('tapa');await espera(650);ocupado=false}
 function entrarAlJuego(){menu.ajustes=0;cuerpo.remove('hundir');$('menu').hidden=$('ver').hidden=true;faroG.position.set(112.4,SUELO+6.2,71.4);armarBarca();HIELOS.forEach(h=>{h.roto=E.cap>18?1:0;h.y=h.roto?-2.4:0});prenderHogueras();VECINOS.forEach(v=>v.puesto=0);cola.length=0;caza.puerto=E.cap>=26?1:0;caza.modo=0;caza.perd=0;caza.i=0;caza.frio=6;[caza.x,caza.z]=E.cap===7?[85,49]:E.cap>=9?[261.5,103.4]:[153.1,26.8];if(E.cap===7)caza.modo=1;modo='telon';hay=true;const p=pos();vigilar(0);mira.set(p.x,.8,p.z);zoom=E.pie?7:9.5;panel=0;}
-async function jugar(boton){let escena=null;await ola2(boton,()=>{entrarAlJuego();if(E.cap===0&&!E.intro)escena=pelicula(COMIENZO)});const vista=await escena;if(modo!=='telon')return;$('hud').hidden=false;modo='juego';hud();guardar()
+async function jugar(boton,antes){let escena=null;await ola2(boton,()=>{antes?.();entrarAlJuego();if(E.cap===0&&!E.intro)escena=pelicula(COMIENZO)});const vista=await escena;if(modo!=='telon')return;$('hud').hidden=false;modo='juego';hud();guardar()
   // Lo que ya se dijo en la escena no se repite
   if(escena){E.intro=1;await charla([['Guardia','¡El gobernador ha muerto! ¡Cierren el puerto! ¡Busquen la capucha roja!'],[YO,'La capucha roja es la mía. Y yo no he hecho nada.'],[YO,'Hay una barca en el muelle. Si esquivo las antorchas, llego.']].slice(vista?2:0));sigue();aviso(matchMedia('(pointer:coarse)').matches?'Arrastra el dedo para moverte. No pises la luz de los guardias.':'Muévete con WASD. No pises la luz de los guardias.',7000)}else retomar()}
-function nuevaPartida(b){finBatalla();E=nuevo();muelleA=null;alerta=vel=gris=cara=0;tor.i=0;tor.salva=0;jugar(b)}
+// La partida vieja se borra ya con la pantalla tapada, junto con su barco y su gente: a medias, una pisaba a la otra
+function nuevaPartida(b){jugar(b,()=>{finBatalla();E=nuevo();muelleA=null;alerta=vel=gris=cara=0;tor.i=0;tor.salva=0})}
 
 // ---------- El pergamino: pausa, ajustes y confirmaciones
 let pagina=null,vuelve=null

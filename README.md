@@ -31,7 +31,7 @@ Juego de supervivencia y piratas, en maqueta isométrica. Te culpan de matar al 
 | `herramientas/prueba-actualizar.sh` | Comprueba la descarga de actualizaciones con cortes, bloqueos y copias viejas |
 | `herramientas/prueba-tierra.js` | Quien baja a hablar se queda de pie, y los globos de texto no se enciman |
 | `herramientas/prueba-19.js` | Botones con dos dedos, casas, puesto, sucesos del mar, sigilo y retos de la 1.9 |
-| `herramientas/icono.js` | Dibuja el ícono con los personajes del juego |
+| `herramientas/icono.js` | Dibuja el ícono con la goleta del juego |
 | `herramientas/prueba-girar.js` | Gira la pantalla en cada momento del juego |
 
 ## Sacar una versión
@@ -57,6 +57,7 @@ El APK necesita `aapt apksigner zipalign android-sdk-platform-23 dalvik-exchange
 - 1.5 · Un pueblo grande para empezar, islas más separadas, solo se carga lo que está cerca, luces de noche suaves, quien se une camina hasta el barco, manos y pasos con vida y cámara que nunca queda tapada.
 - 1.6 · Mar nuevo con olas y espuma, timón y vela, mapa que se destapa al explorar, casas rediseñadas a las que puedes entrar, tres iglesias, guardias con antorcha y voz, y gente que camina, trabaja, se sienta y come.
 - 1.7 · Ya puedes nadar, saltar y agacharte. La vela y los remos pasan al lado del otro pulgar. Guardias con lanza, antorcha derecha y más posturas. Vecinos que abren la puerta, salen, hablan y avisan si ven la capucha roja: seis alertas, y a la sexta te atrapan.
+- 1.10.1 · «Nueva partida» siempre empieza en el puerto: con una partida avanzada saltaba al acto 2. Ícono nuevo de la app: la goleta bajo la luna.
 - 1.10 · Sobrevivir importa: hambre y sed más rápidas, islas que dan menos, tope de 8 de comida y agua al recoger, avisos de sed y hambre, y borrascas con rayos en el mar. Más monedas por la historia y por barcos hundidos. Conversaciones más cortas.
 - 1.9.1 · Tu Manada habla de pie y sin deslizarse, los globos de texto ya no se enciman, el letrero de decisión no tapa el nombre y la niebla no borra las caras.
 - 1.9 · Ícono nuevo. Botones que responden con dos dedos. Notas, cocina, tejados y contrabando en las casas; el puesto de Pepito; sucesos y charla en el mar; señales de sigilo; volcán contrarreloj, ventiscas y hojas por ordenar.

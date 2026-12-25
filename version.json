@@ -1,8 +1,8 @@
 {
-  "code": 21,
-  "name": "1.10",
+  "code": 22,
+  "name": "1.10.1",
   "appMinima": 11,
-  "zip": "versiones/juego-21.zip",
-  "sha256": "90ecaeeb27bb2340b675df00e9d91eaa36e858d7a0432cefee6d2d3106d65b7b",
-  "notas": "Sobrevivir ahora importa: el hambre y la sed aprietan, las islas dan menos y hay borrascas con rayos. Ganas más monedas con la historia y al hundir barcos. Conversaciones más cortas."
+  "zip": "versiones/juego-22.zip",
+  "sha256": "a7188bf241f686ffb3678e15c52eb84673bdfd0b5dac011146d3b6d5d9b9e24b",
+  "notas": "Nueva partida ahora siempre empieza desde el principio, en el puerto. La app tiene un ícono nuevo: para verlo, instala el APK encima."
 }
