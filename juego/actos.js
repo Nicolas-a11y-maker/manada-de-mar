@@ -26,7 +26,7 @@ async function actoDos(){
   await charla([['Nilo','Mira el pergamino contra la luz. Tiene tres marcas.'],['Berta','Un puerto con una tortuga. Cuatro piedras con cara. Y barcos muertos. Muchos.'],['Berta','Bahía Tortuga queda al este. Allí se vende de todo, hasta nombres. No digas el tuyo.']])
   await cinta('tortuga');sigue();aviso('El mar se abrió. Busca los tres pedazos en el orden que quieras.',8000)}
 async function pedazo(k,...l){E[k]=1;bien();await charla(l);sigue();const f=3-E.p2-E.p3-E.p4;aviso(f?'Pedazo del mapa conseguido. Faltan '+f+'.':'Ya tienes el mapa completo. Zarpa para unirlo.',7000)}
-const COMPRA=()=>don('vera')?[7,6,4]:abordo('vera')?[6,5,3]:[4,3,2]
+const COMPRA=()=>don('vera')?[7,6,4]:enForma('vera')?[6,5,3]:[4,3,2]
 async function hRemedios(){if(E.cap===36&&!(E.avisos&2))return avisar(1);foco=gente.remedios.position;let t='¡Pescado, madera, agua! Si flota, lo compro. Si se hunde, también, pero más barato.'
   for(;;){const [c,m,a]=COMPRA(),o=[];if(E.nc)o.push([`Vender ${min(3,E.nc)} de comida (+${min(3,E.nc)*c})`,()=>{const n=min(3,E.nc);E.nc-=n;E.oro+=n*c}]);if(E.nm)o.push([`Vender ${min(3,E.nm)} de madera (+${min(3,E.nm)*m})`,()=>{const n=min(3,E.nm);E.nm-=n;E.oro+=n*m}]);if(E.na)o.push([`Vender ${min(3,E.na)} de agua (+${min(3,E.na)*a})`,()=>{const n=min(3,E.na);E.na-=n;E.oro+=n*a}])
     if(E.oro>=8)o.push(['Comprar 1 de madera (−8)',()=>{E.oro-=8;E.nm++}],['Comprar 1 de comida y 1 de agua (−8)',()=>{E.oro-=8;E.nc++;E.na++}]);o.push(['Nada más'])
@@ -104,7 +104,7 @@ function empezarBatalla(){const F=E.cap===26;bat.on=true;bat.carga=1;bat.amigos=
 function finBatalla(){bat.on=false;bat.e.forEach(q=>q.o.visible=false);bat.e=[];tiros.forEach(t=>{t.t=t.d;t.b.visible=t.r.visible=false})}
 const blanco=()=>bat.e.filter(q=>q.hp>0&&hypot(q.x-E.bx,q.z-E.bz)<12).sort((a,b)=>hypot(a.x-E.bx,a.z-E.bz)-hypot(b.x-E.bx,b.z-E.bz))[0]
 const dar=q=>()=>{if(q.hp<=0)return;q.hp--;q.h=.5;salpica(q.x,q.z,16,1.3);for(let i=0;i<9;i++)chispa(q.x+Math.random()-.5,1.6,q.z+Math.random()-.5,Math.random()*4-2,3+Math.random()*3,Math.random()*4-2,.7,.16,i%2?'#ffb347':'#4b2a22',9,1);suena('impacto',q.x,q.z);if(!q.hp){suena('hundir',q.x,q.z);E.oro+=6;aviso('¡Barco hundido! +6 monedas');bien();hud()}}
-function fuego(){const q=blanco();if(!q||bat.carga>0)return;bat.carga=don('simon')?.75:abordo('simon')?1.1:1.7;tiembla=.15;lanzar(E.bx,E.bz,q.x+cos(q.a)*2.2,q.z-sin(q.a)*2.2,.6,dar(q),0)}
+function fuego(){const q=blanco();if(!q||bat.carga>0)return;bat.carga=don('simon')?.75:enForma('simon')?1.1:1.7;tiembla=.15;lanzar(E.bx,E.bz,q.x+cos(q.a)*2.2,q.z-sin(q.a)*2.2,.6,dar(q),0)}
 // Un rayo cae cerca de tu rumbo; el círculo rojo avisa
 const rayo=n=>{const d=vel*.9+Math.random()*3-1;lanzar(0,0,E.bx+cos(E.bh)*d+Math.random()*3-1.5,E.bz-sin(E.bh)*d+Math.random()*3-1.5,1.4,(x,z)=>{relampago=.35;rayoG.position.set(x,0,z);suena('rayo',x,z);alcance(x,z,2,n)},1,1)}
 function pasoActos(dt){
@@ -143,7 +143,7 @@ async function recordar(){foco={x:325,y:2,z:215};if(await di('El lobo de piedra'
 function buscarActos(add,c){if(E.cap<9)return
   const g=(k,fn,r=2.3)=>add(gente[k].position.x,gente[k].position.z,r,'Hablar',fn)
   if(bat.on){const q=blanco();if(q&&!E.pie)c.push({d:0,x:q.x,z:q.z,fuego:1,t:bat.carga>0?'Cargando…':'¡Fuego!',fn:fuego});return}
-  if(E.pie){g('pepito',E.carpa?verTienda:hPepito);g('remedios',hRemedios,2.7);g('fermin',hFermin,2.7);g('cosme',hCosme,2.8);if(E.vera!==2)g('vera',hVera);if(E.simon!==2)g('simon',hSimon);if(E.cap===13)g('padre',hPadre,3);if(!E.p2)add(213,55,1.7,'Robar el pergamino',robar)
+  if(E.pie){g('pepito',E.carpa?irTienda:hPepito);g('remedios',hRemedios,2.7);g('fermin',hFermin,2.7);g('cosme',hCosme,2.8);if(E.vera!==2)g('vera',hVera);if(E.simon!==2)g('simon',hSimon);if(E.cap===13)g('padre',hPadre,3);if(!E.p2)add(213,55,1.7,'Robar el pergamino',robar)
     if(!E.p3){if(E.toque<4)CABEZAS.forEach((q,i)=>add(q.x,q.z,1.9,'Tocar '+q.n,TOCAR[i]));else add(198,165.4,2.2,'Tomar el pergamino',tomarRollo);add(194.4,167.6,1.6,'Leer la piedra',leer)}if(E.cap===50)add(325,214.6,3.2,'Mirar al lobo',recordar)}
   else{if(!E.tortuga)add(tor.x,tor.z,4.5,'Cortar las redes',redes);if(E.tortuga===2&&!E.p4)add(286,125,10,'Registrar el naufragio',registrar)}
   if(E.cap>15)buscar456(add,c)

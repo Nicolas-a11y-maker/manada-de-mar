@@ -2,10 +2,10 @@
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,App=window.ManadaAndroid
 // ---------- Estado. cap: 0 puerto, 1 bahía, 2 amanecer, 3 comida para Berta, 4 vela, 5 ir al faro, 6 encenderlo, 7 huida, 8 fin del acto
 const KEY='manada-1',CLAVES=['cap','x','z','bx','bz','bh','pie','vida','comida','agua','casco','nc','na','nm','nivel','hora','dia','nilo','berta','tomas','cazador','pescados','mapa']
-const nuevo=()=>({cap:0,x:INICIO[0],z:INICIO[1],bx:17.6,bz:6.3,bh:0,pie:1,vida:100,comida:80,agua:75,casco:100,nc:0,na:0,nm:0,nivel:0,hora:.05,dia:1,nilo:0,berta:0,tomas:0,cazador:0,pescados:0,mapa:0,oro:0,p2:0,p3:0,p4:0,vera:0,simon:0,cosme:0,fiebre:0,toque:0,redes:0,tortuga:0,rescate:0,fin:0,finales:0,tomadas:{},jefe:'yo',perdidos:{},busca:null,diario:[],hitos:0,calor:100,bruna:0,fuegos:0,quilla:0,lobo:0,vecinos:0,aliados:0,libre:0,juicio:0,boyas:0,hojas:0,libro:0,avisos:0,marea:0,olas:0,capucha:0,carpa:0,herido:0,salcedo:0,pio:0,oferta:0,avante:0,lealtadBruna:0,mapa2:1,dentro:0,sale:null,casas:{},vis:'',notas:0,platicas:0,isla:0,dichoIsla:0,sucesos:0,restos:0,corriente:0,soborno:0,seguro:0,sopa:0,sopaT:0,fardo:0,fx:0,fz:0,luces:1,luz:0,trapos:1,trapo:0,rincon:0,campanaN:0,cuerdas:0,orden:0,lava:0,tuto:0,sopla:0,brio:0,preso:0,noches:0,fogata:{}})
+const nuevo=()=>({cap:0,x:INICIO[0],z:INICIO[1],bx:17.6,bz:6.3,bh:0,pie:1,vida:100,comida:80,agua:75,casco:100,nc:0,na:0,nm:0,nivel:0,hora:.05,dia:1,nilo:0,berta:0,tomas:0,cazador:0,pescados:0,mapa:0,oro:0,p2:0,p3:0,p4:0,vera:0,simon:0,cosme:0,fiebre:0,toque:0,redes:0,tortuga:0,rescate:0,fin:0,finales:0,tomadas:{},jefe:'yo',perdidos:{},busca:null,diario:[],hitos:0,calor:100,bruna:0,fuegos:0,quilla:0,lobo:0,vecinos:0,aliados:0,libre:0,juicio:0,boyas:0,hojas:0,libro:0,avisos:0,marea:0,olas:0,capucha:0,carpa:0,herido:0,salcedo:0,pio:0,oferta:0,avante:0,lealtadBruna:0,mapa2:1,dentro:0,sale:null,casas:{},vis:'',notas:0,platicas:0,isla:0,dichoIsla:0,sucesos:0,restos:0,corriente:0,soborno:0,seguro:0,sopa:0,sopaT:0,fardo:0,fx:0,fz:0,luces:1,luz:0,trapos:1,trapo:0,rincon:0,campanaN:0,cuerdas:0,orden:0,lava:0,tuto:0,sopla:0,ahu:0,cebo:0,alba:0,durmio:0,desv:0,racion:0,pepe:0,mal:{},brio:0,preso:0,noches:0,fogata:{}})
 let E=nuevo(),hay=false
 const obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{}
-try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&CLAVES.every(k=>Number.isFinite(d[k]))){E={...nuevo(),...d};const n=nuevo();for(const k in n)if(typeof n[k]==='number'&&!Number.isFinite(E[k]))E[k]=n[k];E.tomadas=obj(d.tomadas);E.perdidos=obj(d.perdidos);E.casas=obj(d.casas);E.vis=typeof d.vis==='string'&&/^[01]*$/.test(d.vis)?d.vis:'';if(d.dentro){const q=d.sale;[E.x,E.z]=Array.isArray(q)&&q.every(Number.isFinite)?q:INICIO;E.dentro=0}E.sale=null;E.diario=Array.isArray(d.diario)?d.diario.filter(q=>typeof q?.t==='string'):[];const b=d.busca;E.busca=b&&typeof b.k==='string'&&[b.t,b.x,b.z,b.paso].every(Number.isFinite)?b:null;
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&CLAVES.every(k=>Number.isFinite(d[k]))){E={...nuevo(),...d};const n=nuevo();for(const k in n)if(typeof n[k]==='number'&&!Number.isFinite(E[k]))E[k]=n[k];E.tomadas=obj(d.tomadas);E.perdidos=obj(d.perdidos);E.casas=obj(d.casas);E.mal=obj(d.mal);E.fogata=obj(d.fogata);E.vis=typeof d.vis==='string'&&/^[01]*$/.test(d.vis)?d.vis:'';if(d.dentro){const q=d.sale;[E.x,E.z]=Array.isArray(q)&&q.every(Number.isFinite)?q:INICIO;E.dentro=0}E.sale=null;E.diario=Array.isArray(d.diario)?d.diario.filter(q=>typeof q?.t==='string'):[];const b=d.busca;E.busca=b&&typeof b.k==='string'&&[b.t,b.x,b.z,b.paso].every(Number.isFinite)?b:null;
   // Partidas de antes de que las islas se separaran: todo se muda con su isla
   if(!d.mapa2){[E.x,E.z]=aleja(d.x,d.z);[E.bx,E.bz]=aleja(d.bx,d.bz);if(E.busca)[E.busca.x,E.busca.z]=aleja(b.x,b.z);if(!E.cap){[E.x,E.z]=INICIO}}hay=true}}catch{}
 const guardar=()=>{if(modo!=='menu')try{localStorage.setItem(KEY,JSON.stringify(E))}catch{}}
@@ -15,8 +15,8 @@ const mk=f=>{const b=new Build();f(b);const g=b.done(scene);g.userData.mk=1;retu
  // Detrás de una casa solo se ve un contorno fino: primero se marca la figura y luego se pinta lo que asoma a su alrededor
  marcaM=new T.MeshBasicMaterial({colorWrite:false,skinning:true,depthFunc:T.GreaterDepth,depthWrite:false,stencilWrite:true,stencilRef:1,stencilZPass:T.ReplaceStencilOp}),grosor={value:.05}
 sombraM.onBeforeCompile=s=>{s.uniforms.gr=grosor;s.vertexShader='uniform float gr;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed+=normalize(normal)*gr;')}
-const ROPA={h:'hood',c:'#e4572e',s:.72},NILO={c:'#ffc857',k:1,s:.55,hc:'#a0412d'},BERTA={h:'chef',c:'#e8e0d0',k:3,s:.8,m:1,lg:1},TOMAS={h:'band',c:'#7a4b9a',k:0,s:.76,hc:'#fdf0d5',b:'#f3f3f3'}
-const VERA={c:'#2f7f86',k:2,s:.68,hc:'#1c2238',h:'band',lg:1},SIMON={c:'#8a6a4b',k:1,s:.76,hc:'#dfe7f2',b:'#dfe7f2'},BRUNA={c:'#4c6a9c',k:1,s:.84,h:'piel',hc:'#c9d6ea'}
+const ROPA={h:'hood',c:'#e4572e',s:.72},NILO={c:'#ffc857',pc:'#3f7f96',k:1,s:.55,hc:'#a0412d'},BERTA={pc:'#c9563c',h:'chef',c:'#e8e0d0',k:3,s:.8,m:1,lg:1},TOMAS={h:'band',c:'#7a4b9a',k:0,s:.76,hc:'#fdf0d5',b:'#f3f3f3'}
+const VERA={pc:'#e0a03c',c:'#2f7f86',k:2,s:.68,hc:'#1c2238',h:'band',lg:1},SIMON={pc:'#8e3b32',c:'#8a6a4b',k:1,s:.76,hc:'#dfe7f2',b:'#dfe7f2'},BRUNA={c:'#4c6a9c',k:1,s:.84,h:'piel',hc:'#c9d6ea'}
 // La Manada. Quien lleva la capucha roja es quien manda; los demás van a bordo
 const GENTE={yo:ROPA,nilo:NILO,berta:BERTA,vera:VERA,simon:SIMON,bruna:BRUNA},NOM={yo:'Lobezno',nilo:'Nilo',berta:'Berta',vera:'Vera',simon:'Simón',bruna:'Bruna'}
 if(!GENTE[E.jefe])E.jefe='yo';if(E.busca&&!GENTE[E.busca.k])E.busca=null
@@ -137,7 +137,7 @@ alTocar('act',()=>{if(modo==='pesca')return tirar();if(!acc)pide=reloj;accion()}
 
 // ---------- Sobrevivir
 const pos=()=>E.pie?{x:E.x,z:E.z}:{x:E.bx,z:E.bz},peligro=()=>modo!=='menu'&&(caza.modo===1||alerta>.05||[7,12,14,19,22,25,26,38].includes(E.cap))
-function comer(){if(!E.nc)return aviso('No te queda comida. Pesca o busca fruta en las islas.');E.nc--;E.comida=min(100,E.comida+(abordo('berta')?48:32));suena('comer');hud();guardar()}
+function comer(){if(!E.nc)return aviso('No te queda comida. Pesca o busca fruta en las islas.');E.nc--;E.comida=min(100,E.comida+(enForma('berta')?48:32));suena('comer');hud();guardar()}
 // Las barras mandan antes de llegar a cero: con hambre o sed se rema sin ganas; con el casco roto el barco pesa y obedece tarde. En las persecuciones pesa menos, para que siempre haya salida
 const ganas=()=>E.cap<2?1:max(peligro()?.88:.72,min(1,.72+min(E.comida,E.agua)*.008)),averia=()=>E.cap<2?0:clamp((60-E.casco)/60,0,1)*(peligro()?.4:1)
 const don=k=>E.jefe===k // lo que cada uno hace mejor cuando manda
@@ -186,12 +186,12 @@ function atracado(dt){if(muelleA===null)return;const falta=wrap(muelleA-E.bh,PI*
   const f=abs(falta)+max(0,d);if(f<cercaM-.02){cercaM=f;topeM=0}else if((topeM+=dt)>.25)muelleA=null}
 function chocarYo(antes){const b={x:E.bx,z:E.bz,a:E.bh},h=chocar(b,LARGO(),ANCHO(),antes);E.bx=b.x;E.bz=b.z;E.bh=b.a;return h}
 function subir(){E.pie=0;agachado=hundido=0;alto=null;nada=false;vel=avance=giroT=0;muelleA=null;suena('subir');if(E.cap===0){E.cap=1;alerta=0;aviso(TACTIL?'Toca los remos para avanzar y gira el timón. No entres en la luz de las lanchas.':'Sal de la bahía. No entres en la luz de las lanchas.',7000)}guardar()}
-function reparar(){E.nm--;E.casco=min(100,E.casco+20);suena('martillo');hud();guardar()}
+function reparar(){E.nm--;E.casco=min(100,E.casco+(malos().includes('bruna')?12:20));suena('martillo');hud();guardar()}
 function vela(){avance=0;if(E.nm<6)return;E.nm-=6;E.nivel=1;armarBarca();bien();cinta('vela',()=>{if(E.cap===4)E.cap=5})}
 
 // ---------- Pesca
 let pez=null
-function pescar(q){tino(30-min(8,E.pescados),ok=>{Object.assign(capt,{t:0,c:q.c,x:q.x,z:q.z,ok});salpica(q.x,q.z,ok?22:9,ok?1.25:.8);if(ok){E.nc++;E.pescados++;q.q--;if(!q.q)q.esp=80;q.susto=reloj;bien();aviso(q.q?'¡Lo tienes! +1 comida':'¡Lo tienes! +1 comida. El banco se aleja')}else{suena('fallo');aviso('Se escapó. Prueba otra vez')}});pez.q=q;onda(q.x,q.z,.8);suena('lanzar')}
+function pescar(q){tino(30-min(8,E.pescados),ok=>{Object.assign(capt,{t:0,c:q.c,x:q.x,z:q.z,ok});salpica(q.x,q.z,ok?22:9,ok?1.25:.8);if(ok){const mas=E.cebo?1:0;E.cebo-=mas;E.nc+=1+mas;E.pescados++;q.q--;if(!q.q)q.esp=80;q.susto=reloj;bien();aviso((mas?'¡Picaron dos con la carnada! +2 comida':'¡Lo tienes! +1 comida')+(q.q?'':'. El banco se aleja'))}else{suena('fallo');aviso('Se escapó. Prueba otra vez')}});pez.q=q;onda(q.x,q.z,.8);suena('lanzar')}
 function tino(w,fin){$('toast').hidden=true;modo='pesca';parar();vel=0;pez={fin,t:0,a:12+Math.random()*(76-w),w,v:.55+Math.random()*.25};$('fz').style.left=pez.a+'%';$('fz').style.width=w+'%';$('fish').hidden=false;accionTexto('Tirar')}
 function tirar(){if(!pez||pez.t<.25)return;const m=pez.m,ok=m>=pez.a&&m<=pez.a+pez.w,fin=pez.fin;pez=null;$('fish').hidden=true;modo='juego';fin(ok);hud();guardar()}
 
@@ -327,8 +327,10 @@ function mover(dt){
   const antes={x:E.bx,z:E.bz,a:E.bh}
   // Tocando tierra, si se le pide salir hacia atrás, recula sin girar: así nunca queda encajado
   const t=m?wrap(atan2(-dz,dx)-E.bh,PI*2):0,[gx,gz]=gradiente(agua,E.bx,E.bz),recula=m&&ciar>0&&cos(t)<-.2&&dx*gx+dz*gz>.3;ciar-=dt*(recula?.5:1)
-  if(recula)vel+=(-2*m-vel)*min(1,dt*4);else if(m){E.bh+=clamp(t*min(1,dt*9),-2.3*dt,2.3*dt);const w=E.nivel?1+.18*cos(E.bh-.9):1,mx=[4,5.5,6.4][E.nivel]*impulso()*w*m*max(.25,cos(t));vel+=(mx-vel)*min(1,dt*1.5)}else{ // Con el timón: la vela empuja y la rueda gira el barco. Si toca tierra, se separa solo
-    E.bh-=giroT*1.7*(1-averia()*.35)*min(1,.5+abs(vel)*.2)*dt;if(avance)vel+=((ciar>0?-1.5:[4,5.5,6.4][E.nivel]*impulso()*(E.nivel?1+.18*cos(E.bh-.9):1)*avance*(1-abs(giroT)*.25))-vel)*min(1,dt*(ciar>0?3.5:1.2));else vel*=1-min(1,dt*.7)}
+  if(recula)vel+=(-2*m-vel)*min(1,dt*4);else if(m){E.bh+=clamp(t*min(1,dt*9),-2.3*dt,2.3*dt);const w=aFavor(),mx=[4,5.5,6.4][E.nivel]*impulso()*w*m*max(.25,cos(t));vel+=(mx-vel)*min(1,dt*1.5)}else{ // Con el timón: la vela empuja y la rueda gira el barco. Si toca tierra, se separa solo
+    E.bh-=giroT*1.7*(1-averia()*.35)*min(1,.5+abs(vel)*.2)*dt;if(avance)vel+=((ciar>0?-1.5:[4,5.5,6.4][E.nivel]*impulso()*aFavor()*avance*(1-abs(giroT)*.25))-vel)*min(1,dt*(ciar>0?3.5:1.2));else vel*=1-min(1,dt*.7)}
+  // La arena no rompe el barco: al arrimarse de proa a una playa frena solo. Las rocas y el muelle sí golpean
+  {const px=cos(E.bh),pz=-sin(E.bh),k=LARGO()*.5,d=orilla(E.bx+px*k,E.bz+pz*k);if(vel>1.6&&d<2.4&&d<escollo(E.bx+px*k,E.bz+pz*k)&&orilla(E.bx+px*(k+.5),E.bz+pz*(k+.5))<d-.12)vel=max(1.6,min(vel,1.6+max(0,d)*1.7))}
   E.bx+=(cos(E.bh)*vel+empuje[0])*dt;E.bz+=(-sin(E.bh)*vel+empuje[1])*dt;empuje=empuje.map(q=>q*(1-min(1,dt*3)));if(E.quilla&&E.cap>=18)romperHielo();const golpeT=chocarYo(antes);if(golpeT)ciar=.8
   if(golpeT>.004){if(vel>3){E.casco-=vel*.6;suena('roca',null,null,.35+vel*.08);salpica(E.bx+cos(E.bh)*LARGO()*.45,E.bz-sin(E.bh)*LARGO()*.45,10,1);hud()}vel*=max(.3,1-dt*9)}let nx=E.bx,nz=E.bz
   if(E.cap>=2&&E.cap<25&&caja(nx,nz)<14){const [gx,gz]=gradiente(caja,nx,nz);const f=min(14-caja(nx,nz),9*dt);nx+=gx*f;nz+=gz*f;if($('toast').hidden)aviso('El puerto está lleno de guardias. Mejor no volver.')}
@@ -348,7 +350,7 @@ function meta(){if(E.dentro)return['Sal cuando quieras',...SALIDA_]
   return m
 }
 function cerca(t){const p=pos();let b=[pos().x,pos().z],d=1e9;COSAS.forEach((q,i)=>{if((q.t===t||(q.t==='cofre'))&&!vacia(i)){const e=hypot(q.x-p.x,q.z-p.z);if(e<d){d=e;b=[q.x,q.z]}}});return b}
-function hud(){pasarDiario();const b=(i,v)=>{const e=$(i);e.lastChild.firstChild.style.transform=`scaleX(${clamp(v/100,0,1)})`;e.classList.toggle('low',v<(i==='bv'?25:35));e.classList.toggle('bien',v>=60)};b('bv',E.vida);b('bc',E.comida);b('ba',E.agua);b('bb',E.casco);b('bf',E.calor);const frio=E.cap>=16&&(pos().z<ZN||E.calor<99);$('bf').hidden=!(frio||document.body.classList.contains('editar'));$('nc').textContent=E.nc;$('na').textContent=E.na;for(const k of['bars','eat','drink','bolsa'])$(k).hidden=E.cap<2&&!document.body.classList.contains('editar')}
+function hud(){pasarDiario();E.ahu=min(E.ahu,E.nc);$('nb').textContent=malos().length||'';const b=(i,v)=>{const e=$(i);e.lastChild.firstChild.style.transform=`scaleX(${clamp(v/100,0,1)})`;e.classList.toggle('low',v<(i==='bv'?25:35));e.classList.toggle('bien',v>=60)};b('bv',E.vida);b('bc',E.comida);b('ba',E.agua);b('bb',E.casco);b('bf',E.calor);const frio=E.cap>=16&&(pos().z<ZN||E.calor<99);$('bf').hidden=!(frio||document.body.classList.contains('editar'));$('nc').textContent=E.nc;$('na').textContent=E.na;for(const k of['bars','eat','drink','bolsa'])$(k).hidden=E.cap<2&&!document.body.classList.contains('editar')}
 
 // ---------- Quien se une a la Manada se va solo al barco, y salta a bordo, mientras tú sigues jugando
 const libre=(x,z,u,v)=>{const n=Math.ceil(hypot(u-x,v-z)/.15);for(let i=1;i<=n;i++)if(!pisable(x+(u-x)*i/n,z+(v-z)*i/n))return false;return true}
@@ -409,11 +411,11 @@ function cielo(){
   luces.forEach(q=>q.intensity=0);mar.uLz.value[0].w=0;if(n>.05){const ch=cos(E.bh),sh=sin(E.bh);if(lampB){luces[0].position.set(E.bx+ch*lampB[0],1.9,E.bz-sh*lampB[0]);mar.uLz.value[0].set(E.bx+ch*lampB[0],lampB[1]+.1,E.bz-sh*lampB[0],E.cap?n:n*.3)}luces[0].color.set(LUCES[E.luz][1]);luces[0].intensity=(E.cap?n*.75:n*.3)*(aOscuras?0:1);if(aOscuras)mar.uLz.value[0].w=0
     {const r=[...RONDAS].filter(r=>r.o.visible).sort((a,b)=>hypot(a.x-p.x,a.z-p.z)-hypot(b.x-p.x,b.z-p.z))[0];if(r){luces[1].position.set(r.x+sin(r.a)*.5,2.1,r.z+cos(r.a)*.5);luces[1].distance=5.5;luces[1].intensity=n*.27*(1+sin(reloj*13)*.06+sin(reloj*7.3)*.05)}}
     let j=2;for(const [d,f] of cercaL){if(j>5&&cercaV.length)break;if(j>7)break;const k=suave((19-d)/6);luces[j].position.set(f[0],f[1]+.8,f[2]);luces[j].intensity=n*.62*k*min(f[4]||1.6,f[3]??1)*(1+sin(reloj*9+f[0])*.05);luces[j++].distance=f[3]>1.5?17:10.5}
-    if(cal>1)for(const [d,v] of cercaV){if(j>7)break;luces[j].distance=6;luces[j].position.set(v[0]+sin(v[3])*1.1,SUELO+1.2,v[2]+cos(v[3])*1.1);luces[j++].intensity=n*.2*suave((19-d)/6)}}
+    if(cal>1)for(const [d,v] of cercaV){if(j>7)break;luces[j].distance=6;luces[j].position.set(v[0]+sin(v[3])*1.1,SUELO+1.2,v[2]+cos(v[3])*1.1);luces[j++].intensity=n*.15*suave((19-d)/6)}}
   if(E.dentro)luzSala()
 }
 let horaV=E.hora,friV=0,braV=0,sx=-14,sy=34,sz=20,cercaL=[],cercaV=[];const c2=new T.Color()
-function ambiente(dt){
+function ambiente(dt){pasoAire(dt);
   verTravesia(dt);verSigilo();verRescate(dt);verCampa(dt);const p=pos();gris+=((E.cap===7||E.cap===12?1:E.cap===14?.8:E.cap===13?.25:E.cap===19?.75:E.cap===22?.55:E.cap===38?.75:ev?.k==='borrasca'?.85:friV*.22)-gris)*min(1,dt*.6);mar.uA.value=.1+gris*.14;lluvia.visible=gris>.15&&friV<.1&&braV<.1;if(lluvia.visible){for(let i=0;i<NL;i++){const y=13-((rnd(i)*13+reloj*13)%13),x=mira.x+rnd(i+300)*34-17,z=mira.z+rnd(i+600)*34-17;llP.set([x,y,z,x+.1,y+.6,z+.1],i*6)}for(let k=0;k<3;k++)if(Math.random()<gris)onda(mira.x+Math.random()*30-15,mira.z+Math.random()*30-15,.25);llG.attributes.position.needsUpdate=true;lluvia.material.opacity=gris*.5}
   arrastra(estela,barca.position.x,barca.position.z,barca.rotation.y,[1.3,2,2.9][E.nivel]||1.3,[.5,.72,1][E.nivel]||.5,E.pie&&!cine&&modo!=='menu'?0:abs(vel),dt);if(caza.o.visible)arrastra(estelaC,caza.x,caza.z,caza.a,4.2,1.35,caza.modo?4:2.4,dt);else estelaC.o.visible=false;LANCHAS.forEach((l,i)=>{if(l.o.visible)arrastra(estelasL[i],l.x,l.z,l.a,1.6,.55,1.7,dt);else estelasL[i].o.visible=false})
   // Cajas a la deriva: aparecen cerca, siempre en mar abierto
@@ -443,7 +445,7 @@ function aves(dt){const dia=noche(E.hora)<.5&&E.cap>=2&&!E.dentro;gaviotas.forEa
 // Nieve en el norte, ceniza junto al volcán, humo y brasas de las fogatas
 let tcl=0
 function climas(dt){const n=friV>.05?friV*(E.cap===19?34:15):braV>.05?braV*13:0;tcl+=dt*n;while(tcl>1){tcl--;const x=mira.x+Math.random()*34-17,z=mira.z+Math.random()*34-17;if(friV>.05)chispa(x+3,9+Math.random()*4,z+3,-1.1-gris*3,-2.1-Math.random(),-.6-gris*2,4.2,.1+Math.random()*.1,'#ffffff',0,.95);else chispa(x,.5+Math.random()*8,z,.5,Math.random()*.8-.5,-.3,3.4,.07+Math.random()*.09,Math.random()<.45?'#ff8a35':'#3a3038',0,.85)}
-  if(Math.random()<dt*9)for(const [x,z,f] of [...FUEGOS,...HOGUERAS.filter(h=>h[2][3])]){if(hypot(x-mira.x,z-mira.z)>18)continue;chispa(x+Math.random()*.3-.15,.95,z+Math.random()*.3-.15,Math.random()*.4-.1,1.3+Math.random(),Math.random()*.4-.3,1.1,.09,'#ffb347',0,1);if(Math.random()<.5)chispa(x,1.5,z,.25,.9,-.15,2.6,.35,'#8b8fa6',0,.28,2.2)}
+  if(Math.random()<dt*9)for(const [x,z,f] of [...FUEGOS,...HOGUERAS.filter(h=>h[2][3])]){if(hypot(x-mira.x,z-mira.z)>18)continue;chispa(x+Math.random()*.3-.15,.95,z+Math.random()*.3-.15,Math.random()*.4-.1,1.3+Math.random(),Math.random()*.4-.3,1.1,.09,'#ffb347',0,1);if(Math.random()<.5)chispa(x,1.5,z,cos(aire.a)*aire.f*.7,.9,-sin(aire.a)*aire.f*.7,2.6,.35,'#8b8fa6',0,.28,2.2)}
   if(E.pie&&vpie>1.5&&!alto&&!hondura(E.x,E.z)&&floor(yo.f/PI)!==floor((yo.f-dt*14)/PI)&&!enPuerto(E.x,E.z))for(let i=0;i<2;i++)chispa(E.x,SUELO+.06,E.z,Math.random()-.5,.6,Math.random()-.5,.45,.13,E.z<ZN?'#ffffff':'#e8cf9b',1.5,.5,1)}
 // El lobezno te sigue en tierra y viaja en la cubierta
 function seguirLobo(dt){if(!E.pie){lobezno.position.set(E.bx+cos(E.bh)*LARGO()*.33+sin(E.bh)*.2,ola(E.bx,E.bz)+(tim?.[1]||.6),E.bz-sin(E.bh)*LARGO()*.33+cos(E.bh)*.2);lobezno.rotation.y=E.bh;lobezno.tierra=0;return trotar(lobezno,0,dt)}
@@ -479,7 +481,7 @@ function medir(raw){if(raw>1)return;if(++nf>0)lento+=raw
   if(m>.0195&&!quieto&&ratio>max(.9,MAXR()*.7)+.01){previa={m,r:ratio};ratio=max(.9,MAXR()*.7,ratio*.87);return talla()}
   if(m>.026&&AJ.auto&&AJ.calidad>0){AJ.calidad--;grabar();ponerCalidad(AJ.calidad)}}
 function simular(dt){ // reglas del juego, sin dibujar
-  mover(dt);vigilar(dt);if(modo!=='juego')return;pasoSigilo(dt);pasoRescate(dt);pasoCampa(dt);pasoRefugio(dt);necesidades(dt);if(modo!=='juego'||E.dentro)return;transitar();if(modo==='juego')cazar(dt);if(modo==='juego')pasoActos(dt);if(modo==='juego')topar(dt);if(modo==='juego')pasoTravesia(dt)
+  mover(dt);vigilar(dt);if(modo!=='juego')return;pasoSigilo(dt);pasoRescate(dt);pasoCampa(dt);pasoCuidados(dt);pasoRefugio(dt);necesidades(dt);if(modo!=='juego'||E.dentro)return;transitar();if(modo==='juego')cazar(dt);if(modo==='juego')pasoActos(dt);if(modo==='juego')topar(dt);if(modo==='juego')pasoTravesia(dt)
 }
 function cuadro(n){
   requestAnimationFrame(cuadro);if(n-ant<10)return // pantallas de 120 Hz: a 60 se ve igual y el teléfono no se calienta

@@ -49,7 +49,7 @@ function descubiertos(){const m=ceil_(E.oro*.3),c=min(2,E.nc),w=min(2,E.nm);guar
 function dormirCampa(){const q=campa,f=q.fuego;if(!deNoche())return aviso('Todavía es de día.')
   if(f&&!q.paso&&habraPatrulla())return telon('','Un remo en el agua. Alguien despierta a los demás.',()=>{q.t=0;llega()},2200)
   if(q.pat)return aviso('Ahora no. Hay una patrulla ahí fuera.')
-  telon('',f?'El fuego baja despacio. Nadie hace guardia, y aun así nadie se va.':'Duermen espalda con espalda. Nadie los vio. Nadie durmió bien.',()=>{if(E.hora>.5)E.dia++;E.hora=.3;E.comida=max(20,E.comida-10);E.agua=max(20,E.agua-12);E.vida=min(100,E.vida+(f?50:15));E.calor=f?100:45;if(f){E.brio=200+q.n*50;tCh=4}guardaCampa()},2600).then(()=>aviso(f?'La Manada amanece con ganas: rema más rápido y gasta menos.':'La Manada amanece con frío y sueño.',5500))}
+  telon('',f?'El fuego baja despacio. Nadie hace guardia, y aun así nadie se va.':'Duermen espalda con espalda. Nadie los vio. Nadie durmió bien.',()=>{if(E.hora>.5)E.dia++;E.hora=.3;E.comida=max(20,E.comida-10);E.agua=max(20,E.agua-12);E.vida=min(100,E.vida+(f?50:15));E.calor=f?100:45;E.durmio=f?2:1;if(f){E.brio=200+q.n*50;tCh=4}guardaCampa()},2600).then(()=>aviso(f?'La Manada amanece con ganas: rema más rápido y gasta menos.':'La Manada amanece con frío y sueño.',5500))}
 // Se apaga todo y, sin telón de por medio, cada uno vuelve andando a bordo
 function guardaCampa(){const q=campa;if(!q)return;if(q.pat)for(const o of q.pat.o)o.visible=false;for(const m of q.g)m.g.visible=false;campa=null;luzCampa(q,0);if(hog)hog.visible=false}
 function levantar(){const q=campa,sit=q.g.map(m=>[m,m.g.position.x,m.g.position.z]);guardaCampa();suena('tapa');if(!E.pie||hypot(E.x-q.x,E.z-q.z)>20)return

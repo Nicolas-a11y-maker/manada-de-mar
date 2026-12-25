@@ -6,7 +6,7 @@ const MARIPOSAS=Array.from({length:5},(_,i)=>{const g=new T.Group(),m=new T.Mesh
 let vidaT=0
 function vida(dt){
   if(boteV)boteV.visible=false;if(!dt)return;const dia=noche(E.hora)<.5&&gris<.4,calido=mira.z>ZN&&braV<.1&&nieblaV<.3
-  if((vidaT+=dt)>.4){vidaT=0;for(const [x,y,z] of CHIMENEAS)if(rnd(x+z)>.35&&hypot(x-mira.x,z-mira.z)<16&&Math.random()<.42)chispa(x,y,z,.22+Math.random()*.15,.6+Math.random()*.2,-.12,3.4,.3,gris>.4?'#8b8fa6':'#d3d7e4',-.02,.3,2.6)}
+  if((vidaT+=dt)>.4){vidaT=0;for(const [x,y,z] of CHIMENEAS)if(rnd(x+z)>.35&&hypot(x-mira.x,z-mira.z)<16&&Math.random()<.42)chispa(x,y,z,cos(aire.a)*aire.f*.7,.6+Math.random()*.2,-sin(aire.a)*aire.f*.7,3.4,.3,gris>.4?'#8b8fa6':'#d3d7e4',-.02,.3,2.6)}
   // Cangrejos: caminan de lado, se paran, y salen corriendo si te acercas
   for(const q of CANGREJOS){if(hypot(q.x-mira.x,q.z-mira.z)>17){q.o.visible=false;if(!calido||Math.random()>dt*3)continue;const a=Math.random()*PI*2,r=3+Math.random()*10,x=mira.x+cos(a)*r,z=mira.z+sin(a)*r,d=orilla(x,z);if(d>-.55||d<-1.6||caja(x,z)<.5)continue;Object.assign(q,{x,z,a:Math.random()*6,t:0});q.o.visible=true}
     if(!q.o.visible)continue;const p=E.pie?hypot(q.x-E.x,q.z-E.z):9;if((q.t-=dt)<0){q.t=.5+Math.random()*2.2;q.v=Math.random()<.45?0:(Math.random()<.5?-1:1)*.55;q.a+=Math.random()-.5}if(p<1.7){q.v=1.9;q.a=atan2(-(q.z-E.z),q.x-E.x);q.t=.6}

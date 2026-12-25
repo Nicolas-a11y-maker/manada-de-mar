@@ -137,7 +137,7 @@ function ambiental(dt){const u=reloj,on=modo==='menu',p=on?{x:ESCENA.x+5,z:ESCEN
   const d=max(-9,orilla(p.x,p.z)),cerca_=clamp(1-abs(d+(E.pie?0:1))/11,0,1),nn=noche(on?.85:E.hora)
   if((ta-=dt)<0){ta=.22;const lento=(a,b)=>.5+.5*sin(u*a+sin(u*b)*2),gr=on?0:gris,fr=on?0:friV,dn=d<0?clamp(1+d/12,.25,1):1
     const es=cine?1.7:1;pon('mar',(.2+.13*lento(.21,.07))*dn*(1+gr*.7)*es,300+240*lento(.13,.05)+gr*260+(cine?260:0));pon('mar2',(.05+.08*lento(.33,.11))*dn*(1+gr)*es,(cine?900:620)+320*lento(.19,.09),sin(u*.07)*.5)
-    pon('estela',mov>.6?min(.13,mov*.018):0,620+mov*130);const vi=.012+gr*.09+fr*.055+min(.02,mov*.003);pon('viento',vi*(.5+lento(.37,.13)),330+280*lento(.23,.17)+gr*220,sin(u*.11)*.6);pon('viento2',(gr*.03+fr*.05)*lento(.51,.2),800+700*lento(.31,.12),-sin(u*.09)*.6)
+    pon('estela',mov>.6?min(.13,mov*.018):0,620+mov*130);const vi=(.006+.013*aire.f+gr*.09+fr*.055+min(.02,mov*.003));pon('viento',vi*(.5+lento(.37,.13)),330+280*lento(.23,.17)*(.5+aire.f)+gr*220,-cos(aire.a+PI/4)*.5);pon('viento2',(gr*.03+fr*.05)*lento(.51,.2),800+700*lento(.31,.12),-sin(u*.09)*.6)
     pon('lluvia',!on&&lluvia.visible?gr*.085:0);const vo=!on&&braV>.05?donde(47,298,75):[0,0];pon('volcan',vo[0]*(E.cap===22?1.6:.8),70+40*lento(.7,.3),vo[1])
     let fu=[0,0];if(!on)for(const f of [...FUEGOS,...HOGUERAS.filter(h=>h[2][3]),[50.6,78.4],[188.6,169],[328.4,221]]){const q=donde(f[0],f[1],11);if(q[0]>fu[0])fu=q}C.f=fu;pon('fuego',fu[0]*.13,280+80*az(),fu[1])
     let ge=0;if(!on)for(const [x,z,s] of [[221,61,E.cap>=9],[325,220,E.cap>=13],[6,2,E.cap>=27],[314,329,E.cap>=32]])if(s)ge=max(ge,donde(x,z,24)[0]);pon('gente',ge*.1*(1-nn*.6)*(.6+.4*lento(.9,.4)),440+240*lento(1.3,.7))}

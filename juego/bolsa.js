@@ -1,6 +1,7 @@
 'use strict'
 // La bolsa (inventario) y la pantalla de juego fija, que cada quien acomoda a su gusto
 const DIBUJO={
+  manada:'<circle cx="15" cy="15" r="7" fill="#f0b98a"/><circle cx="34" cy="16" r="6.500" fill="#a5673f"/><path d="M3 41c0-12 5-17 12-17s12 5 12 17z" fill="#e4572e"/><path d="M25 41c0-11 3-16 9-16s11 5 11 16z" fill="#2f8f8a"/><path d="M7 14c0-12 16-12 16 0-4-4-12-4-16 0z" fill="#e4572e"/>',
   comida:'<path d="M5 25c6-10 19-13 29-4l8-7c1 7 1 14 0 21l-8-7C24 37 11 35 5 25z" fill="#ff9d4a"/><path d="M5 25c7 4 19 6 29 2-10 10-23 8-29-2z" fill="#ffe1a8"/><path d="M20 17c4-5 9-5 12-2l-3 4z" fill="#e4572e"/><circle cx="13" cy="23" r="2.4" fill="#14213d"/>',
   agua:'<path d="M20 4h8v6h-8z" fill="#c07a45"/><path d="M18 10h12l2 6c5 3 7 8 7 13 0 9-6 15-15 15S9 38 9 29c0-5 2-10 7-13z" fill="#8a4b2f"/><path d="M12 28c4-3 8 3 12 0s8-3 12 0c1 8-4 13-12 13s-13-5-12-13z" fill="#58b9d6"/><path d="M15 21c-2 2-3 4-3 6" stroke="#fdf0d5" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"/>',
   madera:'<path d="M8 29l24-9 6 8-24 10z" fill="#a0623a"/><path d="M12 16l23-8 5 8-23 9z" fill="#c07a45"/><ellipse cx="11" cy="33.500" rx="5" ry="5.600" fill="#e8c48a"/><ellipse cx="11" cy="33.500" rx="2" ry="2.400" fill="#a0623a"/><ellipse cx="14.500" cy="20.500" rx="5" ry="5.600" fill="#f0d29c"/><ellipse cx="14.500" cy="20.500" rx="2" ry="2.400" fill="#c07a45"/>',
@@ -17,9 +18,10 @@ for(const [id,k] of [['eat','comida'],['drink','agua'],['bolsa','bolsa'],['mapaB
 
 // ---------- Bolsa: [dibujo, nombre, cuántos, qué es, acción, se puede, por qué no]
 const junto=()=>E.pie&&hypot(E.x-E.bx,E.z-E.bz)<3.6
-function guardado(){const l=[['comida','Comida',E.nc,'Pescado y fruta. Quita el hambre.','Comer',()=>comer(),E.nc&&E.comida<100,E.nc?'No tienes hambre.':'No te queda. Pesca o busca fruta en las islas.'],
+function guardado(){const l=[['comida','Comida',E.nc,(E.nc?(E.nc-E.ahu)+' fresca y '+E.ahu+' ahumada. ':'')+'La fresca se pasa; la ahumada dura siempre.'+(E.cebo?' Carnada: '+E.cebo+'.':''),'Comer',()=>comer(),E.nc&&E.comida<100,E.nc?'No tienes hambre.':'No te queda. Pesca o busca fruta en las islas.'],
   ['agua','Agua',E.na,'Cocos y agua de las fuentes. Quita la sed.','Beber',()=>beber(),E.na&&E.agua<100,E.na?'No tienes sed.':'No te queda. Busca cocos o una fuente.'],
   ['madera','Madera',E.nm,'Sirve para reparar, construir y encender fuego.','Reparar el barco',()=>reparar(),E.nm&&E.casco<100&&junto(),!E.nm?'No te queda. Busca troncos en las islas.':E.casco>=100?'Tu barco está entero.':'Para reparar, baja a tierra y ponte junto a tu barco.']]
+  if(manada().length>1)l.push(['manada','Tu Manada',malos().length||'',malos().length?malos().map(k=>NOM[k]+' '+MALES[E.mal[k]].es).join('. ')+'.':'Todos están bien.','Ver',verManada,1])
   if(E.cap>=9)l.push(['oro','Monedas',E.oro,'Se gastan en Bahía Tortuga. Los cofres traen más.'])
   l.push(['capucha','La capucha roja','',E.jefe==='yo'?'Es tuya. Quien la lleva, manda.':'La lleva '+NOM[E.jefe]+'. Quien la lleva, manda.'])
   const m=E.mapa+E.p2+E.p3+E.p4;if(m)l.push(['mapa','Mapa del Lobo',m+'/4',m<4?'Está roto. Te faltan '+(4-m)+(m<3?' pedazos.':' pedazo.'):'Está completo. Marca el camino al Refugio.'])
@@ -43,7 +45,7 @@ function verBolsa(){vuelve=seguir;const l=guardado(),q=l.find(o=>o[1]===elegida)
     const b=boton('',()=>{elegida=o[1];verBolsa()},'ranura');b.innerHTML=icono(o[0])+(o[2]===''?'':'<b>'+o[2]+'</b>');b.setAttribute('aria-label',o[1]+(o[2]===''?'':': '+o[2]));b.setAttribute('aria-pressed',o===q);g.append(b)}
   const d=document.createElement('div');d.className='ficha';const n=parrafo(q[1]);n.className='firma';d.append(n,parrafo(q[3]+(q[4]&&!q[6]?' '+q[7]:'')))
   const u=[];if(q[4]){const b=boton(q[4],()=>{q[5]();if(pagina==='bolsa')verBolsa()},'go');b.disabled=!q[6];u.push(b)}
-  const c=document.createElement('div');c.className='dos bolsa';if(q[0]==='comida'&&E.rincon&2&&!E.pie)u.push(boton('Cocinar',verCocina));d.append(...u,boton('Cerrar',seguir));c.append(g,d);hoja('bolsa','Bolsa',c);g.querySelector('[aria-pressed=true]').focus({preventScroll:true})}
+  const c=document.createElement('div');c.className='dos bolsa';if(q[0]==='comida'&&E.rincon&2&&!E.pie&&enForma('berta'))u.push(boton('Cocinar',verCocina));d.append(...u,boton('Cerrar',seguir));c.append(g,d);hoja('bolsa','Bolsa',c);g.querySelector('[aria-pressed=true]').focus({preventScroll:true})}
 alTocar('bolsa',abrirBolsa)
 addEventListener('keydown',e=>{if(e.key.toLowerCase()!=='i'||e.repeat||e.ctrlKey||e.metaKey)return;if(modo==='juego')abrirBolsa();else if(pagina==='bolsa')seguir()})
 

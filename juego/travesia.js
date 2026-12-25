@@ -3,7 +3,12 @@
 let ev=null,tEv=36,aOscuras=0,corr=0,nieEv=0,platicaM=null,tPl=7
 const SIN_SUCESOS=[7,10,12,13,14,15,19,22,23,25,26,30,31,35,36,38],marCalmo=()=>!E.pie&&E.cap>=3&&!SIN_SUCESOS.includes(E.cap)&&!bat.on&&caza.modo!==1&&!E.busca&&E.tortuga!==1
 // Lo que empuja al barco de más: seguir a los delfines, una corriente comprada, la mesa de cartas
-const impulso=()=>(corr?1.28:1)*(E.corriente>0?1.15:1)*(E.rincon&8?1.08:1)*(E.brio>0?1.1:1)*ganas()*(1-averia()*.28)
+const impulso=()=>(corr?1.28:1)*(E.corriente>0?1.15:1)*(E.rincon&8?1.08:1)*(E.brio>0?1.1:1)*ganas()*(1-averia()*.28)*(1-min(.15,malos().length*.05))
+// Un solo viento para todo: vela, telas, hojas, humo, capa y sonido. Gira despacio con las horas y sopla a rachas
+const aire={a:.9,f:.5,s:0},aFavor=()=>E.nivel?1+.18*cos(E.bh-aire.a)*min(1,.5+.7*aire.f):1
+function pasoAire(dt){const g=sin(reloj*.23)+sin(reloj*.61+1.3)*.6+sin(reloj*1.7)*.22;aire.a=.9+sin((E.dia+E.hora)*2.3)*.9+sin(reloj*.05)*.15;aire.f=clamp(.5+g*.2+gris*.35+friV*.4,.12,1.3);luzU.uV.value.set(cos(aire.a),-sin(aire.a),aire.f)
+  // Las rachas se ven pasar sobre el agua
+  if(dt&&!E.dentro&&aire.f>.62&&(aire.s-=dt)<0){aire.s=.16/aire.f;const x=mira.x+Math.random()*24-12,z=mira.z+Math.random()*24-12;if(agua(x,z)>1)for(let i=0;i<5;i++)chispa(x+cos(aire.a)*i*.17,.32,z-sin(aire.a)*i*.17,cos(aire.a)*4.2,0,-sin(aire.a)*4.2,.75,.07,'#ffffff',0,.5)}}
 // Un punto de mar abierto hacia adelante
 function mirarMar(r0,r1,ang){const [Z0,Z1]=limZ();for(let i=0;i<50;i++){const a=E.bh+(Math.random()*2-1)*ang,r=r0+Math.random()*(r1-r0),x=E.bx+cos(a)*r,z=E.bz-sin(a)*r;if(x>LIM.x0+4&&x<(E.cap<9?174:LIM.x1-4)&&z>Z0+4&&z<Z1-4&&agua(x,z)>5&&agua((x+E.bx)/2,(z+E.bz)/2)>2&&caja(x,z)>20&&!(E.cap<12&&hypot(x-LOBO.x,z-LOBO.z)<LOBO.r+8))return[x,z]}return null}
 
@@ -38,7 +43,7 @@ const SUCESOS={
     ve(){const [o]=ev.o;o.visible=hypot(ev.x-mira.x,ev.z-mira.z)<30;flota(o,ev.x,ev.z,1,1.6);o.rotation.z+=ev.to>2.2?sin(ev.to*11)*.16:0}},
   borrasca:{listo:()=>E.cap>=16&&E.casco>45&&mira.z>ZN+20,pon(){ev={k:'borrasca',x:E.bx,z:E.bz,t:28,to:4,casco:E.casco,o:[]};suena('rayo',E.bx+14,E.bz);aviso('¡Borrasca! Cambia de rumbo y sal de los círculos rojos.',6000)},
     paso(dt){if(ev.t>2&&(ev.to-=dt)<0){ev.to=1.2+Math.random()*.8;rayo(11)}if(ev.t<=0){bien();aviso(E.casco<ev.casco-10?'Pasó la borrasca. El barco pide madera.':'Pasó la borrasca. Buen timón.')}}},
-  patrulla:{listo:()=>noche(E.hora)>.35&&E.cap<27&&caza.frio<20,pon(){const p=mirarMar(19,23,1);if(!p)return;const o=arma_('patrulla',()=>{const o=lancha(),c=new T.Mesh(luzG_,luzM_);c.scale.setScalar(9.5);scene.add(c);return[o,c]});ev={k:'patrulla',x:p[0],z:p[1],a:atan2(-(E.bz-p[1]),E.bx-p[0])+(Math.random()<.5?-.3:.3),t:48,ve:0,vio:0,o};suena('alerta');aviso(voz('Nilo')&&abordo('nilo')?'Nilo: «¡Patrulla al '+haciaDonde(...p)+'! Apaga el farol y recoge la vela».':'¡Patrulla! Apaga el farol y recoge la vela.',7000)},
+  patrulla:{listo:()=>noche(E.hora)>.35&&E.cap<27&&caza.frio<20,pon(){const p=mirarMar(19,23,1);if(!p)return;const o=arma_('patrulla',()=>{const o=lancha(),c=new T.Mesh(luzG_,luzM_);c.scale.setScalar(9.5);scene.add(c);return[o,c]});ev={k:'patrulla',x:p[0],z:p[1],a:atan2(-(E.bz-p[1]),E.bx-p[0])+(Math.random()<.5?-.3:.3),t:48,ve:0,vio:0,o};suena('alerta');aviso(voz('Nilo')&&enForma('nilo')?'Nilo: «¡Patrulla al '+haciaDonde(...p)+'! Apaga el farol y recoge la vela».':'¡Patrulla! Apaga el farol y recoge la vela.',7000)},
     paso(dt){const d=hypot(ev.x-E.bx,ev.z-E.bz),brilla=!aOscuras||abs(vel)>2.2,lx=ev.x+cos(ev.a)*3,lz=ev.z-sin(ev.a)*3;ev.vio=brilla&&d<17?min(3,ev.vio+dt):max(0,ev.vio-dt*.7);const va_=ev.vio>1;guiar(ev,va_?E.bx:ev.x+cos(ev.a+sin(ev.t*.35)*.5)*12,va_?E.bz:ev.z-sin(ev.a+sin(ev.t*.35)*.5)*12,va_?3.5:2.1,va_?1.3:.7,dt)
       // Nunca se monta sobre tu barco: lo rodea y sigue
       {const m=[3.6,4.6,5.8][E.nivel],x=ev.x-E.bx,z=ev.z-E.bz,l=hypot(x,z)||1;if(l<m+1.5){const t=atan2(z,x)+dt*.6*(ev.s||=rnd(ev.x)<.5?-1:1);if(!va_)ev.a+=wrap(atan2(-z,x)-ev.a,PI*2)*min(1,dt*.9);if(l<m){ev.x=E.bx+cos(t)*m;ev.z=E.bz+sin(t)*m}}}

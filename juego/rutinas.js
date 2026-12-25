@@ -85,10 +85,10 @@ const QUEJAS={comida:{nilo:['Me ruge la panza. ¿La oyen?','Remo más si como al
 const queja=()=>min(E.comida,E.agua)<35?E.comida<E.agua?'comida':'agua':E.casco<60?'casco':E.brio>0&&Math.random()<.5?'brio':''
 let tCh=14,tSu=0,rumboA=0,tCurva=0,prisa=0
 function tripulacion(dt){if(!dt)return;// Se asustan de verdad por algo: una curva cerrada a buena velocidad, un rato largo a toda marcha, un golpe o una ola enorme
-  const inc=abs(barca.rotation.x)+abs(barca.rotation.z),giro=abs(wrap(E.bh-rumboA,PI*2))/dt;rumboA=E.bh;tCurva=!E.pie&&abs(vel)>3&&giro>1.05?min(2,tCurva+dt):max(0,tCurva-dt*2);prisa=prisa<0?min(0,prisa+dt):!E.pie&&abs(vel)>[3.2,4.4,5.2][E.nivel]?prisa+dt:max(0,prisa-dt*4);if(prisa>42)prisa=-1.6
+  const inc=abs(barca.rotation.x)+abs(barca.rotation.z),giro=abs(wrap(E.bh-rumboA,PI*2))/dt;rumboA=E.bh;tCurva=!E.pie&&abs(vel)>3&&giro>1.05?min(2,tCurva+dt):max(0,tCurva-dt*2);prisa=prisa<0?min(0,prisa+dt):!E.pie&&abs(vel)>[3.2,4.4,5.2][E.nivel]*min(1,aFavor())*ganas()?prisa+dt:max(0,prisa-dt*4);if(prisa>42)prisa=-1.6
   const sacude=!E.pie&&(tCurva>.8||prisa<0||inc>.5||tiembla>.22),y=tim?.[1]||.5;tSu-=dt;if(sacude&&tSu<0&&modo==='juego'&&remeros.length){tSu=10;const o=uno_(remeros.filter(o=>o.visible));if(o)globo(o,uno_(SUSTOS),NOM[o.quien])}
   const calma=!E.pie&&modo==='juego'&&!bat.on&&!sacude&&caza.modo!==1
-  if(calma&&(tCh-=dt)<0){const k=queja();tCh=(k&&k!=='brio'?15:24)+Math.random()*(k?14:26);const o=uno_(remeros.filter(o=>o.visible&&DICEN[o.quien]));if(o){globo(o,uno_(QUEJAS[k]?.[o.quien]||DICEN[o.quien]),NOM[o.quien]);for(const q of remeros)if(q!==o)q.mirar={o,t:3.5};if(o.est)o.est.hab=2.5}}
+  if(calma&&(tCh-=dt)<0){const k=Math.random()<.5&&decirMal()?'mal':queja();tCh=(k&&k!=='brio'?15:24)+Math.random()*(k?14:26);const o=uno_(remeros.filter(o=>o.visible&&DICEN[o.quien]));if(o&&k!=='mal'){globo(o,uno_(QUEJAS[k]?.[o.quien]||DICEN[o.quien]),NOM[o.quien]);for(const q of remeros)if(q!==o)q.mirar={o,t:3.5};if(o.est)o.est.hab=2.5}}
   for(const [i,o] of remeros.entries()){o.visible=!gente[o.quien]?.sigue&&!fuera(o.quien);if(!o.visible)continue;if(o.parent!==barca){andar(o,0,dt,modo==='habla'&&hablante===NOM[o.quien]?'habla':'');continue} // bajó a hablar: se queda de pie donde está
     const [sx_,sz_,sr]=o.sitio,q=o.est||={k:'',t:3+i*2.5,n:i};o.position.y=y;let pose='',v=0
     if(modo==='habla'&&hablante===NOM[o.quien])pose=o.asiento?'habla':'habla';else if(sacude){pose='susto';o.susto=.7}else if((o.susto-=dt)>0)pose='susto'
@@ -101,7 +101,7 @@ function tripulacion(dt){if(!dt)return;// Se asustan de verdad por algo: una cur
     o.rotation.y+=wrap(ta-o.rotation.y,PI*2)*min(1,dt*6);enMano(o,pose);andar(o,v,dt,pose)}}
 // La vela sube y baja por su palo, y se hincha con el viento
 let izada=1
-function velamen(dt){const q=modo==='juego'||modo==='pesca'||modo==='habla'||modo==='pausa'?E.pie?0:max(avance,remando?1:0):1;izada+=(q-izada)*(dt?min(1,dt*2.2):1);const k=izada;lonas.forEach((o,i)=>{o.scale.set((.12+.88*k)*(1+sin(reloj*1.6+i)*.07*k),.13+.87*k,1-.06*(1-k));o.rotation.x=sin(reloj*1.1+i)*.012;o.rotation.y=clamp(giroT*.22,-.2,.2)})}
+function velamen(dt){const q=modo==='juego'||modo==='pesca'||modo==='habla'||modo==='pausa'?E.pie?0:max(avance,remando?1:0):1;izada+=(q-izada)*(dt?min(1,dt*2.2):1);const k=izada;lonas.forEach((o,i)=>{o.scale.set((.12+.88*k)*(1+sin(reloj*1.6+i)*.07*k)*(.72+.42*aire.f*(aFavor()>1?1:.55)),.13+.87*k,1-.06*(1-k));o.rotation.x=sin(reloj*1.1+i)*.012;o.rotation.y=clamp(giroT*.22,-.2,.2)+(modo==='cine'?0:sin(aire.a-E.bh)*.3*k)})}
 
 // ---------- Otros barcos: mercantes que van de puerto en puerto y pescadores anclados. Nunca te estorban: si te acercas, se apartan
 const NAVES=[]

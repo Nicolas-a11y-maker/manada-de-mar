@@ -18,7 +18,7 @@ float ruido(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mi
 {const k='shadowmap_pars_fragment',c='uv -= f * texelSize;',s=T.ShaderChunk[k];if(s.split(c).length===2)T.ShaderChunk[k]=s.replace(c,c+`
 float e4=texture2DCompare(shadowMap,uv+vec2(-dx,-dy),shadowCoord.z)+texture2DCompare(shadowMap,uv+vec2(2.*dx,-dy),shadowCoord.z)+texture2DCompare(shadowMap,uv+vec2(-dx,2.*dy),shadowCoord.z)+texture2DCompare(shadowMap,uv+2.*texelSize,shadowCoord.z)+texture2DCompare(shadowMap,uv,shadowCoord.z);
 if(e4<.5)return 0.;if(e4>4.5)return 1.;`)}
-const luzU={uT:{value:0},uNu:{value:0},uCi:{value:new T.Color()},uRef:{value:0},uRl:{value:.035},uAz:{value:CUBO},uHaz:{value:new T.Color()},uRim:{value:new T.Color()}},MATS=[]
+const luzU={uT:{value:0},uNu:{value:0},uCi:{value:new T.Color()},uRef:{value:0},uRl:{value:.035},uAz:{value:CUBO},uHaz:{value:new T.Color()},uRim:{value:new T.Color()},uV:{value:new T.Vector3(.62,-.78,.5)}},MATS=[]
 // La ropa vista de cerca. Cada punto de una figura sabe qué es (2 piel, 3 tela, 4 cuero, 5 pelo, 6 metal) y dónde está en el cuerpo:
 // con eso se pintan la trama, las costuras, el dobladillo oscuro y la sal y el barro de los bajos. Solo el metal brilla
 const TELA=`
@@ -26,6 +26,9 @@ const TELA=`
   if(ti>1.5&&uRef<.5){float cerca=1.-smoothstep(.004,.011,px),man=ruido(tp*vec3(6.,4.,6.)+3.),ax=abs(tp.x);vec3 c0=diffuseColor.rgb;
     if(ti<2.5){brillo=.12;}
     else if(ti<3.5){brillo=0.;
+      // Arrugas de tela: pliegues en codo, hombro, cintura y caída, que solo mueven la luz
+      {float w1=ruido(tp*vec3(7.,4.,7.)+9.)*6.,en=vE>1.5&&vE<2.5?exp(-pow((tp.y-.965)/.1,2.))+.6*exp(-pow((tp.y-1.17)/.07,2.)):vE<1.5?.8*exp(-pow((tp.y-.86)/.09,2.))+.35*smoothstep(.72,.55,tp.y):vE<3.5?.5*smoothstep(1.4,1.2,tp.y):0.;
+       float pl=vE<1.5&&tp.y<.72?sin(atan(tp.x,tp.z)*13.+w1):sin(tp.y*48.+w1*1.5+(ax-.28)*(vE<2.5?34.:9.)+tp.z*26.);pl=pl*.5+.5;pl*=pl;en*=smoothstep(.34,.62,ruido(tp*vec3(13.,9.,13.)+5.));rl+=pl*en*.75;diffuseColor.rgb*=1.-(1.-pl)*en*.07;c0=diffuseColor.rgb;}
       float tr=sin((tp.x+tp.z)*420.+sin(tp.y*31.)*.8)*sin(tp.y*420.+sin(tp.x*27.)*.8);c0*=1.+tr*(.03+.06*man)*cerca;                                   // trama de lana
       c0*=.9+.2*ruido(tp*vec3(26.,5.,26.));c0*=.93+.14*man;                                               // caída de la tela y desgaste
       float cos_=0.,g=.0018+px*.5,pt=smoothstep(-.2,.1,sin(tp.y*210.)),ph=smoothstep(-.2,.1,sin((ax+tp.z)*210.));
@@ -45,7 +48,7 @@ const TELA=`
     diffuseColor.rgb=c0;}
 `
 function vivo(o){const m=new T.MeshPhongMaterial({vertexColors:true,side:T.DoubleSide,shininess:14,specular:'#15151c',...o});m.defines={NIVEL:2};if(o?.skinning&&CUBO)m.defines.FIGURA=1;MATS.push(m);m.onBeforeCompile=s=>{Object.assign(s.uniforms,luzU)
-  s.vertexShader='uniform float uT;varying vec3 vL,vM;\n#ifdef FIGURA\nattribute vec4 tela;attribute float prenda;varying vec4 vT;varying float vE;\n#endif\nfloat position_onda(vec2 p){return sin(uT*6.+p.x*5.+p.y*5.)+sin(uT*3.7+p.x*2.3)*.5;}\n'+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position;vL=position;\n#ifdef FIGURA\nvT=tela;vE=prenda;\n#endif\nfloat vi=length(normal);if(vi>1.02){vec2 vm=(modelMatrix*vec4(position,1.)).xz;float vf=vi>1.06?.085*position_onda(vm):.0;transformed.xz+=vi>1.06?vec2(.3,1.)*vf:vec2(sin(uT*1.7+vm.x*.9+vm.y*.6)+sin(uT*3.1+vm.x*2.7)*.4,cos(uT*1.4+vm.y*1.1))*.035;}').replace('#include <project_vertex>','vM=(modelMatrix*vec4(transformed,1.)).xyz;\n#include <project_vertex>')
+  s.vertexShader='uniform float uT;uniform vec3 uV;varying vec3 vL,vM;\n#ifdef FIGURA\nattribute vec4 tela;attribute float prenda;varying vec4 vT;varying float vE;\n#endif\nfloat position_onda(vec2 p){return sin(uT*6.+p.x*5.+p.y*5.)+sin(uT*3.7+p.x*2.3)*.5;}\n'+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position;vL=position;\n#ifdef FIGURA\nvT=tela;vE=prenda;\n#endif\nfloat vi=length(normal);if(vi>1.02){vec2 vm=(modelMatrix*vec4(position,1.)).xz;float vf=vi>1.06?.085*position_onda(vm):.0;vec3 vd=vec3(uV.x,0.,uV.y)*mat3(modelMatrix);transformed.xz+=vi>1.06?vd.xz*vf*(.55+.9*uV.z):vec2(sin(uT*1.7+vm.x*.9+vm.y*.6)+sin(uT*3.1+vm.x*2.7)*.4,cos(uT*1.4+vm.y*1.1))*.035*(.6+.8*uV.z)+vd.xz*(.09*max(0.,uV.z-.35)*(1.+.4*sin(uT*2.3+vm.x*.5)));}').replace('#include <project_vertex>','vM=(modelMatrix*vec4(transformed,1.)).xyz;\n#include <project_vertex>')
   s.fragmentShader='uniform float uT,uNu,uRef,uRl;uniform vec3 uCi,uHaz,uRim;varying vec3 vL,vM;\n#ifdef FIGURA\nvarying vec4 vT;varying float vE;\n#endif\n'+RUIDO+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
 #if NIVEL>0
   float rl=0.;if(uRef<.5){ // en el reflejo del agua la veta no se distingue
@@ -192,7 +195,7 @@ function andar(g,v,dt,pose){const h=g.h,t=luzU.uT.value+g.id0*1.7,o=g.v+=(min(1,
   if(g.asiento){h[0].position.x=0;const u=pose==='susto'?.5+sin(t*10)*.25:0;R(0);for(const l of[0,1]){R(7+l,-1.46-u*.5,l?.1:-.1);R(9+l,1.36-u*1.4+sin(t*.8+l*2)*.04)}if(!pose){R(3,-.45,0,.07);R(4,-.45,0,-.07);R(5,-.8);R(6,-.8);R(1,.07+sin(t*1.9)*.03,sin(t*.31)*.12)}}
   if(pose==='sienta'){R(0);h[0].position.x=0;R(1,.2+sin(t*1.9)*.035);R(2,-.02+sin(t*.5)*.07,sin(t*.37)*.42);R(3,-.86,0,.14);R(4,-.86,0,-.14);R(5,-.42);R(6,-.42);R(7,-2.0,0,-.12);R(8,-1.9+sin(t*.9)*.04,0,.12);R(9,1.5);R(10,1.36)}
   // La capa es tela: cuelga derecha aunque el cuerpo se incline, el viento de correr la levanta, y al girar se queda atrás. Sentado, la punta descansa en el suelo
-  {const n=min(1,dt*7),gi=dt?clamp(wrap(g.rotation.y-(g.gy??g.rotation.y),PI*2)/dt,-6,6):0;g.gy=g.rotation.y;const a=max(.05,.07-h[1].rotation.x)+.3*o+sin(t*2.3)*.02;g.c1=(g.c1??a)+(a-(g.c1??a))*n;const b=pose==='remo'||pose==='sienta'||g.asiento?.5:pose==='rodilla'?.35:.26*o+(g.c1-a)*.9+sin(t*2.9+g.f)*(.035+.1*o);g.c2=(g.c2??b)+(b-(g.c2??b))*min(1,dt*9);g.c3=(g.c3||0)+(gi*.07-(g.c3||0))*n
+  {const n=min(1,dt*7),gi=dt?clamp(wrap(g.rotation.y-(g.gy??g.rotation.y),PI*2)/dt,-6,6):0;g.gy=g.rotation.y;const vz=g.visible&&!g.parent?.parent?aire.f*cos(g.rotation.y-PI/2+PI-aire.a):0,a=max(.05,.07-h[1].rotation.x+max(0,vz)*.16)+.3*o+sin(t*2.3)*.02;g.c1=(g.c1??a)+(a-(g.c1??a))*n;const b=pose==='remo'||pose==='sienta'||g.asiento?.5:pose==='rodilla'?.35:.26*o+(g.c1-a)*.9+sin(t*2.9+g.f)*(.035+.1*o);g.c2=(g.c2??b)+(b-(g.c2??b))*min(1,dt*9);g.c3=(g.c3||0)+(gi*.07-(g.c3||0))*n
    R(11,g.c1,0,g.c3*.5+sin(t*1.4)*.03);R(14,g.c2,0,g.c3+sin(t*2.1+1)*(.03+.05*o))}
   g.baja=(g.baja||0)+((pose==='sienta'?h[0].y0*.77:g.asiento?max(0,h[0].y0-.23):pose==='rodilla'?.21:pose==='agacha'?h[0].y0*.34:pose==='remo'?.27:0)-(g.baja||0))*min(1,dt*(pose==='sienta'?4:7));h[0].position.y-=g.hunde;h[0].position.y-=g.baja
   // La boca se abre al hablar; los ojos parpadean cada tanto
