@@ -17,7 +17,7 @@ const CABEZAS=[['el pez',193.2,159.6],['el ave',200.8,160.6],['la luna',209.6,16
   o.position.set(x,SUELO,z);const l=mk(b=>b.lit('#ffe08a',0,.95,.45,.4,.5,.06).lit('#ffe08a',.5,.95,0,.06,.5,.4));l.position.set(x,SUELO,z);return{n,x,z,l}})
 const rollo=mk(b=>b.add(CY(1,1,8),CR,0,0,0,.13,.8,.13,0,0,PI/2).add(CY(1,1,8),'#e4572e',0,0,0,.15,.12,.15,0,0,PI/2));rollo.position.set(198,SUELO+1.15,165.4)
 // La tortuga y su camino entre los barcos hundidos
-const CAMINO=[[256,144],[264,150],[275,153],[286,153],[294,146],[294,134],[288.5,132]],tor={i:0,x:256,z:144,a:0,o:(()=>{const b=new Build();b.piel(pieza('concha'),'#5a9a5f').piel(pieza('tortuga'),'#9ccf7d');b.h=1;for(const s of[-1,1])b.add(SP(8),D,1.98,.47,s*.23,.07);b.h=0;return b.done(scene,H_TOR)})(),red:null}
+const CAMINO=[[256,144],[264,150],[275,153],[286,153],[294,146],[294,134],[288.5,132]],tor={i:0,x:256,z:144,a:0,L:3.6,w:1.3,o:(()=>{const b=new Build();b.piel(pieza('concha'),'#5a9a5f').piel(pieza('tortuga'),'#9ccf7d');b.h=1;for(const s of[-1,1])b.add(SP(8),D,1.98,.47,s*.23,.07);b.h=0;return b.done(scene,H_TOR)})(),red:null}
 tor.red=mk(b=>{for(let k=-3;k<=3;k++)b.box('#d9c9a0',k*.42,1.05-abs(k)*.13,0,.05,.05,2.6-abs(k)*.3).box('#d9c9a0',0,1.05-abs(k)*.15,k*.34,3-abs(k)*.4,.05,.05)});tor.o.add(tor.red);tor.o.scale.setScalar(1.25)
 
 // ---------- Acto 2: buscar
@@ -111,7 +111,10 @@ function pasoActos(dt){
   if(E.cap<9)return;pasoBusca(dt);if(modo!=='juego')return;const p=pos(),dl=hypot(p.x-LOBO.x,p.z-LOBO.z)
   if(E.cap===9&&E.pie&&!E.carpa&&hypot(E.x-PEPITO[0],E.z-PEPITO[1])<5.5&&pisable(E.x,E.z)){hPepito();return}
   if(E.cap===9&&!E.busca){if(!E.fiebre&&!E.pie&&E.p2+E.p3+E.p4===1&&agua(E.bx,E.bz)>3){darFiebre();return}if(E.p2&&E.p3&&E.p4&&!E.pie&&agua(E.bx,E.bz)>3){finDos();return}}
-  if(E.tortuga===1){const [x,z]=CAMINO[tor.i],d=hypot(x-tor.x,z-tor.z),c=hypot(p.x-tor.x,p.z-tor.z)<11;if(d<.5){if(tor.i===CAMINO.length-1){E.tortuga=2;aviso('La tortuga se detiene junto a un naufragio')}else tor.i++}else if(c){tor.x+=(x-tor.x)/d*4.2*dt;tor.z+=(z-tor.z)/d*4.2*dt;tor.a+=wrap(atan2(-(z-tor.z),x-tor.x)-tor.a,PI*2)*min(1,dt*3)}}
+  if(E.tortuga===1){const [x,z]=CAMINO[tor.i],d=hypot(x-tor.x,z-tor.z),c_=hypot(p.x-tor.x,p.z-tor.z),c=c_<11,vt=4.2+2*suave((8-c_)/4);if(d<.5){if(tor.i===CAMINO.length-1){E.tortuga=2;aviso('La tortuga se detiene junto a un naufragio')}else tor.i++}else if(c){tor.x+=(x-tor.x)/d*vt*dt;tor.z+=(z-tor.z)/d*vt*dt;tor.a+=wrap(atan2(-(z-tor.z),x-tor.x)-tor.a,PI*2)*min(1,dt*3)}}
+  // El barco no la atraviesa: si nada, se aparta ella; con la red, se aparta el barco; y cuando descansa, se sumerge y deja pasar
+  tor.hondo=(tor.hondo||0)+((!E.pie&&E.tortuga===2?suave((6.4-hypot(tor.x-E.bx,tor.z-E.bz))/1.6):0)-(tor.hondo||0))*min(1,dt*2.4)
+  if(!E.pie&&E.cap<14&&E.tortuga<2&&!(tor.salva>0)&&hypot(tor.x-E.bx,tor.z-E.bz)<8){const [q,nx,nz]=encima({x:E.bx,z:E.bz,a:E.bh},LARGO(),ANCHO(),tor,tor.L,tor.w),k=min(q,dt*8);if(q>0){if(E.tortuga===1&&agua(tor.x-nx*k,tor.z-nz*k)>1.2){tor.x-=nx*k;tor.z-=nz*k}else{E.bx+=nx*k;E.bz+=nz*k;vel*=1-min(1,dt*3)}}}
   if(!E.pie&&dl<LOBO.r&&(E.cap<11||E.cap===11&&(E.nivel<2||E.busca))){const a=atan2(E.bz-LOBO.z,E.bx-LOBO.x);E.bx=LOBO.x+cos(a)*LOBO.r;E.bz=LOBO.z+sin(a)*LOBO.r;vel*=.5;if($('toast').hidden)aviso(E.busca?'No con alguien perdido en el mar.':E.cap<11?'Una tormenta que no se acaba nunca. Sin el mapa completo es un suicidio.':'Las olas son demasiado grandes. Hace falta la goleta de Fermín.')}
   else if(E.cap===11&&dl<LOBO.r){E.cap=12;cinta('tormenta',()=>{E.hora=.9;E.casco=max(E.casco,70)}).then(()=>aviso('Un círculo rojo es un rayo a punto de caer. ¡Sal de ahí! Y no te acerques a los remolinos.',8000));return}
   if(E.cap===12){if((prayo-=dt)<0){prayo=1.5+Math.random();rayo(14)}
@@ -145,7 +148,7 @@ function buscarActos(add,c){if(E.cap<9)return
   if(bat.on){const q=blanco();if(q&&!E.pie)c.push({d:0,x:q.x,z:q.z,fuego:1,t:bat.carga>0?'Cargando…':'¡Fuego!',fn:fuego});return}
   if(E.pie){g('pepito',E.carpa?irTienda:hPepito);g('remedios',hRemedios,2.7);g('fermin',hFermin,2.7);g('cosme',hCosme,2.8);if(E.vera!==2)g('vera',hVera);if(E.simon!==2)g('simon',hSimon);if(E.cap===13)g('padre',hPadre,3);if(!E.p2)add(213,55,1.7,'Robar el pergamino',robar)
     if(!E.p3){if(E.toque<4)CABEZAS.forEach((q,i)=>add(q.x,q.z,1.9,'Tocar '+q.n,TOCAR[i]));else add(198,165.4,2.2,'Tomar el pergamino',tomarRollo);add(194.4,167.6,1.6,'Leer la piedra',leer)}if(E.cap===50)add(325,214.6,3.2,'Mirar al lobo',recordar)}
-  else{if(!E.tortuga)add(tor.x,tor.z,4.5,'Cortar las redes',redes);if(E.tortuga===2&&!E.p4)add(286,125,10,'Registrar el naufragio',registrar)}
+  else{if(!E.tortuga)add(tor.x,tor.z,6.5,'Cortar las redes',redes);if(E.tortuga===2&&!E.p4)add(286,125,10,'Registrar el naufragio',registrar)}
   if(E.cap>15)buscar456(add,c)
 }
 const TOCAR=CABEZAS.map((_,i)=>()=>tocar(i)),leer=()=>aviso('Está tallado: «Primero lo que nada. Al final, lo que aúlla».',6000);for(const f of [robar,hPepito,tomarRollo,leer,redes,registrar,recordar,...TOCAR])f.va=1
@@ -163,7 +166,7 @@ function ambienteActos(dt){
   const a2=E.cap>=9,lej=hypot(mira.x-LOBO.x,mira.z-LOBO.z)<60;gente.vera.visible=E.vera!==2||!!gente.vera.sigue;gente.simon.visible=E.simon!==2||!!gente.simon.sigue;gente.padre.visible=E.cap===13||E.cap>14&&(E.fin!==1||E.cap>=25);capitan.visible=E.cap<11||bat.on;gente.pepito.visible=a2;puestoP.visible=E.carpa===1&&hypot(mira.x-PEPITO[0],mira.z-PEPITO[1])<40;carpaG.forEach((g,i)=>g.visible=i?E.carpa===1&&(i===1?E.cap>=13:E.cap>=16):a2&&E.carpa!==1);VEC.forEach((g,i)=>{const v=g.visible=E.cap>=13&&hypot(g.position.x-mira.x,g.position.z-mira.z)<30;if(v)andar(g,0,dt,i%2&&sin(reloj*.4+i)>.3?'habla':'')});ambiente456(dt);ambiente78(dt)
   CABEZAS.forEach((q,i)=>q.l.visible=!!E.p3||i<E.toque);rollo.visible=E.toque===4&&!E.p3;rollo.rotation.y=reloj;rollo.position.y=SUELO+1.2+sin(reloj*2)*.1
   if(!E.tortuga||E.tortuga===2&&!tor.salva&&E.cap<14){if(!E.tortuga)[tor.x,tor.z]=CAMINO[0];else [tor.x,tor.z]=CAMINO.at(-1)}
-  if(tor.salva>0){tor.salva-=dt;tor.x=E.bx+cos(E.bh)*-1;tor.z=E.bz+sin(E.bh)}tor.o.visible=a2&&(E.cap<14||tor.salva>0);tor.red.visible=!E.tortuga;flota(tor.o,tor.x,tor.z,tor.a,1);{const q=tor.o.visible?hypot(tor.x-(tor.ux??tor.x),tor.z-(tor.uz??tor.z)):0;tor.ux=tor.x;tor.uz=tor.z;tor.va=(tor.va||0)+((dt&&q<2?q/dt:0)-(tor.va||0))*min(1,dt*6);if(dt&&tor.o.visible){nadar(tor.o,tor.salva>0?5:tor.va,dt);if(tor.va>1&&floor(tor.o.f/PI/2)!==floor((tor.o.f-dt*3)/PI/2)){for(const s of[-1,1])onda(tor.x+sin(tor.a)*s*1.7+cos(tor.a),tor.z+cos(tor.a)*s*1.7-sin(tor.a),.7)}}}tor.o.position.y-=tor.salva>0?.9:.1
+  if(tor.salva>0){tor.salva-=dt;tor.x=E.bx+cos(E.bh)*-1;tor.z=E.bz+sin(E.bh)}tor.o.visible=a2&&(E.cap<14||tor.salva>0);tor.red.visible=!E.tortuga;flota(tor.o,tor.x,tor.z,tor.a,1);{const q=tor.o.visible?hypot(tor.x-(tor.ux??tor.x),tor.z-(tor.uz??tor.z)):0;tor.ux=tor.x;tor.uz=tor.z;tor.va=(tor.va||0)+((dt&&q<2?q/dt:0)-(tor.va||0))*min(1,dt*6);if(dt&&tor.o.visible){nadar(tor.o,tor.salva>0?5:tor.va,dt);if(tor.va>1&&floor(tor.o.f/PI/2)!==floor((tor.o.f-dt*3)/PI/2)){for(const s of[-1,1])onda(tor.x+sin(tor.a)*s*1.7+cos(tor.a),tor.z+cos(tor.a)*s*1.7-sin(tor.a),.7)}}}tor.o.position.y-=tor.salva>0?.9:.1+1.5*(tor.hondo||0)
   if(E.cap>=13&&!bat.on&&E.cap!==15&&!caza.puerto){caza.x=246;caza.z=144}
   remo.forEach((g,i)=>{g.visible=lej&&E.cap>=11&&E.cap<15;g.rotation.y=-reloj*(1.6+i*.1)})
   for(const q of bat.e){q.h=max(0,q.h-dt);if(q.hp>0)flota(q.o,q.x,q.z,q.a,.6);else{q.o.position.y-=dt*.8;q.o.rotation.z+=dt*.25;if(q.o.position.y<-6)q.o.visible=false}if(q.h>0)q.o.position.y+=sin(q.h*40)*.12}

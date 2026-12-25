@@ -75,7 +75,7 @@ async function hPlan(){foco=gente.alma.position;if(E.cap!==37)return hDespues()
 // La ola avanza hacia abajo de la pantalla. p: dónde va; el barco debe mirarla de frente
 const ALTAS=[1.8,2.5,3.2,4,5.6],oleo={s:-999,t:4,on:0,ok:0},RAIZ=Math.SQRT1_2
 const lugarO=(x,z)=>(x+z)*RAIZ,frente=()=>RAIZ*(sin(E.bh)-cos(E.bh))
-function ponerOlas(){Object.assign(E,{pie:0,bx:310,bz:6,bh:PI*.75,casco:100,vida:max(E.vida,85),hora:.245});vel=0;muelleA=null;Object.assign(oleo,{t:4.5,on:0});ALIADAS.forEach((q,i)=>{q.x=E.bx+[-7,8,3][i];q.z=E.bz+[8,-6,9][i];q.a=PI*.75})}
+function ponerOlas(){Object.assign(E,{pie:0,bx:310,bz:6,bh:PI*.75,casco:100,vida:max(E.vida,85),hora:.245});vel=0;muelleA=null;Object.assign(oleo,{t:4.5,on:0});ALIADAS.forEach((q,i)=>{q.x=E.bx+[-9,10,4][i];q.z=E.bz+[10,-9,12][i];q.a=PI*.75})}
 function pasoOlas(dt){const o=oleo,n=min(E.olas,4),p=lugarO(E.bx,E.bz);if(E.pie){E.pie=0}
   E.bx=clamp(E.bx+dt*.9,LIM.x0,345);E.bz+=dt*.9;E.bh+=sin(reloj*.8+n*1.7)*dt*.38*dif();if(E.bz>44){E.bz=44}if(E.bz<-40)E.bz=-40
   if(!o.on){if((o.t-=dt)<0){o.on=1;o.s=p-52;o.dado=0;suena('granOla',null,null,.5+n*.14);aviso(n===4?'Es más alta que la torre. ¡De frente! ¡DE FRENTE!':['¡Ahí viene la primera! Proa hacia arriba.','¡Otra! ¡De frente!','¡Aguanten! ¡La proa hacia ella!','¡Esta es grande! ¡De frente!'][n],4500)}return}
@@ -117,5 +117,5 @@ function ambiente78(dt){const c=E.cap,en=modo!=='menu',cerca7=en&&hypot(mira.x-I
   const pl=en&&c>=39&&hypot(mira.x,mira.z)<40,li=VECINOS[2].g;lilaH.visible=pl&&c>39&&E.capucha===2;if(pl&&!lilaH.visible){li.visible=true;li.position.copy(lilaH.position);li.rotation.y=-1.9;andar(li,0,dt,modo==='habla'&&hablante==='Lila'?'habla':'')}if(lilaH.visible){lilaH.rotation.y=.5;andar(lilaH,0,dt,'saluda')}
   if(E.avante===2){if(c===38){caza.a=PI*.75;caza.x=E.bx-10;caza.z=E.bz-10;caza.o.visible=en;capitan.visible=true;flota(caza.o,caza.x,caza.z,caza.a,.6)}else if(c>38){gente.padre.visible=false;if(modo!=='cine')caza.o.visible=false}}
   const w=oleo,u=mar.uOl.value;if(en&&c===38&&w.on){const p=lugarO(E.bx,E.bz);u.set(ALTAS[min(E.olas,4)]*suave((w.s-p+52)/16)*suave((p+34-w.s)/14),w.s,.026)}else u.x*=1-min(1,dt*4)
-  if(en&&c===38&&E.avante!==3)ALIADAS.forEach((q,i)=>{const tx=E.bx+[-7,8,3][i],tz=E.bz+[8,-6,9][i];q.x+=(tx-q.x)*min(1,dt*.7);q.z+=(tz-q.z)*min(1,dt*.7);q.a=PI*.75+sin(reloj*.6+i)*.12;q.o.visible=true;flota(q.o,q.x,q.z,q.a,1)})
+  if(en&&c===38&&E.avante!==3)ALIADAS.forEach((q,i)=>{const tx=E.bx+[-9,10,4][i],tz=E.bz+[10,-9,12][i];q.x+=(tx-q.x)*min(1,dt*.7);q.z+=(tz-q.z)*min(1,dt*.7);q.a=PI*.75+sin(reloj*.6+i)*.12;q.o.visible=true;flota(q.o,q.x,q.z,q.a,1)})
 }

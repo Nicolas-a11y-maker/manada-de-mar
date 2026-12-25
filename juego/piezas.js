@@ -168,9 +168,13 @@ const tono2=(c,k)=>'#'+new T.Color(c).multiplyScalar(k).getHexString()
 const GESTOS=[[-.5,-.34,-1.05,-.5,.34,-1.05,0,0],[-.1,-.12,-.55,-.88,.24,-1.2,.05,.1],[-.12,-.12,-.6,-.62,-.3,-1.75,.07,-.05],[-.3,-.5,-1.5,-.3,.5,-1.5,-.12,0],[-.74,-.04,-1.45,-.6,.3,-1,0,-.12],[-.1,-.12,-.55,-1.2,.4,-.5,0,.16]],REPOSOS=[[0,-.09,-.32,0,.09,-.32,0,0],[.02,-.1,-.4,-.05,.1,-.3,.06,.12],[-.34,.1,-1.15,-.34,-.1,-1.15,0,0],[0,-.09,-.32,-2.15,.4,-1.75,.13,0],[-.45,-.1,-1.5,0,.1,-.35,-.07,-.12],[0,-.09,-.32,0,.09,-.32,-.05,-.14]]
 // Cada quien cambia de gesto a su ritmo, unas veces con una mano y otras con la otra, y pasa de uno a otro sin saltos
 function gesto(g,t,dt,habla){const n=floor(t/(habla?1.35+g.id0%5*.17:4.2+g.id0%4*.6)),l=habla?GESTOS:REPOSOS,e=l[floor(rnd(n*3+g.id0*7)*l.length)],m=rnd(n+g.id0*5)>.5?[e[3],-e[4],e[5],e[0],-e[1],e[2],-e[6],-e[7]]:e,a=g.ge||=[...REPOSOS[0]],k=min(1,dt*(habla?6.5:3));m.forEach((v,i)=>a[i]+=(v-a[i])*k);return a}
+// Movimiento suelto: rebote, giro con peso y cada quien a su ritmo
+// shortcut: solo en la isla de prueba y navegando, hasta que guste; para llevarlo a todo, que devuelva true
+const suelto=()=>luzU.uFi.value>0
 // Mueve a una persona. v: velocidad en unidades por segundo. pose: qué hace con los brazos
+const LENTAS=new Set(['agacha','remo','timon','salta','madera','coco']),SIN_PIES=new Set(['madera','coco','tira','remo','sienta','rodilla','nada','flote','salta'])
 let callan=false // quien habla ya terminó su frase: la boca se queda quieta
-function andar(g,v,dt,pose){const h=g.h,t=luzU.uT.value+g.id0*1.7,o=g.v+=(min(1,v/3.4)-g.v)*min(1,dt*10);g.f+=dt*(v?3+v*3.1:0);const s=sin(g.f),c=cos(g.f),q=o*.85;const R=(i,x=0,y=0,z=0)=>h[i].rotation.set(x,y,z)
+function andar(g,v,dt,pose){const h=g.h,t=luzU.uT.value+g.id0*1.7,o=g.v+=(min(1,v/3.4)-g.v)*min(1,dt*10);g.f+=dt*(v?(3+v*3.1)*(suelto()?.94+g.id0%7*.02:1):0);const s=sin(g.f),c=cos(g.f),q=o*.85;const R=(i,x=0,y=0,z=0)=>h[i].rotation.set(x,y,z)
   R(7,-s*q-.04);R(8,s*q-.04);R(9,o*(.2+1.05*max(0,c)));R(10,o*(.2+1.05*max(0,-c)));h[0].position.y=h[0].y0+abs(c)*.055*o;R(0,.03*o,s*.1*o,0)
   R(1,.17*o+sin(t*1.9)*.012,-s*.2*o,0);{const b=sin(t*1.9)*(1-o);h[1].scale.set(1+b*.014,1+b*.022,1+b*.05)} // el pecho se llena y se vacía
   R(2,-.1*o+sin(t*.7)*.05*(1-o),s*.1*o+sin(t*.43)*.32*(1-o));R(3,s*q*.95,0,-.07-.05*o);R(4,-s*q*.95,0,.07+.05*o);R(5,-.3-.5*o-.5*o*max(0,-s));R(6,-.3-.5*o-.5*o*max(0,s));h[0].position.x=0
@@ -182,8 +186,13 @@ function andar(g,v,dt,pose){const h=g.h,t=luzU.uT.value+g.id0*1.7,o=g.v+=(min(1,
   if(pose==='remo'){const r=g.fase||0,k=g.rema||0,u=sin(r)*k;R(1,.1+u*.24);R(2,-.06-u*.14,sin(t*.43)*.2*(1-k));for(const l of[0,1]){R(7+l,-1.42,l?.12:-.12);R(9+l,.95+u*.12)}} // sentado: el cuerpo va y viene con el remo
   if(pose==='timon'){R(3,-1.0+sin(t)*.06,0,.1);R(4,-1.0-sin(t)*.06,0,-.1);R(5,-.4);R(6,-.4)}
   if(pose==='saluda'){R(4,-.2,0,2.55+sin(t*8)*.3);R(6,0,0,sin(t*8)*.35)}
-  if(pose==='pesca'){R(1,-.08);R(3,-1.15,0,.35);R(4,-1.25+sin(t*2)*.05,0,-.1);R(5,-.5);R(6,-.35)}
-  if(pose==='tira'){R(1,-.4);R(3,-2.1,0,.3);R(4,-2.3,0,-.1);R(5,-.5);R(6,-.4)}
+  if(pose==='pesca'){R(1,-.04+sin(t*.9)*.025*aire.f,sin(t*.6)*.04,sin(t*.8)*.03*aire.f);R(3,-1.15,0,.35);R(4,-1.25+sin(t*2)*.05,0,-.1);R(5,-.5);R(6,-.35)}
+  // Pescar: aquí solo el cuerpo, firme; las manos las pone pescando() en la caña
+  if(pose==='lanza'&&pez){const p=pez.t/LANCE,at=entra_(p,0,.42),ad=entra_(p,.46,.62),fi=entra_(p,.7,1);R(1,-.13*at+.3*ad-.2*fi,-.3*at+.42*ad-.12*fi);R(2,.02,.2*at-.28*ad+.08*fi);R(7,-.12*ad*(1-fi));R(8,.1*at*(1-fi))}
+  if(pose==='tira'){const k=entra_(capt.t,0,.2)*(1-entra_(capt.t,.4,.8));R(1,-.05-.24*k,.1*k);R(2,.06);R(7,-.3*k);R(9,.42*k);R(8,-.2*k);R(10,.34*k);g.hunde=.035*k*h[0].y0}
+  if(pose==='muestra'){R(1,-.05,.14);R(2,.04,.3,.05)}
+  // Coger algo del suelo: con la madera bajan las rodillas; con el coco, la espalda (faenas.js)
+  if(pose==='madera'||pose==='coco'){const b=g.dobla||0,c=g.carga||0,M=pose==='madera';R(1,M?.52*b-.13*c:.9*b);R(2,M?-.2*b:-.42*b);for(const l of[7,8]){R(l,M?-.98*b:-.45*b,0,(l===7?-.1:.1)*b);R(l+2,M?1.62*b:.8*b)}if(!M)R(3,.35*b,0,-.07-.2*b);g.hunde=h[0].y0*(M?.34:.08)*b*b}
   // Agacharse, saltar y nadar
   if(pose==='agacha'){R(0,0,s*.08*o);R(7,-.98-s*o*.38);R(8,-.98+s*o*.38);R(9,1.62+.3*o*max(0,c));R(10,1.62+.3*o*max(0,-c));R(1,.62+sin(t*1.9)*.02,-s*.12*o);R(2,-.5+sin(t*.7)*.04,sin(t*.8)*.45*(1-o));R(3,-.75+s*.35*o,0,-.2);R(4,-.75-s*.35*o,0,.2);R(5,-.75);R(6,-.75)}
   if(pose==='salta'){R(1,-.06);R(2,-.12);R(3,-1.2,0,-.85);R(4,-1.2,0,.85);R(5,-.5);R(6,-.5);R(7,-.95);R(9,1.25);R(8,.18);R(10,.95)}
@@ -199,7 +208,7 @@ function andar(g,v,dt,pose){const h=g.h,t=luzU.uT.value+g.id0*1.7,o=g.v+=(min(1,
   if(g.lanza&&(vela_||pose==='descansa'||pose==='frio'||pose==='señala'&&g.zurdo))R(4,-.5-s*.1*o,0,pose==='descansa'?-.12:.13),R(6,-1.0);if(pose==='persigue')R(4,-.3-s*.12*o,0,.12),R(6,-1.15)
   if(pose==='rodilla'){R(1,.16);R(3,-1.25+sin(t*1.7)*.06,.25,.1);R(4,-1.25-sin(t*2.1)*.06,-.25,-.1);R(5,-.3);R(6,-.3);R(7,.05);R(9,1.45);R(8,-.05);R(10,1.5);R(2,.12+sin(t*4.7)*.03,sin(t*.8)*.08)}
   // Lo que hace la gente mientras vive: recoger, mirar lejos, atender, martillar, barrer…
-  if(pose==='recoge'){const k=suave(.5-.75*cos(t*1.25)),u=sin(t*5)*.1*k;R(1,.1+.95*k,.1*k);R(2,-.35*k+.1,sin(t*.8)*.1);R(3,-.35-.25*k,0,.06);R(5,-.6);R(4,-.95-.35*k+u,0,-.12);R(6,-1.25*(1-k)-.12);R(7,-.75*k);R(9,1.15*k);R(8,-.3*k);R(10,.75*k);g.hunde=.13*k}else g.hunde=0
+  if(pose==='recoge'){const k=suave(.5-.75*cos(t*1.25)),u=sin(t*5)*.1*k;R(1,.1+.95*k,.1*k);R(2,-.35*k+.1,sin(t*.8)*.1);R(3,-.35-.25*k,0,.06);R(5,-.6);R(4,-.95-.35*k+u,0,-.12);R(6,-1.25*(1-k)-.12);R(7,-.75*k);R(9,1.15*k);R(8,-.3*k);R(10,.75*k);g.hunde=.13*k}else if(!['madera','coco','tira'].includes(pose))g.hunde=0
   if(pose==='señala'){const z=g.zurdo;R(1,.08,z?.1:-.1);R(2,-.05,.08);R(z?3:4,-1.52+sin(t*7)*.04,0,z?.03:-.03);R(z?5:6,-.06);if(!z){R(3,-1.0,0,-.15);R(5,-1.0)}}
   if(pose==='otea'){if(g.lanza){R(4,-.5,0,.13);R(6,-1.0)}const w=sin(t*.7)*.42;R(1,-.02,w);R(2,-.08,w*.6);for(const l of g.lanza?[0]:[1]){R(3+l,-2.05,l?-.3:.3,l?.12:-.12);R(5+l,-1.75)}if(!g.lanza){R(3,-.1,0,-.16);R(5,-.9)}}
   if(pose==='estira'){const k=suave(.75+.6*sin(t*1.6));R(1,-.2*k,0,sin(t*1.6)*.1);R(2,-.3*k);R(3,-2.95*k,0,.12);R(4,-2.95*k,0,-.12);R(5,-.5+.3*k);R(6,-.5+.3*k)}
@@ -219,11 +228,14 @@ function andar(g,v,dt,pose){const h=g.h,t=luzU.uT.value+g.id0*1.7,o=g.v+=(min(1,
     const a=max(.05,.07-h[1].rotation.x+max(0,vz)*.3-max(0,vy)*.06)+.3*o+max(0,-vy)*.27+sin(t*2.3)*.02+sin(t*5.1)*.05*wf;g.c1=(g.c1??a)+(a-(g.c1??a))*n;const b=pose==='remo'||pose==='sienta'||g.asiento?.5:pose==='agacha'?.5:pose==='rodilla'?.35:.26*o+max(0,-vy)*.16+max(0,vz)*.16+(g.c1-a)*.9+sin(t*2.9+g.f)*(.035+.1*o);g.c2=(g.c2??b)+(b-(g.c2??b))*min(1,dt*9);g.c3=(g.c3||0)+(gi*.07-(g.c3||0))*n
    g.c4=(g.c4||0)+(vx*.2-(g.c4||0))*n;R(11,g.c1,0,g.c4+g.c3*.5+sin(t*1.4)*.03);R(14,g.c2*.6,0,g.c4*.8+g.c3*.7+sin(t*2.1+1)*(.02+.03*o));g.c5=(g.c5||0)+(g.c2-(g.c5||0))*min(1,dt*5);R(15,g.c5*.6+sin(t*4.1+g.f*.5)*(.03+.09*(o+.6*wf)),0,g.c4*.5+g.c3*.6+sin(t*3.3)*(.02+.05*o))} // la punta llega tarde: así ondea
   g.baja=(g.baja||0)+((pose==='sienta'?h[0].y0*.77:g.asiento?max(0,h[0].y0-.23):pose==='rodilla'?.21:pose==='agacha'?h[0].y0*.34:pose==='remo'?.27:0)-(g.baja||0))*min(1,dt*(pose==='sienta'?4:7));h[0].position.y-=g.hunde;h[0].position.y-=g.baja
+  // Al caer y al frenar las rodillas ceden un poco y el cuerpo vuelve a su altura; al girar, la cabeza va primero
+  if(dt&&suelto()&&!g.asiento&&!SIN_PIES.has(pose)){const fr=o-min(1,v/3.4)>.35;g.rv=(g.rv||0)-(g.pose==='salta'?3.2:0)-(fr&&!g.fr?1.6:0);g.fr=fr;g.rv+=(-(g.rb||0)*220-g.rv*18)*dt;g.rb=(g.rb||0)+g.rv*dt
+    const b=clamp(g.rb,-.14,.012),k=b<0?Math.acos(max(.5,1+b/h[0].y0)):0;h[0].position.y+=b;for(const l of[7,8]){h[l].rotation.x-=k;h[l+2].rotation.x+=2*k}h[1].rotation.x-=b*.7;h[1].rotation.z-=g.c3*.16*o;h[2].rotation.y+=g.c3*.6}else g.rb=g.rv=0
   // La boca se abre al hablar; los ojos parpadean cada tanto
   h[12].scale.y=g.dice||pose==='habla'&&!callan?.25+.75*abs(sin(t*9.7)*cos(t*5.9+1)):.2;h[13].scale.y=(t*.9+g.id0)%3.6<.12?.12:1
   // De una pose a otra se pasa en un cuarto de segundo, no de golpe
-  if(pose!==g.pose){if(g.pose!==undefined){g.de=h.map(q=>q.ultimo?.clone()||q.quaternion.clone());g.mez=0}g.pose=pose}
-  if(g.de){g.mez+=dt*(pose==='sienta'?2:4);if(g.mez<1)h.forEach((q,i)=>q.quaternion.copy(g.de[i].clone().slerp(q.quaternion,suave(g.mez))));else g.de=null}
+  if(pose!==g.pose){if(g.pose!==undefined){g.de=h.map(q=>q.ultimo?.clone()||q.quaternion.clone());g.mez=0;g.antes=g.pose}g.pose=pose}
+  if(g.de){g.mez+=dt*(pose==='sienta'?2:suelto()&&(LENTAS.has(pose)||LENTAS.has(g.antes))?2.8:4);if(g.mez<1)h.forEach((q,i)=>q.quaternion.copy(g.de[i].clone().slerp(q.quaternion,suave(g.mez))));else g.de=null}
   for(const q of h)(q.ultimo||=new T.Quaternion).copy(q.quaternion)
   if(g.lanza||g.tea)empunar(g,o,dt,pose)
   {const n=floor(g.f/PI);if(n!==g.pi_){if(v>.3&&g.pi_!==undefined&&pose!=='salta'&&pose!=='nada')pisada(g,n%2?1:-1,g.scale.x*1.75);g.pi_=n}}
@@ -282,7 +294,7 @@ function ship(b,L,o={}){const Wd=o.w||L*.36,H=o.h||L*.17,q=hull(L,Wd,H),c=o.c||[
   const y=q.y,masts=o.masts||[0],mh=o.mh||L*.72,sc=o.sail||CR
   for(let i=-3;i<=3;i++)b.box(tono2(c[3],i%2?.8:.9),-L*.07,y+.004,i*Wd*.105,L*(.72-abs(i)*.05),.012,.025)
   if(o.cabin!==0){const cl=L*.2,ch=H*.95,X=-L*.37;b.box(c[1],X,y,0,cl,ch,Wd*.72).box(c[2],X,y+ch,0,cl*1.12,.1,Wd*.82).box(c[0],X,y+ch+.1,0,cl*.95,.05,Wd*.66);for(const s of[-1,1]){b.lit('#ffd27a',X,y+ch*.55,s*Wd*.362,cl*.35,ch*.35,.04).box(c[2],X,y+ch*.32,s*Wd*.365,cl*.45,.05,.06);for(const k of[-1,1])b.box(c[2],X+k*cl*.46,y,s*Wd*.36,.08,ch,.08)}b.lit('#ffd27a',X+cl/2,y+ch*.5,0,.04,ch*.5,Wd*.16)}
-  for(const m of masts){const k=m===0||masts.length===1?1:.82,h=mh*k,w=Wd*1.25*k,S=sail(w*.95,h*.52,L*.07);b.add(CY(.7,1,9),WK,m*L,y+h/2,0,L*.014,h,L*.014);b.add(CY(1,1,7),WK,m*L,y+h*.88,0,.06,w,.06,PI/2);b.add(CY(1,1,7),WK,m*L,y+h*.35,0,.06,w,.06,PI/2);if(o.velas){const f=o.stripe?[-.3,0,.3]:[];o.velas.push([[S,...f.map(s=>sail(w*.13,h*.52,L*.07*(1-1.6*s*s)))],[sc,...f.map(()=>o.stripe)],m*L+.05,y+h*.6,[0,...f.map(s=>s*w)],h*.52])}else{const F=s=>(x,y,z)=>.8*cos(y/h/.52*PI)*(1-1.6*(z/w+s)**2);b.add(suelta(S,F(0)),sc,m*L+.05,y+h*.6,0);if(o.stripe)for(const s of[-.3,0,.3])b.add(suelta(sail(w*.13,h*.52,L*.07*(1-1.6*s*s)),F(s)),o.stripe,m*L+.07,y+h*.6,s*w)}
+  for(const m of masts){const k=m===0||masts.length===1?1:.82,h=mh*k,w=Wd*1.25*k,S=sail(w*.95,h*.52,L*.07);b.add(CY(.7,1,9),WK,m*L,y+h/2,0,L*.014,h,L*.014);b.add(CY(1,1,7),WK,m*L,y+h*.88,0,.06,w,.06,PI/2);b.add(CY(1,1,7),WK,m*L,y+h*.35,0,.06,w,.06,PI/2);if(o.velas){const f=o.stripe?[-.3,0,.3]:[];o.velas.push([[S,...f.map(s=>sail(w*.13,h*.52,L*.07*(1-1.6*s*s)))],[sc,...f.map(()=>o.stripe)],m*L+.05,y+h*.6,[0,...f.map(s=>s*w)],h*.52])}else{const F=s=>(x,y,z)=>.8*cos(y/h/.52*PI)*(1-1.6*(z/w+s)**2);b.add(suelta(S,F(0)),sc,m*L+.05,y+h*.6,0);if(o.stripe)for(const s of[-.3,0,.3])for(const d of[.1,0])b.add(suelta(sail(w*.13,h*.52,L*.07*(1-1.6*s*s)),F(s)),o.stripe,m*L+d,y+h*.6,s*w)}
     for(const s of[-1,1]){cabo(b,m*L,y+h*.9,0,m*L-L*.09,H,s*Wd*.47);cabo(b,m*L,y+h*.9,0,m*L+L*.07,H,s*Wd*.47)}
     if(o.nest!==0&&m===masts[0])b.add(CY(1,.75,10),WD,m*L,y+h*.95,0,L*.045,L*.05,L*.045).add(CY(1,1,10),WL,m*L,y+h*.95+L*.025,0,L*.049,.04,L*.049);b.add(bandera(),o.flag||'#e4572e',m*L,y+h*1.02+.18,0,.74,.4,.8)}
   if(masts.length)cabo(b,L*.6,H*1.55,0,masts[0]*L,y+mh*.85,0);b.add(CY(.6,1,7),WK,L*.53,H*1.4,0,.05,L*.24,.05,0,0,-1.27);if(o.guns)for(let i=0;i<o.guns;i++)for(const s of[-1,1])b.add(CY(.8,1,9),o.gc||'#2b2f42',-L*.26+i*L*.1,H*.62,s*Wd*.47,.1,.5,.1,PI/2*s).box(c[0],-L*.26+i*L*.1,H*.42,s*Wd*.475,.28,.28,.05);return y}

@@ -1,8 +1,8 @@
 {
-  "code": 29,
-  "name": "1.17",
+  "code": 30,
+  "name": "1.18",
   "appMinima": 11,
-  "zip": "versiones/juego-29.zip",
-  "sha256": "46a566f63eee5b961a4e6ee6df0e635cd2fe85001e95ff67c18d7e9e40a9ccef",
-  "notas": "Pinos y árboles con hojas recortadas, ropa separada del cuerpo, texturas nuevas en nieve, tela y pasto, palmeras derechas y una prueba de viento en Costa Ballena"
+  "zip": "versiones/juego-30.zip",
+  "sha256": "06ab8f748283e20ac21e908316f1b5dda709f9834b2196497fbdeb6d982cca9f",
+  "notas": "Animaciones para coger madera y cocos y para pescar en tres tiempos. Barras claras y al día, sin recuadro vacío. Estela suave, la tortuga ya no atraviesa el barco y barcos hundidos de verdad. Rebote y giros con peso, a prueba en Costa Ballena y navegando."
 }

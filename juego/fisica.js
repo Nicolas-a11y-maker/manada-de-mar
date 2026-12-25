@@ -44,7 +44,7 @@ function girar_(dt){const c=cos(aire.a),s=-sin(aire.a)
   if(Math.random()<dt*9)chispa(r.x,SUELO+.1,r.z,c*v,.3,s*v,.7,.2,REMO[t],0,.3*m,1.2)}
 // Una rama suelta su nieve: un puñado que cae y el viento se lleva un poco
 function nevar([x,z,s]){const a=PI/4+(Math.random()-.5)*2.6,h=.6+Math.random()*1.3,r=(1-h*.3)*s,c=cos(aire.a),e=-sin(aire.a),X=x+cos(a)*r,Z=z+sin(a)*r,Y=SUELO+h*s;for(let i=0;i<9+aire.f*9;i++)chispa(X+Math.random()*.5-.25,Y-Math.random()*.1,Z+Math.random()*.5-.25,c*aire.f*(.5+Math.random()*.5),-.1,e*aire.f*(.5+Math.random()*.5),1.2,.09+Math.random()*.1,'#ffffff',1.5,.95);chispa(X,Y,Z,c*aire.f*.7,-.25,e*aire.f*.7,1.2,.4,'#ffffff',.5,.6,1.6)}
-function pasoFisica(dt){polvo(dt);mecer();const si=enPrueba();luzU.uFi.value=si?1:0;if(!si)remolino=null;else if(dt)girar_(dt);remO.visible=!!remolino;if(!si||!dt)return
+function pasoFisica(dt){polvo(dt);mecer();const si=enPrueba();luzU.uFi.value=si||!E.pie?1:0;if(!si)remolino=null;else if(dt)girar_(dt);remO.visible=!!remolino;if(!si||!dt)return
   if(aire.f>.35&&(tNev-=dt)<0){tNev=(.25+Math.random()*.6)/aire.f;const l=PINOS.filter(q=>hypot(q[0]-mira.x,q[1]-mira.z)<13);if(l.length)nevar(uno_(l))}}
 
 
