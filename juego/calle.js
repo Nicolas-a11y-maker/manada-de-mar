@@ -6,7 +6,7 @@ let rumor=0,tBaja=0,tSube=0
 const AVISOS=['',['¿Una capucha roja? No puede ser.','Eh, tú. No te acerques.'],['¡Yo vi a ese! ¡El de la capucha roja!','Quítate esa capucha. Despacio.'],['¡Ojo todos! ¡Anda por aquí!','Ya van tres veces que te veo.'],['¡Avisen en la torre! ¡Está en la calle!','¡Cierren las esquinas!'],['¡Última vez! ¡Quédate ahí!','¡Una más y te llevamos!']]
 // Quien avisa dice lo suyo; devuelve si ya es la sexta
 function sube(){if(tSube>0)return false;tSube=.9;tBaja=0;rumor=min(6,rumor+1);suena('alerta');return true}
-function subeAlerta(r){if(!sube()){r.ve=.9;return}if(rumor>=6)return alarma(r);r.ve=0;r.fre=.7;globo(r.o,uno_(AVISOS[rumor]),'Guardia')}
+function subeAlerta(r){sumaF('c',5);if(!sube()){r.ve=.9;return}if(rumor>=6)return alarma(r);r.ve=0;r.fre=.7;globo(r.o,uno_(AVISOS[rumor]),'Guardia')}
 function verAlerta(peor,dt){const e=$('eye'),fuga=RONDAS.some(r=>r.m===2),ojos=RONDAS.some(r=>r.o.visible);if(modo==='juego'){tSube-=dt
     // Si nadie te busca, la gente se olvida poco a poco. Lejos de los guardias, enseguida
     if(rumor&&!fuga&&(!ojos||!RONDAS.some(r=>r.m===1)&&!VISITAS.some(v=>v.vio))){if((tBaja+=dt)>(ojos?17:2.5)){tBaja=0;rumor--}}else if(ojos)tBaja=0}
@@ -46,7 +46,7 @@ function callejeo(dt){
     // Pasea: pasa a tu lado y sigue a otra casa
     else if(v.f==='pasea'){if(!v.va){const c=E.pie&&d<17?[1.15,1.9].flatMap(r=>[0,1,2,3,4,5].map(i=>[E.x+sin(i*1.05+v.n)*r,E.z+cos(i*1.05+v.n)*r])).filter(q=>pisable(...q)).sort((a,b)=>hypot(a[0]-p.x,a[1]-p.z)-hypot(b[0]-p.x,b[1]-p.z))[0]:null,o=PUERTAS.filter(q=>buena(q)&&hypot(q[0]-p.x,q[2]-p.z)>4&&hypot(q[0]-p.x,q[2]-p.z)<17);v.va=[...(c&&!v.cerca?[c]:[]),null];v.cerca=1;v.casa=o.length?uno_(o):v.casa}
       const t=v.va[0]||umbral(v.casa,.95);if(anda_(v,...t,g.scale.x&&v.q.o.s<.6?2.1:1.3,dt)&&v.va.shift()===null){paso_('llega');continue}
-      if(!v.dijo&&E.pie&&d<2.7&&!(buscado()&&!nada&&seVe(p.x,p.z,E.x,E.z)&&!agachado)){v.dijo=1;globo(g,turno(buscado()||E.cap===1?RUMOR:PASAN),nomC(v));if(!buscado())paso_('charla')}}
+      if(!v.dijo&&E.pie&&d<2.7&&!(buscado()&&!nada&&seVe(p.x,p.z,E.x,E.z)&&!agachado)){v.dijo=1;globo(g,turno(buscado()||E.cap===1?RUMOR:dichosF()||PASAN),nomC(v));if(!buscado())paso_('charla')}}
     else if(v.f==='charla'){mirame(g,E.x,E.z,dt);andar(g,0,dt,v.t<1?'saluda':v.t<2.8?'habla':'');if(v.t>3)paso_('pasea')}
     // Vio la capucha: se asusta, corre al guardia más cercano y le cuenta
     else if(v.f==='susto'){mirame(g,E.x,E.z,dt);andar(g,0,dt,v.t<.75?'susto':'señala');if(v.t>1.7){v.gua=RONDAS.filter(r=>r.o.visible&&!r.tor&&r.m!==2&&hypot(r.x-p.x,r.z-p.z)<24).sort((a,b)=>hypot(a.x-p.x,a.z-p.z)-hypot(b.x-p.x,b.z-p.z))[0];paso_(v.gua?'avisa':'huye')}}

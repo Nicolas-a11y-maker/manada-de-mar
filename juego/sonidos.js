@@ -101,6 +101,8 @@ const S={
   pajaro:(v,p)=>{const f=entre(2300,3900),n=2+az()*4|0,k=uno([1.25,.8,1.5]);for(let i=0;i<n;i++)nota({f,to:f*k,d:.07,v:v*.035,at:i*entre(.1,.13),pan:p,eco:.3})},
   grillo:(v,p)=>{const f=entre(3900,4700);for(let i=0;i<3+az()*3;i++)for(let j=0;j<3;j++)nota({f,d:.022,v:v*.016,at:i*.21+j*.03,pan:p})},
   ballena:(v,p)=>{const f=entre(95,150);nota({f,to:f*entre(1.5,2.1),d:2.3,v:v*.1,a:.7,pan:p,eco:.9,vib:18});nota({f:f*1.9,to:f*.8,d:2.6,v:v*.09,a:.4,at:2.1,pan:p,eco:.9,vib:18})},
+  grunido:(v,p)=>{for(let i=0;i<2;i++)nota({f:entre(95,120),to:entre(130,160),d:.42,v:v*.2,w:'sawtooth',lp:420,at:i*.5,pan:p,vib:26})},
+  canto:(v,p,n=4)=>{[57,60,64,69].slice(0,n||4).forEach((m,i)=>{for(const [k,s,d] of[[0,0,1.1],[1.05,3,.9],[2,-2,1.7]])nota({f:hz(m+s),d,v:v*.075,a:.18,s:.8,w:'triangle',at:k,eco:.7,vib:6,pan:(i-1.5)*.2})})},
   cachorro:(v,p)=>{for(let i=0;i<1+az()*2;i++){const f=entre(560,700);nota({f,to:f*.6,d:.1,v:v*.17,w:'sawtooth',lp:1900,at:i*.2,pan:p})}},
   aullido:(v,p)=>{const f=entre(390,430);nota({f:f*.7,to:f*1.35,d:.6,v:v*.1,a:.2,s:.9,w:'triangle',pan:p,eco:.7});nota({f:f*1.35,to:f*.8,d:1.5,v:v*.1,a:.1,at:.52,s:.4,w:'triangle',pan:p,eco:.7,vib:25})},
   chispa:(v,p)=>{for(let i=0;i<1+az()*3;i++)soplo({f:entre(1200,5200),d:entre(.008,.03),v:v*entre(.1,.34),at:az()*.18,pan:p,q:2})},
@@ -116,7 +118,7 @@ function dormir(){if(!ac)return;const t=ac.currentTime;vol.gain.cancelScheduledV
 function suena(n,x,z,k=1,...r){if(!listo())return;const t=ac.currentTime;if(t-(ult[n]??-9)<.035)return;ult[n]=t;let v=k,p=0;if(x!=null){const [c,q]=donde(x,z,n==='campana'||n==='boya'?60:n==='canon'||n==='rayo'?40:26);v*=c;p=q;if(v<.03)return}S[n](v,p,...r)}
 
 // ---------- Voces: cada quien tiene la suya, y lo que se oye sigue las vocales de lo que dice
-const VOC={a:[780,1250],e:[480,1900],i:[310,2350],o:[500,920],u:[340,780]},VOZ={'Nilo':[262,1.22],'Niño':[262,1.22],'Lila':[300,1.3],'Tina':[325,1.32],'Lobezno':[182,1.1],'Tú':[176,1.08],'Berta':[172,1.02],'Tomás':[98,.9],'Vera':[214,1.12],'Simón':[88,.86],'Bruna':[148,.98],'Alma':[190,1.06],'Tu padre':[104,.92],'El Lobo':[104,.92],'El Cazador':[84,.85],'Cosme':[118,.88],'Remedios':[208,1.1],'Fermín':[126,.95],'Valdés':[112,.96],'El viejo Pío':[108,.94],'Bastián':[134,1],'Marga':[196,1.08],'Almiranta Salcedo':[166,1],'Nerea':[156,1.04],'Doña Inés':[204,1.09]};Object.assign(VOZ,{'Mujer de gris':VOZ.Nerea,'Mujer de pelo gris':VOZ.Alma,'Mujer con abrigo':VOZ.Bruna,'Hombre con barba':VOZ['Simón']})
+const VOC={a:[780,1250],e:[480,1900],i:[310,2350],o:[500,920],u:[340,780]},VOZ={'Nilo':[262,1.22],'Niño':[262,1.22],'Lila':[300,1.3],'Tina':[325,1.32],'Lobezno':[182,1.1],'Tú':[176,1.08],'Berta':[172,1.02],'Tomás':[98,.9],'Vera':[214,1.12],'Simón':[88,.86],'Bruna':[148,.98],'Alma':[190,1.06],'Tu padre':[104,.92],'El Lobo':[104,.92],'El Cazador':[84,.85],'Cosme':[118,.88],'Remedios':[208,1.1],'Fermín':[126,.95],'Valdés':[112,.96],'El viejo Pío':[108,.94],'Bastián':[134,1],'Marga':[196,1.08],'Almiranta Salcedo':[166,1],'Nerea':[156,1.04],'Doña Inés':[204,1.09]};Object.assign(VOZ,{Copo:[240,1.3],Quique:[290,1.28],Amparo:[208,1.08],'Don Anselmo':[106,.93],'Una voz':[96,.88],Contrabandista:[110,.9],'Mujer de gris':VOZ.Nerea,'Mujer de pelo gris':VOZ.Alma,'Mujer con abrigo':VOZ.Bruna,'Hombre con barba':VOZ['Simón']})
 let tv=0
 const escrito=q=>/^(Años|En el|Carta|Hoja)/.test(q)
 function hablar(quien,txt,i,k_=1){if(!listo())return;const t=ac.currentTime;if(t<tv)return;if(escrito(quien)){tv=t+entre(.05,.11);return S.pluma(1)}

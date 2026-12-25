@@ -20,8 +20,10 @@ function darRara(i){if(E.cap<9||E.raras>>i&1)return false;E.raras|=1<<i;dirLuego
 
 // ---------- Las partes: [clave, dibujo, nombre, qué gana cada nivel]. Su pieza rara es la del mismo lugar en RARAS
 const PARTES=[['velas','velas','Velas','Más rápido, y el viento en contra frena menos.'],['casco','casco','Casco','Los golpes hacen menos daño.'],['timon','timon','Timón','Gira más cerrado, también despacio y junto a la costa.'],['bodega','bodega','Bodega','Cabe más comida y agua, y la fresca se pasa más lento.'],['canones','canones','Cañones','Cargan antes y llegan más lejos.'],['fanales','farol','Fanales y cabina','De noche se ve más, y la Manada aguanta más sin dormir.'],['ancla','ancla','Quilla y ancla','Frena antes y las olas te mueven menos.']]
-const parte=k=>E.nivel>1?clamp(E.partes[k]|0,0,3):0,COSTO=[[10,3],[20,4],[35,5]]
+const parte=k=>E.nivel>1?clamp(E.partes[k]|0,0,3):0,COSTO=[[10,3],[20,4],[45,5]]
 const precio=n=>{const [o,m]=COSTO[n],b=via('bruna',1)?2:0;return[round(o*(via('vera',1)?.85:1)),max(1,m-b)]}
+// Cuanto más temible es tu barco, mejor se prepara quien sale a cazarlo (0 a 1). Mejorar siempre conviene, pero la última batalla sigue siendo una batalla
+const temible=()=>PARTES.reduce((s,q)=>s+parte(q[0]),0)/21
 const lona=()=>1+parte('velas')*.04,contra=()=>1-parte('velas')*.22,aguante=()=>1-parte('casco')*.1,vira=()=>1+parte('timon')*.1,CABE=()=>8+parte('bodega')*2,alcanza=()=>12+parte('canones')+(via('simon',1)?2:0),carga_=()=>(1-parte('canones')*.1)*(1-pericia('simon')*.05)*(via('simon',1)?.88:1)
 const BORDAS=[['Madera','#a0623a'],['Coral','#c4553b'],['Mar','#2f7f8a'],['Musgo','#5d8a4a'],['Crema','#efe2c4']],PROAS=[['Nada','#caa46a'],['Delfín','#7fb0c9'],['Lobo','#9aa0b8'],['Gaviota','#efe9dc']]
 function mejorar(i,favor){const [k,,n]=PARTES[i],v=parte(k);if(v>2)return false;const [o,m]=precio(v);if(v===2&&!(E.raras>>i&1)||E.nm<m||(favor?E.favor<1:E.oro<o))return false;if(favor)E.favor--;else E.oro-=o;E.nm-=m;E.partes[k]=v+1;suena('martillo');bien();practica('bruna');armarBarca();hud();guardar();return true}
@@ -67,4 +69,4 @@ const gala=(k,q=k)=>{const n=nivelDe(q);return n?{...GENTE[k],mg:['','#c9973f','
 function verCamino(k){vuelve=verManada;const d=document.createElement('div');d.className='dos';CAMINOS[k].forEach(([n,t],i)=>{const q=document.createElement('div');q.append(boton(n,()=>{E.via[k]=i+1;bien();revestir();guardar();verManada(nomL(k)+' ahora es '+n+'.')},'go'),parrafo(t));d.append(q)});hoja('camino',nomL(k)+': un solo camino',parrafo('Escoge uno. No se puede cambiar.'),d,boton('Todavía no',verManada))}
 
 // ---------- Un cierre distinto para cada clase de misión: qué pasó, y qué te llevas, con dibujos
-function cierre(t,s,l,k='mision'){practica('tu',2);bien();const d=document.createElement('div');d.className='premios';for(const [i,x] of l){const q=document.createElement('div');q.innerHTML=icono(i);q.append(Object.assign(document.createElement('small'),{textContent:x}));d.append(q)}papelito(k,t,[s],d)}
+function cierre(t,s,l,k='mision'){practica('tu',2);sumaF('m',12);bien();const d=document.createElement('div');d.className='premios';for(const [i,x] of l){const q=document.createElement('div');q.innerHTML=icono(i);q.append(Object.assign(document.createElement('small'),{textContent:x}));d.append(q)}papelito(k,t,[s],d)}

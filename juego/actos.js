@@ -26,7 +26,7 @@ async function actoDos(){
   await charla([['Nilo','Mira el pergamino contra la luz. Tiene tres marcas.'],['Berta','Un puerto con una tortuga. Cuatro piedras con cara. Y barcos muertos. Muchos.'],['Berta','Bahía Tortuga queda al este. Allí se vende de todo, hasta nombres. No digas el tuyo.']])
   await cinta('tortuga');sigue();aviso('El mar se abrió. Busca los tres pedazos en el orden que quieras.',8000)}
 async function pedazo(k,...l){E[k]=1;bien();await charla(l);sigue();const f=3-E.p2-E.p3-E.p4;aviso(f?'Pedazo del mapa conseguido. Faltan '+f+'.':'Ya tienes el mapa completo. Zarpa para unirlo.',7000)}
-const COMPRA=()=>don('vera')?[7,6,4]:(enForma('vera')?[6,5,3]:[4,3,2]).map(v=>v+(pericia('vera')>1?1:0)+(via('vera',1)?1:0))
+const COMPRA=()=>don('vera')?[7,6,4]:(enForma('vera')?[6,5,3]:[4,3,2]).map(v=>v+(pericia('vera')>1?1:0)+(via('vera',1)?1:0)+(E.cap>8?precioF():0))
 async function hRemedios(){if(E.cap===36&&!(E.avisos&2))return avisar(1);foco=gente.remedios.position;let t='¡Pescado, madera, agua! Si flota, lo compro. Si se hunde, también, pero más barato.'
   for(;;){const [c,m,a]=COMPRA(),o=[];if(E.nc)o.push([`Vender ${min(3,E.nc)} de comida (+${min(3,E.nc)*c})`,()=>{const n=min(3,E.nc);E.nc-=n;E.oro+=n*c;practica('vera')}]);if(E.nm)o.push([`Vender ${min(3,E.nm)} de madera (+${min(3,E.nm)*m})`,()=>{const n=min(3,E.nm);E.nm-=n;E.oro+=n*m;practica('vera')}]);if(E.na)o.push([`Vender ${min(3,E.na)} de agua (+${min(3,E.na)*a})`,()=>{const n=min(3,E.na);E.na-=n;E.oro+=n*a;practica('vera')}])
     if(E.oro>=8)o.push(['Comprar 1 de madera (−8)',()=>{E.oro-=8;E.nm++}],['Comprar 1 de comida y 1 de agua (−8)',()=>{E.oro-=8;E.nc++;E.na++}]);if(E.oro>=6)o.push(['Comprar especias (−6)',()=>{E.oro-=6;E.esp++}]);if(E.cap>=27&&!(E.raras>>4&1)&&E.oro>=35)o.push(['Comprar pólvora seca (−35)',()=>{E.oro-=35;darRara(4)}]);o.push(['Nada más'])
@@ -123,7 +123,7 @@ function pasoActos(dt){
 }
 function batalla(dt){bat.carga-=dt;const vivos=bat.e.filter(q=>q.hp>0)
   for(const q of vivos){const dx=E.bx-q.x,dz=E.bz-q.z,d=hypot(dx,dz)||1,k=d>8?0:d>5?1:2,s=bat.e.indexOf(q)%2?1:-1;guiar(q,q.x+(k===2?-dx:k?-dz*s:dx),q.z+(k===2?-dz:k?dx*s:dz),E.cap===14&&E.fin===3?4.3:3.5,1.3,dt);for(const o of vivos)if(o!==q){const a=q.x-o.x,b=q.z-o.z,e=hypot(a,b)||1;if(e<4.5){q.x+=a/e*dt*2;q.z+=b/e*dt*2}}
-    if((q.t-=dt)<0&&d<14&&!E.pie){q.t=3.4+Math.random()*1.6;const v=vel*1.1;lanzar(q.x,q.z,E.bx+cos(E.bh)*v+Math.random()*3-1.5,E.bz-sin(E.bh)*v+Math.random()*3-1.5,1.3,(x,z)=>alcance(x,z,1.9,8))}}
+    if((q.t-=dt)<0&&d<14&&!E.pie){q.t=(3.4+Math.random()*1.6)*(1-temible()*.3);const v=vel*1.1;lanzar(q.x,q.z,E.bx+cos(E.bh)*v+Math.random()*3-1.5,E.bz-sin(E.bh)*v+Math.random()*3-1.5,1.3,(x,z)=>alcance(x,z,1.9,8+temible()*6))}}
   if(E.fin===2&&vivos.length){const q=vivos.sort((a,b)=>hypot(a.x-caza.x,a.z-caza.z)-hypot(b.x-caza.x,b.z-caza.z))[0],d=hypot(q.x-caza.x,q.z-caza.z),dx=q.x-caza.x,dz=q.z-caza.z;guiar(caza,d>8?q.x:caza.x-dz,d>8?q.z:caza.z+dx,3.6,1.1,dt);if((bat.aliada-=dt)<0&&d<14){bat.aliada=E.herido?13:6;lanzar(caza.x,caza.z,q.x,q.z,.8,dar(q),0)}}
   bat.amigos.forEach((q,i)=>{if(!vivos.length)return;const o=[...vivos].sort((a,b)=>hypot(a.x-q.x,a.z-q.z)-hypot(b.x-q.x,b.z-q.z))[0],dx=o.x-q.x,dz=o.z-q.z,d=hypot(dx,dz)||1;guiar(q,d>8?o.x:q.x-dz,d>8?o.z:q.z+dx,3.3,1.3,dt);if((q.t-=dt)<0&&d<13){q.t=6.5+Math.random()*3;lanzar(q.x,q.z,o.x,o.z,.8,dar(o),0)}})
   if(E.cap===26){if(!vivos.length)ganarPuerto();return}
@@ -134,7 +134,7 @@ function perderActos(){
   const b=E.cap===14,h=E.vida<=0;finBatalla();telon(h?'Te venció el mar':'Tu barco se hunde',b?'Las familias del Refugio te sacan del agua. Todavía no termina.':'La marea te devuelve, con lo poco que flotaba.',()=>{E.vida=80;E.casco=b?100:70;E.comida=max(45,E.comida);E.agua=max(45,E.agua);if(!b){E.nc=floor(E.nc/2);E.na=floor(E.na/2)}else E.rescate=0;[E.bx,E.bz]=b?[325,230.5]:E.cap===12?[278,158]:[217,73.5];E.pie=0;E.bh=b?PI:0;vel=0;caza.modo=0;caza.frio=12;if(E.cazador)[caza.x,caza.z]=[261.5,103.4]})}
 
 // ---------- Finales
-async function final(){finBatalla();const f=E.fin;E.finales|=[0,1,2,4][f];foco=null;E.salcedo=0
+async function final(){finBatalla();sumaF('b',30);const f=E.fin;E.finales|=[0,1,2,4][f];foco=null;E.salcedo=0
   if(f!==3){foco={x:E.bx+4,y:1,z:E.bz+4};await charla([['Nilo','¡Hay alguien en el agua! Es la almiranta. Se está hundiendo.'],['Almiranta Salcedo','No les voy a pedir nada.']]);E.salcedo=1+await di('Berta','Quiso matarnos a todos. ¿Qué hacemos?',['Tírenle una cuerda','Que el mar decida']);await charla(E.salcedo===1?[['Almiranta Salcedo','¿Por qué?'],[YO,'Porque alguien tiene que ser el primero.']]:[['Nilo','Ya no se la ve.'],['Berta','Sus hombres sí nos vieron a nosotros.']]);marca()}
   await cinta([,'venganza','perdon','desaparecer'][f],()=>{E.cap=15;E.hora=.29;E.casco=100;E.vida=100;E.pie=0;E.bx=325;E.bz=231.5;E.bh=PI/2;vel=0;[caza.x,caza.z]=[337,238];caza.a=0});await actoCuatro()}
 async function recordar(){foco={x:325,y:2,z:215};if(await di('El lobo de piedra','El lobo recuerda la noche de las luces en el agua. Si vuelves, vivirás otra vez todo lo que vino después.',['Volver a esa noche','Dejarlo así']))return sigue();E.cap=13;E.hora=.88;caza.a=2.4;E.fin=9;await hPadre()}

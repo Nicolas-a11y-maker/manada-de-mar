@@ -3,7 +3,7 @@
 let ev=null,tEv=36,aOscuras=0,corr=0,nieEv=0,platicaM=null,tPl=7
 const SIN_SUCESOS=[7,10,12,13,14,15,19,22,23,25,26,30,31,35,36,38],marCalmo=()=>!E.pie&&E.cap>=3&&!SIN_SUCESOS.includes(E.cap)&&!bat.on&&caza.modo!==1&&!E.busca&&E.tortuga!==1
 // Lo que empuja al barco de más: seguir a los delfines, una corriente comprada, la mesa de cartas
-const impulso=()=>(corr?1.28:1)*(E.corriente>0?1.15:1)*(E.rincon&8?1.08:1)*(E.brio>0?1.1:1)*(plato_(6)?1.07:1)*lona()*(via('tu',2)?1.05:1)*ganas()*(1-averia()*.28)*(1-min(.15,malos().length*(via('tu',2)?.025:.05)))
+const impulso=()=>(corr?1.28:1)*(E.corriente>0?1.15:1)*(E.rincon&8?1.08:1)*(E.brio>0?1.1:1)*(plato_(6)?1.07:1)*alCompas()*lona()*(via('tu',2)?1.05:1)*ganas()*(1-averia()*.28)*(1-min(.15,malos().length*(via('tu',2)?.025:.05)))
 // Un solo viento para todo: vela, telas, hojas, humo, capa y sonido. Gira despacio con las horas y sopla a rachas
 const aire={a:.9,f:.5,s:0},aFavor=()=>{const c=cos(E.bh-aire.a);return E.nivel?1+.18*c*min(1,.5+.7*aire.f)*(c<0?contra():1):1}
 function pasoAire(dt){const g=sin(reloj*.23)+sin(reloj*.61+1.3)*.6+sin(reloj*1.7)*.22;aire.a=.9+sin((E.dia+E.hora)*2.3)*.9+sin(reloj*.05)*.15;aire.f=clamp(.5+g*.2+gris*.35+friV*.4,.12,1.3);luzU.uV.value.set(cos(aire.a),-sin(aire.a),aire.f)
@@ -51,13 +51,13 @@ const SUCESOS={
     ve(){const [o,c]=ev.o;flota(o,ev.x,ev.z,ev.a);c.position.set(ev.x+cos(ev.a)*3,.42,ev.z-sin(ev.a)*3)}}}
 const echarRed=()=>{const q=ev;tino(38-min(8,E.pescados),ok=>{if(ev!==q)return;salpica(q.x,q.z,ok?26:10,1.3);if(ok){E.nc+=3;practica('berta');E.pescados++;bien();aviso('¡Red llena! +3 comida')}else{suena('fallo');aviso('Se colaron por un agujero de la red.')}finSuceso();hud()})}
 const apagarFarol=()=>{aOscuras=aOscuras?0:1;suena(aOscuras?'tapa':'prende',null,null,.7);if(aOscuras&&abs(vel)>2.2)aviso('A oscuras. Ahora recoge la vela: la espuma también se ve.')}
-function embargo(ya){if(E.fardo>1&&!ya)return void inspeccion();finSuceso();vel=avance=0;parar();if(cubre())return;const m=ceil_(E.oro*.3),c=min(2,E.nc),w=min(2,E.nm),f=E.fardo;E.oro-=m;E.nc-=c;E.nm-=w;E.fardo=0;caza.frio=max(caza.frio,30);telon('Embargo','«En nombre del gobernador». Se llevan '+[m&&m+' monedas',c&&c+' de comida',w&&w+' de madera',f&&(f>1?'la carga fina':'el fardo escondido')].filter(Boolean).join(', ')+(m+c+w+f?'':'solo tu paciencia')+'. Y ni un recibo.',null,3400)}
+function embargo(ya){if(E.fardo>1&&!ya)return void inspeccion();finSuceso();vel=avance=0;parar();cuenta(1);sumaF('b',12);if(cubre())return;const m=ceil_(E.oro*.3),c=min(2,E.nc),w=min(2,E.nm),f=E.fardo;E.oro-=m;E.nc-=c;E.nm-=w;E.fardo=0;caza.frio=max(caza.frio,30);telon('Embargo','«En nombre del gobernador». Se llevan '+[m&&m+' monedas',c&&c+' de comida',w&&w+' de madera',f&&(f>1?'la carga fina':'el fardo escondido')].filter(Boolean).join(', ')+(m+c+w+f?'':'solo tu paciencia')+'. Y ni un recibo.',null,3400)}
 const ceil_=Math.ceil
 function finSuceso(){if(!ev)return;for(const o of ev.o)o.visible=false;ev=null;corr=0;aOscuras=0;tEv=(45+Math.random()*30)*(via('nilo',1)?.6:1)}
 function pasoTravesia(dt){if(E.corriente>0)E.corriente=max(0,E.corriente-dt)
   if(!marCalmo()){if(ev)finSuceso();aOscuras=0;return}
   if(ev){ev.t-=dt;SUCESOS[ev.k].paso(dt);if(ev&&ev.t<=0)finSuceso()}
-  else if(vel>1.5&&(tEv-=dt)<0){tEv=9;const K=['resto','banco','guias','borrasca','patrulla','resto','niebla'];if(E.fardo>1&&caza.frio<20){SUCESOS.patrulla.pon();if(ev){for(const o of ev.o)o.visible=true;return platicar(dt)}}for(let i=0;i<7&&!ev;i++){const k=K[(E.sucesos+i)%7];if(!SUCESOS[k].listo())continue;SUCESOS[k].pon();if(ev){E.sucesos+=i+1;for(const o of ev.o)o.visible=true}}}
+  else if(vel>1.5&&(tEv-=dt)<0){tEv=9;const K=['resto','banco','guias','abordaje','borrasca','patrulla','resto','niebla'];if(E.fardo>1&&caza.frio<20){SUCESOS.patrulla.pon();if(ev){for(const o of ev.o)o.visible=true;return platicar(dt)}}for(let i=0;i<8&&!ev;i++){const k=K[(E.sucesos+i)%8];if(!SUCESOS[k].listo())continue;SUCESOS[k].pon();if(ev){E.sucesos+=i+1;for(const o of ev.o)o.visible=true}}}
   platicar(dt)}
 function verTravesia(dt){nieEv+=((ev?.k==='niebla'?.86:0)-nieEv)*min(1,dt*.9);if(ev)SUCESOS[ev.k].ve?.(modo==='juego'?dt:0)}
 function buscarTravesia(add,c){if(!ev)return;if(ev.k==='patrulla')c.push({d:3.4,x:E.bx,z:E.bz,t:aOscuras?'Encender el farol':'Apagar el farol',fn:apagarFarol});else SUCESOS[ev.k].busca?.(add)}

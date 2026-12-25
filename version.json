@@ -1,8 +1,8 @@
 {
-  "code": 25,
-  "name": "1.13",
+  "code": 26,
+  "name": "1.14",
   "appMinima": 11,
-  "zip": "versiones/juego-25.zip",
-  "sha256": "2ec96c8a75feba02f2d44508444b2be79e9c572de99274917ea3f33790db98e5",
-  "notas": "El taller de Fermín: mejora siete partes del barco. Tu Manada sube de nivel y escoge caminos. Volcán y misterio nuevos, reliquias y contrabando."
+  "zip": "versiones/juego-26.zip",
+  "sha256": "99f2f3df9d2a41f19e9484e47d3b0cfcc6d09d948428603c3074eea611b4ea9d",
+  "notas": "Cada quien de tu Manada te pide algo suyo, con su propio cierre. Se nota quién se lleva bien al remar y Copo avisa del peligro. En cada puerto hablan de tu capucha, tu barco o tu gente. Un abordaje, una bodega que se inunda y una cueva. Los siete finales recuerdan más de lo que hiciste. Arreglado: el pergamino de las Cabezas ya no compite con Excavar."
 }

@@ -34,7 +34,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .low{animation:low 1s infinite alternate}@keyframes low{to{background:#8e2b1c}}
 #eat,#drink,#bolsa,#zoom,#mapaB,#pause{position:absolute;right:calc(var(--sr) + 12px);width:50px;height:50px;min-height:0;padding:7px;border-radius:12px}
 #pause{top:var(--st);height:50px;padding:14px 16px}#bolsa{top:calc(var(--st) + 60px)}#eat{top:calc(var(--st) + 124px)}#drink{top:calc(var(--st) + 188px)}#mapaB{top:calc(var(--st) + 252px)}#zoom{top:calc(var(--st) + 316px)}#zoom circle{opacity:.28}#zoom[data-z='0'] .c,#zoom[data-z='1'] .n,#zoom[data-z='2'] .l{opacity:1}
-#hud svg{display:block;width:100%;height:100%}#eat b,#drink b{position:absolute;right:-3px;bottom:-4px;min-width:23px;padding:3px 5px;border-radius:12px;background:var(--gold);color:var(--ink);font:800 15px/1.1 Alegreya,sans-serif}
+#hud svg{display:block;width:100%;height:100%}#eat b,#drink b,#bolsa b{position:absolute;right:-3px;bottom:-4px;min-width:23px;padding:3px 5px;border-radius:12px;background:var(--gold);color:var(--ink);font:800 15px/1.1 Alegreya,sans-serif}
 #goal{position:absolute;left:calc(var(--sl) + 12px);top:var(--st);width:fit-content;max-width:min(calc(100vw - 92px),300px);min-height:36px;display:flex;align-items:center;gap:7px;background:#0e1a2ea6;color:#fff3d6;border-radius:10px;padding:5px 13px 5px 9px;text-shadow:0 1px 2px #0008;font:800 15px/1.15 Alegreya,sans-serif}
 #hud #goal svg{width:19px;height:19px;flex:none}
 #act{position:absolute;right:calc(var(--sr) + 18px);bottom:calc(var(--sb) + 14px);width:126px;height:92px;padding:8px;background:var(--red);border-radius:18px;font-size:18px}
@@ -149,7 +149,7 @@ h1 i{display:inline-block;font-style:normal;color:#22304f;opacity:0;transform:tr
 #hoja fieldset button{margin:0;padding:8px 4px;font-size:16px;background:#e0c48d;color:#2a1a14}#hoja fieldset button[aria-pressed=true]{background:#27395c;color:#fff6e0}
 #hoja .pagina{font-size:21px;line-height:1.45;min-height:8.7em;margin:0;text-align:left;text-wrap:pretty}#hoja .firma{font-weight:800;color:#8e2b1c;margin:0 0 10px}#hoja .cuenta{font-size:15px;margin:8px 0 0}#hoja .pasar{display:grid;grid-template-columns:1fr 1fr;gap:8px}#hoja button:disabled{opacity:.4;cursor:default}
 #hoja button:focus-visible{outline-color:#27395c}
-#nb:empty{display:none}#nb{background:#c4411b!important}
+#nb:empty{display:none}#hud #nb{background:#c4411b;color:#fff6e0}
 .gente{display:grid;gap:6px;margin:6px 0}.gente>div{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 14px;border-bottom:1px solid #8a5a2c44;padding:4px 0}#hoja .gente p{margin:0;min-height:0;text-align:left}#hoja .gente button{margin:0;min-height:48px;font-size:17px;padding:6px 16px}
 #hoja .nivel{font:400 13px/1 sans-serif;letter-spacing:2px;color:#a0623a;white-space:nowrap}.premios{display:flex;justify-content:center;gap:22px;margin:0 0 6px}.premios>div{width:92px;text-align:center}.premios svg{display:block;width:58px;height:58px;margin:0 auto 2px}.premios small{font:700 15px/1.15 Alegreya,serif}
 /* La bolsa */
@@ -171,6 +171,7 @@ h1 i{display:inline-block;font-style:normal;color:#22304f;opacity:0;transform:tr
 #hoja .pagina{min-height:5.8em;font-size:18px}#goal{max-width:min(44vw,300px)}#bars{grid-template-columns:1fr 1fr;width:min(42vw,290px)}
 #bolsa,#eat,#drink{top:var(--st)}#bolsa{right:calc(var(--sr) + 78px)}#eat{right:calc(var(--sr) + 144px)}#drink{right:calc(var(--sr) + 210px)}#pause{height:50px;padding:15px 14px}#zoom{top:calc(var(--st) + 64px)}#mapaB{top:calc(var(--st) + 123px)}
 #eye{top:var(--st)}#editor{top:calc(var(--st) + 74px)}#hoja .bolsa{gap:0 22px}#hoja .ficha .firma{margin-top:0}}
+@media(orientation:landscape) and (max-height:560px) and (max-width:760px){#eye{left:auto;right:calc(var(--sr) + 148px);top:calc(var(--st) + 62px)}}
 @media(prefers-reduced-motion:reduce){#cine p i,#box,#opts button,#cine p.vuela{animation:none}#cine p.vuela{display:none}#niebla i{animation:none}.low{animation:none;background:#8e2b1c}#fade{transition:none}.ola,.tabla,#hoja,.palo,h1 i,.up,#ver,#perg,h1{transition:none!important}.ola i,.ola b,.tabla>div,.luz h1 i{animation:none}}
 </style></head><body>
 <canvas id="cv" aria-label="El mar y las islas, en maqueta"></canvas>
@@ -199,5 +200,7 @@ h1 i{display:inline-block;font-style:normal;color:#22304f;opacity:0;transform:tr
 <div class="ola" id="o2"><b></b><i></i></div><div class="ola" id="o3"><b></b><i></i></div>
 <p id="ver"></p>
 <div id="perg" role="dialog" aria-modal="true" aria-label="Pergamino"><div id="rollo"><div class="palo"></div><div class="palo"></div><div id="hoja"></div></div></div>
-<script src="three.min.js"></script><script src="version.js"></script><script src="piezas.js"></script><script src="formas.js"></script><script src="figuras.js"></script><script src="choques.js"></script><script src="mundo.js"></script><script src="graficos.js"></script><script src="sonidos.js"></script><script src="juego.js"></script><script src="rutinas.js"></script><script src="casas.js"></script><script src="calle.js"></script><script src="vida.js"></script><script src="actos.js"></script><script src="relevo.js"></script><script src="actos456.js"></script><script src="actos78.js"></script><script src="bolsa.js"></script><script src="refugio.js"></script><script src="rescate.js"></script><script src="campamento.js"></script><script src="cuidados.js"></script><script src="travesia.js"></script><script src="astillero.js"></script><script src="tesoros.js"></script><script src="escenas.js"></script><script src="peliculas.js"></script><script src="mapa.js"></script><script src="menu.js"></script>
+<script src="three.min.js"></script><script src="version.js"></script><script src="piezas.js"></script><script src="formas.js"></script><script src="figuras.js"></script><script src="choques.js"></script><script src="mundo.js"></script><script src="graficos.js"></script><script src="sonidos.js"></script><script src="juego.js"></script><script src="rutinas.js"></script><script src="casas.js"></script><script src="calle.js"></script><script src="vida.js"></script><script src="actos.js"></script><script src="relevo.js"></script><script src="actos456.js"></script><script src="actos78.js"></script><script src="bolsa.js"></script><script src="refugio.js"></script><script src="rescate.js"></script><script src="campamento.js"></script><script src="cuidados.js"></script><script src="travesia.js"></script><script src="astillero.js"></script><script src="tesoros.js"></script>
+<script src="vinculos.js"></script>
+<script src="fama.js"></script><script src="escenas.js"></script><script src="peliculas.js"></script><script src="mapa.js"></script><script src="menu.js"></script>
 </body></html>
