@@ -44,7 +44,7 @@ function girar_(dt){const c=cos(aire.a),s=-sin(aire.a)
   if(Math.random()<dt*9)chispa(r.x,SUELO+.1,r.z,c*v,.3,s*v,.7,.2,REMO[t],0,.3*m,1.2)}
 // Una rama suelta su nieve: un puñado que cae y el viento se lleva un poco
 function nevar([x,z,s]){const a=PI/4+(Math.random()-.5)*2.6,h=.6+Math.random()*1.3,r=(1-h*.3)*s,c=cos(aire.a),e=-sin(aire.a),X=x+cos(a)*r,Z=z+sin(a)*r,Y=SUELO+h*s;for(let i=0;i<9+aire.f*9;i++)chispa(X+Math.random()*.5-.25,Y-Math.random()*.1,Z+Math.random()*.5-.25,c*aire.f*(.5+Math.random()*.5),-.1,e*aire.f*(.5+Math.random()*.5),1.2,.09+Math.random()*.1,'#ffffff',1.5,.95);chispa(X,Y,Z,c*aire.f*.7,-.25,e*aire.f*.7,1.2,.4,'#ffffff',.5,.6,1.6)}
-function pasoFisica(dt){polvo(dt);mecer();const si=enPrueba();luzU.uFi.value=si||!E.pie?1:0;if(!si)remolino=null;else if(dt)girar_(dt);remO.visible=!!remolino;if(!si||!dt)return
+function pasoFisica(dt){polvo(dt);mecer();const si=enPrueba();luzU.uFi.value=si||!E.pie?1:0;if(!E.pie||E.dentro)remolino=null;else if(dt)girar_(dt);remO.visible=!!remolino;if(!si||!dt)return
   if(aire.f>.35&&(tNev-=dt)<0){tNev=(.25+Math.random()*.6)/aire.f;const l=PINOS.filter(q=>hypot(q[0]-mira.x,q[1]-mira.z)<13);if(l.length)nevar(uno_(l))}}
 
 
@@ -69,11 +69,30 @@ const pinoG=(n,nieve)=>pr('pino'+n+(nieve?'n':''),()=>{const m=pinoM(n),g=new T.
   const f=new T.BufferGeometry();f.setAttribute('position',U(h.attributes.position.array,s.attributes.position.array));f.setAttribute('normal',U(h.attributes.normal.array,ns));f.setAttribute('color',U(h.attributes.color.array,cs));return prende(f,.05,.9,1.04)})
 function pino(b,x,z,s,k,nieve,y=SUELO){b.mece=1;b.add(CY(.6,1,9),'#6b4632',x,y+.4*s,z,.13*s,.85*s,.13*s);const li=b.liso;b.liso=nieve||li;b.add(pinoG(k%2,nieve),nieve?'#ffffff':['#4f9670','#438763','#5da578'][k%3],x,y,z,s*1.02,s*(1+rnd(k)*.14),s*1.02,0,k*1.7);b.liso=li;b.mece=0}
 // Reparte la maleza de una isla sin tapar caminos, casas, cosas ni gente, y los pinos de las del norte
-function* cubrir(I,b,G){if(I.id===PRUEBA)PINOS=[];const D=circulos(I.v),[dx,dz]=I.d,R=I.v.reduce((a,c)=>a+c[2]*c[2],0),frio=I.t==='hielo',s0=I.v[0][0]*3+I.v[0][1],P=[],no=[...(I.fija?ocupa(I):[]),...CHARCAS.map(([x,z,r])=>[x,z,r+.6])],cosas=I.cosas.map(q=>[q[1]-dx,q[2]-dz]),libre=(x,z,m)=>cosas.every(q=>hypot(q[0]-x,q[1]-z)>m)&&PUEBLO.every(q=>hypot(q.x-dx-x,q.z-dz-z)>m)
+function* cubrir(I,b,G){yield* maleza_(I,b,G);if(I.t!=='hielo'){const [dx,dz]=I.d,no=I.fija?ocupa(I):[],D=circulos(I.v);yield* orillar(Object.assign((x,z,k,p)=>corro(b,x,z,k,I.t||'arena',p),{en:(x,z)=>[x+dx,z+dz]}),I.v,D,I.t,(x,z,m)=>{const X=x+dx,Z=z+dz;return I.cosas.every(q=>hypot(q[1]-X,q[2]-Z)>m+.5)&&PUEBLO.every(q=>hypot(q.x-X,q.z-Z)>m+.6)&&no.every(o=>hypot(o[0]-x,o[1]-z)>o[2]+m-.7)&&TRAMOS_L.every(q=>hypot(q[0]-X,q[1]-Z)>(m>1?4.5:1.2))&&!!terrenoEn(X,Z)&&(!I.calles||bordeC(I,x,z)>m)&&!LAVA.some(([a,e])=>hypot(a-X,e-Z)<1.8)});yield dejar(G,b,2e4)}}
+function* maleza_(I,b,G){if(I.id===PRUEBA)PINOS=[];const D=circulos(I.v),[dx,dz]=I.d,R=I.v.reduce((a,c)=>a+c[2]*c[2],0),frio=I.t==='hielo',s0=I.v[0][0]*3+I.v[0][1],P=[],no=[...(I.fija?ocupa(I):[]),...CHARCAS.map(([x,z,r])=>[x,z,r+.6])],cosas=I.cosas.map(q=>[q[1]-dx,q[2]-dz]),libre=(x,z,m)=>cosas.every(q=>hypot(q[0]-x,q[1]-z)>m)&&PUEBLO.every(q=>hypot(q.x-dx-x,q.z-dz-z)>m)
   let n=min(110,round(R*(I.t==='fuego'?.2:.3))+5),p=frio?min(9,round(R*.09)):0;for(let k=0;k<900&&(n||p);k++){let q=rnd(k*3+s0)*R,c=I.v[0];for(const e of I.v)if((q-=e[2]*e[2])<0){c=e;break}const g=rnd(k*7+s0+1)*PI*2,l=Math.sqrt(rnd(k*5+s0+2))*c[2],x=c[0]+cos(g)*l,z=c[1]+sin(g)*l,d=D(x,z)
     if(p&&d>-3.2&&d<-1.5&&libre(x,z,1.9)&&P.every(o=>hypot(o[0]-x,o[1]-z)>2.6)&&!(PINAR_NO[I.id]||[]).some(o=>hypot(o[0]-x,o[1]-z)<o[2])){p--;P.push([x,z]);if(I.id===PRUEBA)PINOS.push([x+dx,z+dz,.95+rnd(k)*.55]);pino(b,x,z,.95+rnd(k)*.55,k,1)}
     else if(n&&d<-1.15&&libre(x,z,.7)&&no.every(o=>hypot(o[0]-x-dx,o[1]-z-dz)>o[2])&&!toca(x+dx,z+dz,.3)&&terrenoEn(x+dx,z+dz)&&(!I.calles||bordeC(I,x,z)>.25)&&!LAVA.some(([a,e])=>hypot(a-x-dx,e-z-dz)<1.1)){n--;maleza(b,x,z,k,I.t)}
     if(k%12===11)yield dejar(G,b,2e4)}}
+// ---------- La playa: corros de palmera, uva de mar, rastrera con flor y hierba de duna, con claros de arena entre uno y otro
+const VERDE_P={arena:['#6f9f52','#87b061','#5b8f55'],niebla:['#7f9a7c','#93a585','#6b8470'],fuego:['#a8844f','#8a6a4a','#b99a5e']}
+// Rastrera: hojas recortadas, casi planas, sobre cuatro guías que se estiran por la arena
+const rastraG=()=>pr('rastra',()=>{const t=[];for(let g=0;g<4;g++)for(let i=1;i<7;i++){const a=g*1.57+.4+sin(i*.8+g)*.28,r=i*.15,s=i%2?1:-1,u=a+s*1.05,l=.25-i*.013;recorte(t,[cos(a)*r,.025,sin(a)*r],[cos(u)*l,.05,sin(u)*l],[-sin(u)*l*.42,0,cos(u)*l*.42],[0,.045,0],0)}const g=rincones(mallaT(t),(x,y,z)=>.7*suave((.35-hypot(x,z))/.35)),n=g.attributes.normal;for(let i=0;i<n.count;i++)n.setXYZ(i,0,1,0);g.hoja=1;g.toNonIndexed=()=>g;return g})
+function corro(b,x,z,k,t,palma){const v=VERDE_P[t]||VERDE_P.arena,q=t==='fuego'?3:k%4,li=b.liso,en=(i,r)=>{const a=i*2.4+k;return[x+cos(a)*r,z+sin(a)*r]};b.liso=1
+  const duna=(X,Z,n,h)=>{for(let i=0;i<n;i++){const u=i*2.4+k,l=h*(.7+rnd(i+k)*.6),r=.06+rnd(i*3+k)*.2;b.add(brizna(),i%3?v[i%2]:'#d3c07a',X+cos(u)*r,SUELO+l*.45,Z+sin(u)*r,.075,l,.075,sin(u)*.45,0,-cos(u)*.45)}}
+  if(palma)palm(b,x,SUELO-.04,z,.8+rnd(k)*.35)
+  if(q===0||palma)for(let i=0;i<3;i++){const [X,Z]=en(i,.5+rnd(k+i)*.25),s=.46+rnd(k*3+i)*.3;b.add(mataG(i%3,i||palma),i===1&&t!=='niebla'?'#9a8a4e':v[i%3],X,SUELO-.03,Z,s,s*.62,s,0,i+k)} // uva de mar: ancha y baja
+  else if(q===1){const s=1.15+rnd(k)*.45;b.add(rastraG(),v[2],x,SUELO+.02,z,s,s,s,0,k);if(t!=='niebla')for(let i=0;i<7;i++){const [X,Z]=en(i,.25+i*.13);b.add(florG(),i%2?'#d98bd0':'#f3b6dd',X,SUELO+.15,Z,.11,.11,.11,0,i)}}
+  else if(q===2){duna(...en(0,.2),14,.7);duna(...en(1,.6),9,.5);b.add(hojaG(k%4),'#b08a4c',x-.5,SUELO+.1,z+.4,.62,.12,.62,0,k)} // y una hoja de palma seca, caída
+  else{duna(...en(0,.15),12,t==='fuego'?.45:.75);duna(...en(2,.6),8,.45);if(t!=='fuego'){const s=.4+rnd(k)*.2;b.add(mataG(k%3,1),v[k%3],en(1,.55)[0],SUELO-.03,en(1,.55)[1],s,s*.7,s,0,k)}}
+  b.liso=li}
+// Recorre la orilla de una tierra (círculos cs) y siembra los corros donde deje libre(x,z,margen).
+// Primero las palmeras, sin mirar los choques: su tronco sale en ese mapa y, si lo mirara, se quitarían a sí mismas. Después las matas, que se atraviesan y sí lo miran
+const SIN_PALMA=[[-9.9,28.9],[458.5,39.8]] // ahí ya hay algo sólido
+function* orillar(planta,cs,D,t,libre){const P=[],calido=t!=='fuego'&&t!=='niebla';for(let palma=calido?1:0;palma>=0;palma--){let k=0;for(const [a,c,r] of cs)for(let g=0,n=max(5,round(r*PI*2/1.3));g<n;g++){k++;if(palma&&k%4)continue;const u=(g+rnd(k)*.7)/n*PI*2,q=r-.62-rnd(k*3+a)*1.35,x=a+cos(u)*q,z=c+sin(u)*q,d=D(x,z)
+  if(d>(palma?-1:-.5)||d<-2.6||rnd(k*7+c)<.15||P.some(p=>hypot(p[0]-x,p[1]-z)<(palma?5.5:1.6))||!libre(x,z,palma?1.5:.6)||(palma?SIN_PALMA.some(([X,Z])=>hypot(X-planta.en(x,z)[0],Z-planta.en(x,z)[1])<1.5):toca(...planta.en(x,z),.35)))continue
+  P.push([x,z]);planta(x,z,k,palma);if(k%5===4)yield}}}
 // Donde no caben pinos: los iglús, el barco helado, la ballena y el paso de las hogueras
 const PINAR_NO={boca:[[108.4,-76.4,2.8],[112.6,-72.8,2.4],[110.6,-70.4,2],[116,-73.4,2]],primera:[[97.4,-151,6.2]],ballena:[[251,-150,7.2]],h1:[[84,-97,1.8]],h2:[[142,-94,1.8]],h3:[[130,-124,1.8]]}
 // Una bandera en lo alto de un techo

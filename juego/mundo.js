@@ -76,6 +76,8 @@ const ISLAS=[
 {id:'tambor',fija:1,t:'fuego',n:'Isla Tambor',c:[[560,380,9.4],[572,389,6.4]],verde:[0,0,0],cosas:[['cofre',574,391.4],['madera',554.6,384],['fuente',563.4,384.6],['madera',566,374]]},
 {id:'banco',fija:1,n:'Banco Largo',c:[[413,462,3.8],[418.4,459,4],[424.6,457.4,4],[431,457.4,4.2],[437.4,459,4],[443,462.4,3.6]],verde:[12,0,12],cosas:[['madera',414,463],['madera',427.6,456.6],['madera',442.6,463.4],['coco',420.6,457.4],['coco',436.4,460.4]]},
 ...[[400,8],[560,112],[452,188],[362,402],[222,502],[500,482],[98,512],[602,292]].map(([x,z],i)=>({id:'o'+i,fija:1,n:'Islote',c:[[x,z,3.1]],verde:[2,0,5],cosas:[i%2?['fruta',x-1.2,z+.9]:['cofre',x+.4,z+.3],['madera',x+1.4,z-1]]}))]
+// Dónde pasa cada tramo de la Urraca (urraca.js), ya en el mar: ahí no crece nada
+const TRAMOS_L=[[68,22.7],[163.2,42.2],[110.1,76.3],[116.3,69.3],[118.7,77.1],[105.8,286.4],[11.4,5.2]]
 // Desplazar cada isla a su sitio. v: sus medidas en su propio plano; d: cuánto se corre
 for(const I of ISLAS){const [x,z]=I.c[0],[u,v]=I.fija?[x,z]:aleja(x,z);I.d=[u-x,v-z];I.v=I.c;const m=([a,b,...q])=>[a+I.d[0],b+I.d[1],...q];I.c=I.c.map(m);I.cosas=I.cosas.map(([t,...q])=>[t,...m(q)])}
 // La costa del pueblo. Al este queda el malecón de piedra, libre para los barcos; al oeste, los montes
@@ -238,6 +240,8 @@ function* elPueblo(G){const red=(x,z)=>{const u=abs(x-4)-5.5,v=abs(z-1.75)-6.75;
  // Maleza y flores de campo al borde de las calles y al pie de los montes
  for(let k=0,n=0;k<900&&n<120;k++){const x=-58+rnd(k*4+7)*70,z=-32+rnd(k*4+9)*68,c=calle(x,z);if(orilla(x,z)>-1.5||caja(x,z)<.6||c<.2||c>4||monte(x,z)>.1||!hueco(x,z,.1)||toca(x,z,.25))continue;n++;en(x,z,b=>maleza(b,x,z,k))}
  for(const q of TENDEDEROS)en(q[0],q[1],b=>tendedero(b,...q))
+ // La playa del pueblo, sin tapar el muelle ni la calle
+ yield* orillar(Object.assign((x,z,k,p)=>en(x,z,b=>corro(b,x,z,k,'arena',p)),{en:(x,z)=>[x,z]}),PLAYA.slice(0,7),orilla,'arena',(x,z,m)=>x>-60&&!enPuerto(x,z)&&monte(x,z)<.05&&caja(x,z)>.6&&calle(x,z)>m&&hueco(x,z,m)&&!!terrenoEn(x,z)&&hypot(x-11.4,z-5.2)>(m>1?4.5:1.2))
  en(-7.4,33,b=>{b.at(...VARADA);ship(b,3,{w:1.2,h:.5,cabin:0,masts:[]});b.at()})
  for(const l of cuadras.values()){b=new Build(SUELO);let n=0;for(const f of l){f(b);if(++n%6===0||b.q[0][3].length>25e3)yield}dejar(G,b);yield}}
 const CARGA=[[-17.8,6.4],[-13.4,5.2],[-26.8,-2.4],[-32,-6],[-36,-9.4],[-41.4,-7.2],[-17.2,-8.6],[-9.8,-14],[1.2,-13.2],[9.9,-5.4],[-27,8.2],[-23.8,16.4],[-14.4,19],[1.4,18],[-44.2,-2],[-39.4,13],[-37.4,-14],[-29.6,-18.6],[12,-6.8],[3.4,10.4]]

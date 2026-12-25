@@ -1,8 +1,8 @@
 {
-  "code": 30,
-  "name": "1.18",
+  "code": 31,
+  "name": "1.19",
   "appMinima": 11,
-  "zip": "versiones/juego-30.zip",
-  "sha256": "06ab8f748283e20ac21e908316f1b5dda709f9834b2196497fbdeb6d982cca9f",
-  "notas": "Animaciones para coger madera y cocos y para pescar en tres tiempos. Barras claras y al día, sin recuadro vacío. Estela suave, la tortuga ya no atraviesa el barco y barcos hundidos de verdad. Rebote y giros con peso, a prueba en Costa Ballena y navegando."
+  "zip": "versiones/juego-31.zip",
+  "sha256": "8f57deb8844c5850a80a0e3fee3e105cb7277bd34bacb2a79f7e6e4130a1d9f9",
+  "notas": "Playas con palmeras, matas y flores, y remolinos chiquitos de arena. Una rival: la Urraca, con cinco tramos de historia en islas que ya conoces, un giro y consecuencias. Todo lo que juntas te dice para qué sirve, y en la bolsa escoges la mejora que buscas."
 }
